@@ -1,0 +1,67 @@
+# Roadmap
+
+Status: **Proposed / 待 Haisu 评审**（采纳后为本页去除 Proposed 并按 milestone 推进）· 基线：2026-10-06，`origin/main` @ 871a00a
+> **Provenance** — 由 [PR #64](https://github.com/zuohaisu/viva/pull/64)（open）的 evidence-driven roadmap 提案与主仓库发布/issue 记录综合而成；Wiki Roadmap 为 canonical 位置，PR #64 是其在主仓库的镜像提案，合并与否由 Haisu 裁决。阶段编号不对应 npm minor 版本；现行宪章与 accepted ADR 继续约束实施。
+
+## North Star
+
+> Haisu 从任何受支持的工作入口找到同一批长期成员；成员能换模型、换工具、换会话继续任务，在授权范围内组织其他成员，并把有来源的工作经验用于后续工作。
+
+衡量路线的四个问题：
+
+1. **能工作吗？** 不依赖 Orca，从普通终端完成真实并行任务。
+2. **能接着工作吗？** 会话结束或模型更换后，目标、决定、未完成项和必要知识不蒸发。
+3. **能组织工作吗？** 一个协调成员受控分派、跟进、交接、核验证据，而非仅向几个窗口输入文字。
+4. **积累能保全吗？** 成员资产可导出、恢复，最终可跨设备使用，不绑定供应商或某一进程。
+
+herdr 提供运行时参照，Orca 提供工作台体验参照；二者不是 Viva 的终局。记忆不是全量日志，自模型不是人格提示词，编排不是固定 Dev→QA 流水线（[[Core-Thesis]]、[[ADR-0008]]）。
+
+## Current Stage
+
+**M1 — 日常主力终端工作台（可用性收口）**。基础已超过"准备从零做第一期"：成员/任务/执行/授权/恢复的 Rust 领域实现、herdr 形态常驻运行时（V14 S1–S6）、V15 工作台深化与 UI 已全部合入并随 v0.3.0 发布。当前不做新平台，收口**可用性与真实使用验收**。
+
+**Current Milestone**：[[First-Usable-Version]] 的独立并行开发验收演示 —— Orca 关闭、一次 Viva 启动、≥3 个真实任务/隔离 worktree、真实 Pi + 另一已安装 Agent CLI、多终端交互、停止隔离、退出恢复。该门槛在 [[V12-Final-Acceptance]] §4 仍标注 pending；现有 sleep/PTY 采样不能代替真实 Agent 负载验收。
+
+**Current Research Focus**：记忆后端受控比较（[[Research-Agent-Memory-Architecture]]：OpenViking 优先验证，Holographic 为轻量基线，均未裁决）；self-model 容器边界与取材通道（[[ADR-0012]] §5：受控申报已建，容器/治理/演化循环未实现）。
+
+## Completed
+
+| 里程碑 | 交付 | 证据 |
+| --- | --- | --- |
+| Rust 首版（V01–V13） | 成员/任务/执行/授权/恢复/知识/GitHub 只读、SQLite 状态层、Pi 扩展、安装发行；Python 运行时退役 | issues #10–#22（closed）；[[Rust-Rollout-Plan]] · [[V13-Python-Retirement]] |
+| 后续能力（F01–F04） | 交付工作流、知识复审维护、计算机操作、Holographic 记忆接入 | issues #23–#26（closed）；[[F01-F04-Acceptance]]（含待独立复验项） |
+| herdr 对齐运行时（V14 S1–S6） | 常驻 server、detach/attach、多 pane、类型二活恢复、agent 状态三层、编排 API、暂停语义 | PR #50（2026-10-01）；[[Research-Herdr-Runtime-Parity]] · [[ADR-0012]] |
+| 工作台深化（V15 系列） | 文件浏览器/diff、PR 状态与合并后清理、agent 交接、自动同步、限额定时恢复 | PR #59（2026-10-03）；发布 [v0.3.0](https://github.com/zuohaisu/viva/releases/tag/v0.3.0) · [[V15-Workbench-Deepening]] |
+| 工作台 UI | herdr 风格 workbench chrome（19 角色 Catppuccin 配色、sidebar spaces/agents/tasks、状态栏版本徽章） | PR #61（2026-10-06） |
+| 安装与更新 | npm 分发 `@zuohaisu/viva`；`viva update` 原子升级 | PR #39 · PR #52；[[CLI-Update-Validation]] · [[Releases]] |
+
+## Current（进行中 / 已知缺陷）
+
+- **发布线**：npm latest 与最新 tag 为 `v0.3.0`；0.3.1 release 准备已在 [PR #67](https://github.com/zuohaisu/viva/pull/67)（open）。
+- **已知缺陷**：#63 `v05_terminal` 在 CI 负载下 flake（PTY resize EBADF，需要 fd 所有权审计）；#66 验收工具调用已退役的 `viva office start`。
+- **工作台 UX 跟进**（PR #61 QA 轮记录）：鼠标交互、scrollbars、toast 卡片、窗口标题模板；`move_pane_focus` 应改用真实绘制矩形。
+- **未关闭的验收票**：#18（V09 真 Pi 端到端）、#19（V10 跨 harness 交接矩阵）、#21（V12 平台/负载项）、#27（V14 独立替代演示）——issue 未关代表验收未完成，不代表没有代码。
+
+## Next（M1 退出门，按 [[First-Usable-Version]] §3 与 PR #64 建议）
+
+1. 修复 #63/#66，复验 detach、输入/resize、stop、live handoff 竞态；不通过放宽断言掩盖产品故障。
+2. 走查已建 V14/V15 全链：项目→任务→worktree→Agent/测试/shell→diff/PR→handoff→恢复；只补最影响日常操作的缺口。
+3. 建立 harness 能力矩阵（可启动/可交互/可报告状态/可交接/原生 resume/fork，注明 tested/unsupported/unknown）；修正入口提示与实际 provider 状态不一致处。
+4. 执行 [[First-Usable-Version]] §3 验收演示并记录真实机器、工具版本与证据。
+5. 建议连续 5 个工作日真实试用，记录被迫退回 Orca 的具体原因；这是新增的用户验收，不是现有 PASS。
+6. Intel Mac 与 16 真实 Agent 门槛（[[V12-Final-Acceptance]] §4）保持 pending，不拿 Apple Silicon 或替身数据代替。
+
+## Later（后续里程碑，详见 PR #64 全文）
+
+- **M2 — 单机成员连续性与可用记忆**：resume packet（Task brief + 知识选择 + 原生会话引用）；Recall→使用→修正的后端受控比较；候选→策展→生命周期。退出门：同一成员三次真实执行（新 session / 换模型 / 换 harness）仍能接续；预冻结问题集上的召回/误答/隔离对比报告。
+- **M3 — 有边界的 Agent 编排与协作闭环**：M3a 受控委派（复用 dispatch/grant/F01 workflow 跑小闭环）；M3b 可恢复协作（协调会话中断后从 Task/Execution 与证据继续）。边界：子 grant 不得放大（[[ADR-0007]]）、预算与升级给人、重要交付仍 owner 授权。
+- **M4 — 可携带资产、跨设备同步与 SSH 工作面**：显式加密导出/导入优先于云同步；SSH 多机为 ADR 0012 已接受的后续目标。长尾（音效/主题/国际化/kitty 图片）按 #49 跟踪。
+- **研究线**：M1 定 self-model 边界 → M2 积累候选 → M3 用真实行为检验 → 后续受控演化。没有跨情境行为证据，不先造"成长引擎"。
+
+## Open Questions
+
+见 **[[Open-Questions]]**（记忆后端、Hermes 集成 2a、self-model 容器、F01–F04 待独立复验项等）。
+
+## 历史演化
+
+项目方向的显式变更与漂移记录在 **[[Goal-Drift-Log]]**（append-only）；被取代的技术选型研究在 **[[Technology-Selection-Archive]]**。
