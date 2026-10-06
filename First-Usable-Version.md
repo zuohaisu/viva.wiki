@@ -49,3 +49,9 @@ V14 定义日常开发演示，V12 独立采样与复核，V13 将其纳入发�
 复用包括直接依赖成熟库、抽取许可证允许且能脱离原应用的代码、借鉴行为/测试；不等同于要求用户继续运行原应用。Orca 固定源码/许可证及候选路径见 [reuse audit](Research-Orca-Reuse-Audit)。实现者必须记录选取模块、耦合、许可证、生命周期与预算证据；不凭 MIT 标签宣布 Electron 模块能直接放进 Ratatui。
 
 V14 只补现有领域/PTY/TUI/Git模块之间缺失的日常工作台组合，不另建调度框架。复用 Orca CLI 可以是未来可选 driver，不能用它通过本页的独立替代验收。
+
+## 2026-10-06 工作台导航与终端现场补充
+
+**Accepted / 待实施**：在原独立并行开发门槛上，加入 [[Workbench-Navigation]] 的 workspace 组合、project/worktree 树、每 worktree tabs/layout、agent session 状态总览与定位、完整 CLI TUI 交互。[#74](https://github.com/zuohaisu/viva/issues/74)–[#77](https://github.com/zuohaisu/viva/issues/77) 实施，[#27](https://github.com/zuohaisu/viva/issues/27) 集成，[#21](https://github.com/zuohaisu/viva/issues/21) 真实资源/故障验收；原三真实任务与16真实 Agent 门槛继续有效。
+
+生命周期效力澄清：正文 2026-09-28 的“关闭 TUI 停止 owned 进程/不拉起 daemon”与 §3 第5项“关闭 Viva 无 owned 进程残留”属于原裁决，已被 [[ADR-0012]]（2026-10-01）取代。当前默认关闭 TUI 为 detach，server/owned 会话继续；显式 server shutdown 才核验所拥有进程回收。冷恢复仍不盲目重放，原生 resume 与进程活转移分开验证。历史文字保留以供溯源，不再作为当前退出验收要求。

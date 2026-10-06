@@ -184,3 +184,7 @@ core       →  stdlib only
 2026-09-27，Haisu 批准 Rust 技术方向。唯一权威结论为 [ADR 0011](ADR-0011)，其中记录实施默认组合 Tokio / Ratatui / Crossterm、已有能力与缺口、所有权、退出与恢复、资源/速度/构建验证。后续批准 Pi 作为首个默认对话宿主，以交互终端与小型扩展接入；身份与长期资产独立于 harness，RPC/SDK 仅为未来可选路径。2026-09-28，用户另批准 SQLite + 普通文件保存 Viva 状态，与外部记忆分开。Rust、PTY、Pi 扩展与 SQLite 状态层均尚未实施；Holographic 的公开 Hermes 实现已通过[专项研究](Research-Hermes-Holographic-Memory)定位；用户实际版本与 Pi/其他 harness 接入尚未验收，研究不构成后端接入批准。
 
 §5–§9 仍是当前 Python 实现及历史改造记录，不是 Rust 已落地的证明。此次文档裁决没有替换 `src/viva/`、数据格式、安装入口或 CI；后续实施可直接替换 Python；旧源码、内部结构与接口没有延续或兼容义务，验收以有效产品需求、用户数据保全及授权边界为准，具体规则只见 ADR 0011 §4。之前的多轮技术研究进入 [历史存档](Technology-Selection-Archive)，其中阶段性推荐不再作为现行决策。
+
+## 2026-10-06 工作台导航与终端现场补充
+
+这是对 §6 复用表与当前工作台组合路径的**补充**，不改写早期迁移证据。#11/#14/#44/#46 已提供注册、PTY、pane 树与状态来源；[#74](https://github.com/zuohaisu/viva/issues/74)–[#77](https://github.com/zuohaisu/viva/issues/77) 补文件组合入口、每 worktree tabs/layout、agent-only 状态定位，以及终端样式/输入/几何投影。先复用 vt100/成熟 adapter，只有阻断性缺口被证据确认才替换；不重建常驻 server。对照源码与缺口表见 [[Workbench-Navigation]] §4–§5，功能及真实验收 pending。

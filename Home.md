@@ -32,6 +32,8 @@ Session dies. Resident persists.
 - **Current milestone**：工作台可用性收口——已知缺陷修复（#63 PTY 测试 flake、#66 验收工具过期命令）、[[First-Usable-Version]] 的独立并行开发验收演示（真 3 任务、Pi + 第二 CLI）仍待执行。
 - **Current research focus**：记忆后端与知识召回的受控比较（OpenViking / Holographic / 文件式入口，见 [[Research-Agent-Memory-Architecture]]）；self-model 容器的边界与取材通道（见 [[ADR-0012]]、[[Research-Herdr-Runtime-Parity]]）。
 
+已批准的当前交互收口见 **[[Workbench-Navigation]]**（#74–#77；待实施）：workspace 组合入口、每 worktree terminal tabs/现场恢复、agent session 状态定位、完整 CLI TUI 交互。
+
 完整路线与证据基线见 **[[Roadmap]]**。
 
 ## Knowledge map
@@ -42,6 +44,7 @@ Session dies. Resident persists.
 | Viva 是什么、为什么、给谁 | [[Vision]] · [[Customer-Zero]] · [[User-Stories]] |
 | 对象与关系（成员/任务/执行/授权/知识） | [[Product-Model]] · [[Domain-Model]] |
 | 架构：层与边界、时间轴、迁移记录 | [[Conceptual-Architecture]] · [[Temporal-Model]] · [[Transition-Record]] |
+| 工作台导航与终端现场 | [[Workbench-Navigation]] |
 | 工作流与验收线 | [[Workflows]] · [[First-Usable-Version]] · [[Phase-1-Scope]] |
 | 边界级决策（ADR 0001–0012，含被取代的） | [[Decisions]] |
 | 研究：Hermes / Orca / 记忆架构 / herdr 对齐… | [[Research-Hermes]] · [[Research-Orca]] · [[Research-Agent-Memory-Architecture]] · [[Research-Herdr-Runtime-Parity]] |

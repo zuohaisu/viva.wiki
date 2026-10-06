@@ -120,3 +120,7 @@ Haisu ──grant（来源=user，范围=task+actions+mode）──► Samuel（
 8. **Hermes 是 Worker 还是能力来源？** 见 ADR 0005（未变，本轮不涉及）。
 9. **与 VS Code 的关系？** companion：Viva 管成员/任务/执行/历史，VS Code 管编辑。
 10. **与 Orca 的关系？** 首个可用版本必须独立替代其多 worktree 并行开发入口；Viva 自己管理任务 worktree、交互终端与恢复，并保留成员/授权/历史语义。可复用 Orca 开源代码或底层库，但 Orca 应用不是运行依赖，见 [首版投入使用门槛](First-Usable-Version)。
+
+## 2026-10-06 工作台导航与终端现场补充
+
+**Accepted / 待实施**（Haisu 本轮 PM 讨论确认）。当前默认 TUI 为左上 project/worktree、左下 agent sessions 状态总览、右侧 terminal tabs/panes；workspace 在顶部切换，每 worktree 保留自己 tabs/layout，点 agent 定位原现场。此前“成员面板常驻”的文字不能解释为必须增加一个长期成员独立 pane：长期成员仍为核心持久对象，可由独立入口访问；agent session 列表显示短期执行，不等同于 Resident。Task/Execution/Grant/知识归属规则保持。详见 [[Workbench-Navigation]]；实施 [#74](https://github.com/zuohaisu/viva/issues/74)–[#77](https://github.com/zuohaisu/viva/issues/77)，集成 [#27](https://github.com/zuohaisu/viva/issues/27)，真实验收 [#21](https://github.com/zuohaisu/viva/issues/21)。

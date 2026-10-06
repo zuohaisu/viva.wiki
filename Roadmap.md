@@ -43,9 +43,20 @@ herdr 提供运行时参照，Orca 提供工作台体验参照；二者不是 Vi
 - **工作台 UX 跟进**（PR #61 QA 轮记录）：鼠标交互、scrollbars、toast 卡片、窗口标题模板；`move_pane_focus` 应改用真实绘制矩形。
 - **未关闭的验收票**：#18（V09 真 Pi 端到端）、#19（V10 跨 harness 交接矩阵）、#21（V12 平台/负载项）、#27（V14 独立替代演示）——issue 未关代表验收未完成，不代表没有代码。
 
+## 2026-10-06 已批准的 M1 工作台收口
+
+Haisu 本轮明确批准 [[Workbench-Navigation]] 的交互与实施方案：workspace 顶部切换/组合，左上 project/worktree、左下 agent sessions 状态，右侧 terminal tabs/panes；每 worktree 独立现场，点击 agent 回到已有 pane。这一**具体收口方案已批准**，不代表本页其余 Proposed M2–M4 路线整体获得批准。
+
+- [ ] [#74](https://github.com/zuohaisu/viva/issues/74) Workspace 打开/组合与 `.code-workspace` 兼容。
+- [ ] [#75](https://github.com/zuohaisu/viva/issues/75) 每 worktree tabs/分屏/现场恢复。
+- [ ] [#76](https://github.com/zuohaisu/viva/issues/76) Agent-only 状态总览与跨现场导航。
+- [ ] [#77](https://github.com/zuohaisu/viva/issues/77) 原生 agent CLI 的样式/光标/输入/resize/滚动/鼠标。
+
+[#27](https://github.com/zuohaisu/viva/issues/27) 为既有集成入口，[#21](https://github.com/zuohaisu/viva/issues/21) 为最终真实使用/资源/故障验收；[#63](https://github.com/zuohaisu/viva/issues/63)/#66 继续修复 fd 与验收工具，[#18](https://github.com/zuohaisu/viva/issues/18)/#19/#49 保留各自范围。现有 #44/#46 的基础交付和 PR #61 的 chrome 不构成这四项已经完成的证据。各 slice 可以固定接口并行准备，真实 CLI 单 pane 验证应尽早做，避免只交付外框。当前均为**未实施/未验收**。
+
 ## Next（M1 退出门，按 [[First-Usable-Version]] §3 与 PR #64 建议）
 
-1. 修复 #63/#66，复验 detach、输入/resize、stop、live handoff 竞态；不通过放宽断言掩盖产品故障。
+1. 修复 [#63](https://github.com/zuohaisu/viva/issues/63)/#66，复验 detach、输入/resize、stop、live handoff 竞态；不通过放宽断言掩盖产品故障。
 2. 走查已建 V14/V15 全链：项目→任务→worktree→Agent/测试/shell→diff/PR→handoff→恢复；只补最影响日常操作的缺口。
 3. 建立 harness 能力矩阵（可启动/可交互/可报告状态/可交接/原生 resume/fork，注明 tested/unsupported/unknown）；修正入口提示与实际 provider 状态不一致处。
 4. 执行 [[First-Usable-Version]] §3 验收演示并记录真实机器、工具版本与证据。
@@ -56,7 +67,7 @@ herdr 提供运行时参照，Orca 提供工作台体验参照；二者不是 Vi
 
 - **M2 — 单机成员连续性与可用记忆**：resume packet（Task brief + 知识选择 + 原生会话引用）；Recall→使用→修正的后端受控比较；候选→策展→生命周期。退出门：同一成员三次真实执行（新 session / 换模型 / 换 harness）仍能接续；预冻结问题集上的召回/误答/隔离对比报告。
 - **M3 — 有边界的 Agent 编排与协作闭环**：M3a 受控委派（复用 dispatch/grant/F01 workflow 跑小闭环）；M3b 可恢复协作（协调会话中断后从 Task/Execution 与证据继续）。边界：子 grant 不得放大（[[ADR-0007]]）、预算与升级给人、重要交付仍 owner 授权。
-- **M4 — 可携带资产、跨设备同步与 SSH 工作面**：显式加密导出/导入优先于云同步；SSH 多机为 ADR 0012 已接受的后续目标。长尾（音效/主题/国际化/kitty 图片）按 #49 跟踪。
+- **M4 — 可携带资产、跨设备同步与 SSH 工作面**：显式加密导出/导入优先于云同步；SSH 多机为 ADR 0012 已接受的后续目标。长尾（音效/主题/国际化/kitty 图片）按 [#49](https://github.com/zuohaisu/viva/issues/49) 跟踪。
 - **研究线**：M1 定 self-model 边界 → M2 积累候选 → M3 用真实行为检验 → 后续受控演化。没有跨情境行为证据，不先造"成长引擎"。
 
 ## Open Questions
