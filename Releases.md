@@ -2,7 +2,39 @@
 
 版本与发布流程：主仓库 [`.github/workflows/release.yml`](https://github.com/zuohaisu/viva/blob/main/.github/workflows/release.yml)（`v<version>` tag 触发）+ [`packaging/npm/README.md`](https://github.com/zuohaisu/viva/blob/main/packaging/npm/README.md)。所有 [GitHub Releases](https://github.com/zuohaisu/viva/releases) 是发布物的权威来源；本页保留各版本 release notes 的镜像。
 
-**当前状态（2026-10-06）**：npm latest 与最新 tag 为 `v0.3.4`；版本号 **0.3.1 跳过未发布**（npm/GitHub 均无 0.3.1，准备内容随 v0.3.2 发布，见下）。Release notes 的 canonical 位置是本页——自 2026-10-06 起不再在 repo `docs/releases/` 维护。
+**当前状态（2026-10-07）**：npm latest 与最新 tag 为 `v0.3.6`；三包 0.3.6 均已在 registry，tarball 传播完成，隔离 prefix 干净安装验收通过（`viva --version` → 0.3.6，arm64 平台包正确解析）。版本号 **0.3.1 跳过未发布**（npm/GitHub 均无 0.3.1，准备内容随 v0.3.2 发布，见下）。Release notes 的 canonical 位置是本页——自 2026-10-06 起不再在 repo `docs/releases/` 维护。
+
+---
+
+## v0.3.6（2026-10-06 · [GitHub Release](https://github.com/zuohaisu/viva/releases/tag/v0.3.6)）
+
+> Provenance — tag 与 GitHub Release 由发布会话于 2026-10-06 20:32 UTC 创建；Wiki 条目为 2026-10-07 追补（该会话未写本页），依据 PR #82/#83 的 diff 与提交说明。
+
+## Fixed
+
+- **Workbench: a moved drag must not arm the double-click reset (PR #82)** — every divider grab armed the double-click detector, so grab → nudge → release → re-grab within 500 ms at the same cell reset the split to 50/50 instead of dragging (reads exactly as "the divider won't move"). A drag that actually moved the layout now disarms the double-click on release.
+- **CI: rustc 1.99 clippy deprecation (PR #83)** — the GitHub runner fleet moved to rustc 1.99.0, which deprecates `AtomicUsize::fetch_update` (renamed `try_update`; the new name is only stable since 1.95, so the rename would break older local toolchains). The call site in `tui/workbench/polling.rs` now uses an explicit `compare_exchange` CAS loop: identical satisfied-or-refuse semantics for the 64 KiB input-queue byte budget, compiles on every Rust version, MSRV stays 1.85.
+
+## Safety and limitations
+
+- #82 is a view-layer interaction fix (client pane tree + persisted workbench layout); office data, terminals and execution state untouched. #83 is a like-for-like CAS rewrite with no semantic change.
+- Local `channel = "stable"` toolchains resolved different rustc versions than CI during the fleet rollover (1.95/1.98 vs 1.99), which is why local clippy stayed green while CI failed; the fix deliberately targets the portable intersection.
+
+---
+
+## v0.3.5（2026-10-06 · [GitHub Release](https://github.com/zuohaisu/viva/releases/tag/v0.3.5)）
+
+> Provenance — tag 与 GitHub Release 于 2026-10-06 18:32 UTC 创建；Wiki 条目为 2026-10-07 追补，依据 PR #78/#79/#80。
+
+## Changed
+
+- **Terminal scene views, resilient office client, byte-boundary-safe live handoff (PR #80)** — terminal scenes render real PTY output with edge-triggered polling; the office client reconnects before the server's idle timeout instead of going silent; live handoff now carries unfinished escape/UTF-8 byte sequences split across a transfer in a new `pending_hex` manifest field and replays them at the new host (previously lost or rendered as literal text).
+- **Process: one-step release flow (PR #78, charter)** — release-per-merge with no batching: each delivery PR carries its own version bump, merges are the release trigger, and docs-only merges consume no version and ride the next release's notes (this entry is the first ride-along).
+- **Process: docs-only fast path for local checks (PR #79, charter)** — docs-only diffs validate locally with `git diff --check` + `git status --short` and delegate the rest to required CI.
+
+## Safety and limitations
+
+- The binary content of 0.3.5 is PR #80; #78/#79 are charter text only and consume no version number.
 
 ---
 
