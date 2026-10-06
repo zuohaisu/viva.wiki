@@ -2,7 +2,28 @@
 
 版本与发布流程：主仓库 [`.github/workflows/release.yml`](https://github.com/zuohaisu/viva/blob/main/.github/workflows/release.yml)（`v<version>` tag 触发）+ [`packaging/npm/README.md`](https://github.com/zuohaisu/viva/blob/main/packaging/npm/README.md)。所有 [GitHub Releases](https://github.com/zuohaisu/viva/releases) 是发布物的权威来源；本页保留各版本 release notes 的镜像。
 
-**当前状态（2026-10-06）**：npm latest 与最新 tag 为 `v0.3.3`；版本号 **0.3.1 跳过未发布**（npm/GitHub 均无 0.3.1，准备内容随 v0.3.2 发布，见下）。Release notes 的 canonical 位置是本页——自 2026-10-06 起不再在 repo `docs/releases/` 维护。
+**当前状态（2026-10-06）**：npm latest 与最新 tag 为 `v0.3.4`；版本号 **0.3.1 跳过未发布**（npm/GitHub 均无 0.3.1，准备内容随 v0.3.2 发布，见下）。Release notes 的 canonical 位置是本页——自 2026-10-06 起不再在 repo `docs/releases/` 维护。
+
+---
+
+## v0.3.4（2026-10-06 · [GitHub Release](https://github.com/zuohaisu/viva/releases/tag/v0.3.4)）
+
+## Added
+
+- **Workbench mouse interaction (herdr parity, PR #73)** — the interaction layer behind the 0.3.3 static visuals:
+  - Pane dividers are draggable: grab a divider (±1-cell tolerance), drag to resize; the divider follows the pointer without jumping (grab offset), clamps into the never-zero 10–90% band, lights up while dragging, and a double-click resets the split to 50/50. A drag is cancelled instead of resizing the wrong split if the pane topology changes under it.
+  - Click a pane to focus it; clicking away from a terminal releases keyboard-forwarding mode so typed keys never keep flowing to the previously focused terminal.
+  - The sidebar's right edge is draggable (18–36 columns, herdr's bounds) and double-click resets it to 26; the chosen width persists in the saved workbench layout (older layouts keep the default).
+- Layout hit model as pure functions in `tui/layout.rs` (`splits`/`set_ratio_at_path`/`ratio_for_divider`), asserted cell-for-cell against the drawn chrome.
+
+## Fixed
+
+- The workbench run loop discarded every mouse event while mouse capture was enabled — the terminal delivered them and viva threw them away, stealing even the terminal's native text selection. Mouse events are now routed into the app; scroll wheels and other buttons are not wired yet.
+
+## Safety and limitations
+
+- View-layer only: drags mutate the client pane tree and the persisted workbench layout row; office data, terminals and execution state are untouched.
+- Mouse events are consumed by the shell, not forwarded into terminal panes (children with mouse reporting keep working; forwarding, wheel scrolling, in-terminal text selection and sidebar row click-select are the next interaction slices).
 
 ---
 
