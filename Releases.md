@@ -2,7 +2,49 @@
 
 版本与发布流程：主仓库 [`.github/workflows/release.yml`](https://github.com/zuohaisu/viva/blob/main/.github/workflows/release.yml)（`v<version>` tag 触发）+ [`packaging/npm/README.md`](https://github.com/zuohaisu/viva/blob/main/packaging/npm/README.md)。所有 [GitHub Releases](https://github.com/zuohaisu/viva/releases) 是发布物的权威来源；本页保留各版本 release notes 的镜像。
 
-**当前状态（2026-10-06）**：npm latest 与最新 tag 为 `v0.3.0`；0.3.1 release 准备在 [PR #67](https://github.com/zuohaisu/viva/pull/67)。
+**当前状态（2026-10-06）**：npm latest 与最新 tag 为 `v0.3.3`；版本号 **0.3.1 跳过未发布**（npm/GitHub 均无 0.3.1，准备内容随 v0.3.2 发布，见下）。Release notes 的 canonical 位置是本页——自 2026-10-06 起不再在 repo `docs/releases/` 维护。
+
+---
+
+## v0.3.3（2026-10-06 · [GitHub Release](https://github.com/zuohaisu/viva/releases/tag/v0.3.3)）
+
+> Provenance — 2026-10-06 从 repo `docs/releases/v0.3.3.md`（PR #71 随附）迁入本页，原文未删改。
+
+## Changed
+
+- `viva update` completes the upgrade by itself: after installing, a **running resident server is restarted through the S3 live handoff** — the freshly installed entry point takes over as the host and its terminals survive. No more manual `viva server-restart` after every upgrade; reconnect the TUI when the output asks for it.
+- With no server running, the update says so and the next `viva` start simply uses the new version. A socket nobody answers is left untouched with an honest note — the next start claims it with a recovery record, as before.
+- A failed handover never fails the install (which already succeeded): the old generation keeps serving and the output names `viva server-restart` as the retry.
+- New flag `--no-restart` restores the old split (install now, restart explicitly later).
+
+## Safety and limitations
+
+- The restart step reuses the existing grant-gated handoff protocol; the update command itself remains user-only (member/worker contexts are still rejected) and never opens VIVA_HOME data or touches member/task/history records.
+- The resumed host is spawned detached (own process group, output in `server.log`), exactly like `viva server-restart` spawns it today; the only difference is the entry point: the freshly installed wrapper or binary instead of the updating process's old executable.
+- npm upload acceptance or a green workflow alone is still not proof of a usable release — verify `viva --version` after installing.
+
+---
+
+## v0.3.2（2026-10-06 · [GitHub Release](https://github.com/zuohaisu/viva/releases/tag/v0.3.2)）
+
+> Provenance — 由 repo 内 `docs/releases/v0.3.1.md`（PR #67 的发布准备）与 v0.3.2 GitHub Release 说明合并而成。**版本号 0.3.1 跳过未发布**：0.3.1 的准备内容随 v0.3.2 一起发布（tag 载有 crate 0.3.2；npm 无 0.3.1）。
+
+0.3.1 was prepared in PR #67 but was not published to npm; the release shipped as **v0.3.2**. Includes the changes merged into `main` after v0.3.0:
+
+## Added
+
+- **Workbench chrome**: a herdr-style workbench with a sidebar, command palette, shared pane borders, and a client-version indicator in the status bar (PR #61).
+- **Canonical documentation moved to this Wiki** (PR #68) — documentation-only, no binary change.
+
+## Fixed
+
+- Pane resizing now checks the minimum size of the pane being kept, and surfaces rollback failures instead of hiding them.
+- Workbench QA fixes improve viewport handling, diff overlays, and split guards.
+- PTY setup: retain the controlling-terminal fd through fork/exec, report `TIOCSCTTY` failures, use atomic CLOEXEC fd duplication and RAII cleanup (PR #70).
+
+## Release contents
+
+The Rust package, lockfile, GitHub release tag, npm wrapper, and macOS platform packages are versioned together. The existing tag-triggered release workflow publishes the platform packages before the wrapper; no old release tag or package was overwritten.
 
 ---
 

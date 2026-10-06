@@ -33,11 +33,12 @@ herdr 提供运行时参照，Orca 提供工作台体验参照；二者不是 Vi
 | herdr 对齐运行时（V14 S1–S6） | 常驻 server、detach/attach、多 pane、类型二活恢复、agent 状态三层、编排 API、暂停语义 | PR #50（2026-10-01）；[[Research-Herdr-Runtime-Parity]] · [[ADR-0012]] |
 | 工作台深化（V15 系列） | 文件浏览器/diff、PR 状态与合并后清理、agent 交接、自动同步、限额定时恢复 | PR #59（2026-10-03）；发布 [v0.3.0](https://github.com/zuohaisu/viva/releases/tag/v0.3.0) · [[V15-Workbench-Deepening]] |
 | 工作台 UI | herdr 风格 workbench chrome（19 角色 Catppuccin 配色、sidebar spaces/agents/tasks、状态栏版本徽章） | PR #61（2026-10-06） |
+| 发布线修补 | PTY 控制终端 fd 修复（#70）、`viva update` 经 S3 live handoff 自动重启 server（#71）、项目级独立 QA 提示（#69）；GitHub Wiki 成为 canonical 文档（#68） | PR #67/#68/#69/#70/#71（2026-10-06）；发布 [v0.3.2](https://github.com/zuohaisu/viva/releases/tag/v0.3.2) / [v0.3.3](https://github.com/zuohaisu/viva/releases/tag/v0.3.3) |
 | 安装与更新 | npm 分发 `@zuohaisu/viva`；`viva update` 原子升级 | PR #39 · PR #52；[[CLI-Update-Validation]] · [[Releases]] |
 
 ## Current（进行中 / 已知缺陷）
 
-- **发布线**：npm latest 与最新 tag 为 `v0.3.0`；0.3.1 release 准备已在 [PR #67](https://github.com/zuohaisu/viva/pull/67)（open）。
+- **发布线**：npm latest 与最新 tag 为 `v0.3.3`（2026-10-06）；版本号 0.3.1 跳过未发布（[[Releases]]）。Release notes 自 2026-10-06 起在 Wiki `Releases` 页维护，repo 不再保留 `docs/releases/`。
 - **已知缺陷**：#63 `v05_terminal` 在 CI 负载下 flake（PTY resize EBADF，需要 fd 所有权审计）；#66 验收工具调用已退役的 `viva office start`。
 - **工作台 UX 跟进**（PR #61 QA 轮记录）：鼠标交互、scrollbars、toast 卡片、窗口标题模板；`move_pane_focus` 应改用真实绘制矩形。
 - **未关闭的验收票**：#18（V09 真 Pi 端到端）、#19（V10 跨 harness 交接矩阵）、#21（V12 平台/负载项）、#27（V14 独立替代演示）——issue 未关代表验收未完成，不代表没有代码。
