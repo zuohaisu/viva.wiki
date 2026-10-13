@@ -21,6 +21,14 @@
 9. **Roadmap 本身是 Proposed**：四个里程碑（M1–M4）来自 [PR #64](https://github.com/zuohaisu/viva/pull/64) 提案，待 Haisu 评审（[[Roadmap]]）。
 10. **V14 范围内排后项**：音效、主题系统、UI 国际化、SSH 多机（后续阶段必须）、kitty 图片协议——跟踪于 issue #49 与 [[ADR-0012]] §6。
 
+## Resident 容器（[[ADR-0013]] 方向已认可，以下细节未定）
+
+11. **成员回调接口的形态**：[[Conceptual-Architecture]] 规定 CLI 是成员回调 Viva 的唯一接口，[[ADR-0012]] 增加了经授权的 socket 面。recall / remember / state / skill 是否另提供 MCP 形态（便于任意支持 MCP 的 harness 挂载），以及如何保证与 grant 校验同一入口，待裁决。
+12. **协调成员的远端写授权**：Samuel 修订文档与 GitHub issue 属于远端写操作；当前 GitHub 连接器只读，远端动作不在可授予 action 集合内（[[Product-Model]] Part IV）。是否以及以多窄的 action 纳入 grant，待裁决。
+13. **会话回收的范围与隐私**：读取哪些 harness 的本机会话记录、是否需要按 Workspace / 项目白名单、脱敏规则、原始记录保留多久，待定；各 harness 的会话文件位置与格式需逐一核实。
+14. **对话状态的推断方式**：显式切换之外，用入口信息还是模型分类推断、推断错误时的纠正与留痕方式，待受控验证。
+15. **技能转正与原则审批的门槛**：技能从试用转 active 需要几次成功使用、原则候选的审批入口与节奏，未定（不编造数字）。
+
 ## resolved 轨迹
 
 （暂无）

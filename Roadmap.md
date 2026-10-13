@@ -69,6 +69,7 @@ Haisu 本轮明确批准 [[Workbench-Navigation]] 的交互与实施方案：wor
 - **M3 — 有边界的 Agent 编排与协作闭环**：M3a 受控委派（复用 dispatch/grant/F01 workflow 跑小闭环）；M3b 可恢复协作（协调会话中断后从 Task/Execution 与证据继续）。边界：子 grant 不得放大（[[ADR-0007]]）、预算与升级给人、重要交付仍 owner 授权。
 - **M4 — 可携带资产、跨设备同步与 SSH 工作面**：显式加密导出/导入优先于云同步；SSH 多机为 ADR 0012 已接受的后续目标。长尾（音效/主题/国际化/kitty 图片）按 [#49](https://github.com/zuohaisu/viva/issues/49) 跟踪。
 - **研究线**：M1 定 self-model 边界 → M2 积累候选 → M3 用真实行为检验 → 后续受控演化。没有跨情境行为证据，不先造"成长引擎"。
+- **Resident 容器（2026-10-13 方向已认可，[[ADR-0013]]）**：[[Resident-Container]] §10 的 C0 投影、C1 会话回收、C2 成员回调接口、C3 对话状态与反思归入 M2；C4 多成员技能库与协调成员晨报归入 M3。只认可了方向，阶段划分与本页其余 M2–M4 一样仍为 Proposed；不改变 M1 当前门槛。
 
 ## Open Questions
 
