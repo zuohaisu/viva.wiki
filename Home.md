@@ -30,7 +30,7 @@ Session dies. Resident persists.
 
 - **Current stage**：Rust 首版已交付并在日常使用中迭代（V01–V15 全部合入，v0.3.0 已发布）；当前重心是**让工作台成为每天的主力入口**（可用性收口与真实使用验收），而不是继续扩张平台面。
 - **Current milestone**：工作台可用性收口——已知缺陷修复（#63 PTY 测试 flake、#66 验收工具过期命令）、[[First-Usable-Version]] 的独立并行开发验收演示（真 3 任务、Pi + 第二 CLI）仍待执行。
-- **Current research focus**：记忆后端与知识召回的受控比较（OpenViking / Holographic / 文件式入口，见 [[Research-Agent-Memory-Architecture]]）；self-model 容器的边界与取材通道（见 [[ADR-0012]]、[[Research-Herdr-Runtime-Parity]]）。
+- **Current research focus**：记忆后端与知识召回的受控比较（OpenViking / Holographic / 文件式入口，见 [[Research-Agent-Memory-Architecture]]）；self-model 容器的边界与取材通道（见 [[ADR-0012]]、[[Research-Herdr-Runtime-Parity]]）。2026-10-13 Haisu 认可了 Resident 容器的方向（投影与回收、对话状态、分层进化、成员私有技能），见 [[Resident-Container]] / [[ADR-0013]]；未实现。
 
 已批准的当前交互收口见 **[[Workbench-Navigation]]**（#74–#77；待实施）：workspace 组合入口、每 worktree terminal tabs/现场恢复、agent session 状态定位、完整 CLI TUI 交互。
 
@@ -46,7 +46,8 @@ Session dies. Resident persists.
 | 架构：层与边界、时间轴、迁移记录 | [[Conceptual-Architecture]] · [[Temporal-Model]] · [[Transition-Record]] |
 | 工作台导航与终端现场 | [[Workbench-Navigation]] |
 | 工作流与验收线 | [[Workflows]] · [[First-Usable-Version]] · [[Phase-1-Scope]] |
-| 边界级决策（ADR 0001–0012，含被取代的） | [[Decisions]] |
+| Resident 容器：记忆、对话状态、分层进化、技能同步（方向已认可，未实现） | [[Resident-Container]] · [[ADR-0013]] |
+| 边界级决策（ADR 0001–0013，含被取代的） | [[Decisions]] |
 | 研究：Hermes / Orca / 记忆架构 / herdr 对齐… | [[Research-Hermes]] · [[Research-Orca]] · [[Research-Agent-Memory-Architecture]] · [[Research-Herdr-Runtime-Parity]] |
 | 实施与验收记录（G0 契约、V12/V13、F01–F04） | [[G0-Interface-Contracts]] · [[V12-Final-Acceptance]] · [[V13-Python-Retirement]] · [[F01-F04-Acceptance]] |
 | 版本历史 | [[Releases]] |
@@ -57,7 +58,7 @@ Session dies. Resident persists.
 
 **GitHub Wiki 是 Viva 的 canonical project documentation。** 涉及 architecture、roadmap、research、terminology、design decisions 或 project direction 的任务，先读这里，再动代码：
 
-1. **[[Home]]**（本页）→ 2. **[[Roadmap]]**（现在在哪、下一步是什么）→ 3. 相关领域页面 → 4. 触及基本假设时读 **[[Core-Thesis]]** 与 **[[ADR-0011]]** / **[[ADR-0012]]**。
+1. **[[Home]]**（本页）→ 2. **[[Roadmap]]**（现在在哪、下一步是什么）→ 3. 相关领域页面 → 4. 触及基本假设时读 **[[Core-Thesis]]** 与 **[[ADR-0011]]** / **[[ADR-0012]]**；涉及记忆、技能、成员进化或 harness 适配时读 **[[ADR-0013]]**。
 
 写入规则（完整版本见主仓库 `AGENTS.md`）：形成新的长期结论、修改架构/Roadmap、完成研究/实验/重要决策时，**作为同一任务的一部分更新相关 Wiki 页面**；先读当前页，判断补充/修正/supersede，保留 provenance，不把 working hypothesis 写成 established fact，并维护交叉链接。除非有明确理由，不要在主仓库新增长期研究 Markdown 或复制 Wiki 内容回 repo。
 

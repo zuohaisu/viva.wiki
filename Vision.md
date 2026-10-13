@@ -125,7 +125,7 @@ Viva 的存在就是把这些变成**Viva 持续保留的资产**：成员持续
 | 办公流与验收线 | [[Workflows]] |
 | 本轮范围与未实现项 | [[Phase-1-Scope]] |
 | 概念架构 / 时间轴 | [[Conceptual-Architecture]]、[[Temporal-Model]] |
-| 关键决策（含被取代的） | [[Decisions]]（[[ADR-0001]]–[[ADR-0012]]） |
+| 关键决策（含被取代的） | [[Decisions]]（[[ADR-0001]]–[[ADR-0013]]） |
 | Rust/Pi 与 SQLite 技术裁决（目标与现状） | [[ADR-0011|ADR 0011]] |
 | 迁移与退役记录 | [[Transition-Record]] |
 | 灵感来源研究 | [[Research-Hermes]]、[[Research-Orca]]、[[Research-VS-Code-Workspace]]、[[Research-Self-Model-Relationship]]（更多见左侧边栏 Research 节） |
