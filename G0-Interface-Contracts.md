@@ -69,7 +69,7 @@ recorded in `control_requests`:
    request. The conflict rejection is stored without the disputed key.
 6. `Accepted` — recorded with the key; the same id replays.
 
-`OfficeError` (error taxonomy) additionally covers storage/io/json/id/
+`foundation::Error` (error taxonomy) additionally covers storage/io/json/id/
 validation/migration/not-found. `office_events` rejects UPDATE and DELETE by
 trigger and bounds payloads at 64 KiB.
 

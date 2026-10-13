@@ -64,7 +64,7 @@ Viva 本地基线 `dd97ae7`，最新远端 main `a00f1d2` 的变化为发布文�
 
 复用 [#27](https://github.com/zuohaisu/viva/issues/27) 为集成入口、[#21](https://github.com/zuohaisu/viva/issues/21) 为资源/故障/最终真实验收；#18/#19 保留 Pi 和跨 harness 能力验收，#63/#66 保留真实故障与验收工具修复；#49 的 SSH/主题等后续范围仍有效。没有直接矛盾的 open issue，不能仅因旧票不完整或验收未结束就关闭。
 
-#74、#75、#77 可在明确接口下准备；#76 状态投影可先做，最终导航依赖 #75、workspace 筛选依赖 #74。共同修改 workbench/mod.rs、main.rs、office/protocol.rs 与 migrations 时固定接口/owner，独立 worktree/branch，集成顺序不作为所有开发开工屏障。
+#74、#75、#77 可在明确接口下准备；#76 状态投影可先做，最终导航依赖 #75、workspace 筛选依赖 #74。共同修改 workbench/mod.rs、main.rs、server/protocol.rs 与 migrations 时固定接口/owner，独立 worktree/branch，集成顺序不作为所有开发开工屏障。
 
 ## 6. 完成门槛（尚未执行）
 

@@ -24,7 +24,7 @@ Status: **已退役（Rust 是唯一 `viva` 入口）** · 2026-09-28
 | `workspaces/`、`projects/` | `workspaces/mod.rs`、`projects/mod.rs` | v02_members_projects |
 | `tasks/registry.py`、`brief.py` | `tasks/mod.rs`（意图协议、结果、简报） | v03_tasks_history |
 | `executions/*` | `foundation/records.rs`（执行/归属/完成需证据）+ `tasks/mod.rs` | v03 + v07 |
-| `office/control.py`（控制面） | `office/`（UDS 通道、单活跃宿主、恢复对账） | v07_office |
+| `office/control.py`（控制面） | `server/`（UDS 通道、单活跃宿主、恢复对账） | v07_server |
 | `workers/*` | 宿主签发的 channel/credential（`envelope.rs`、`authority/mod.rs`） | g0 + v04 |
 | `worktrees/*` | `git/worktrees.rs`（发现/创建/adopt/release 仅记录） | v08_git_github |
 | `github/client.py` | `git/evidence.rs`、`git/cli.rs`（只读白名单） | v08_git_github |
