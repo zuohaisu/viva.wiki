@@ -29,7 +29,7 @@ branch.
 | Contract (rollout §2) | Frozen in | Semantics |
 | --- | --- | --- |
 | 成员/角色/模型/工具 | `ids.rs` (`MemberId`, …) | Separate typed ids; never one Agent object. Names and bindings are configuration (`Viva ≠ Samuel`); nothing hard-codes a member. |
-| 普通对话 / Task Execution | `records.rs` (`SessionKind`) | `SessionKind::Conversation` needs no task; `SessionKind::TaskExecution(TaskId)` cannot exist without its task (type + `office_sessions` CHECK). Harness-native sessions are pointers (`HarnessSessionRef`), never a second copy of chat facts. |
+| 普通对话 / Task Execution | `records.rs` (`SessionKind`) | `SessionKind::Conversation` needs no task; `SessionKind::TaskExecution(TaskId)` cannot exist without its task (type + `sessions` CHECK). Harness-native sessions are pointers (`HarnessSessionRef`), never a second copy of chat facts. |
 | 启动规格 | `records.rs` (`LaunchSpec`) | Explicit `argv: Vec<String>` + absolute `cwd` + `RequestOrigin` (member/automation dispatch must name a `GrantId`) + optional `ResourceBudget`. No field accepts a joined shell string. |
 | 终端接口 | `records.rs` (`TerminalOwner`, `TerminalEventKind`) | V01 freezes ownership and event records only; spawn/input/resize/snapshot/stop/wait execution lands with V05. Terminal state and process events are separate records. |
 | 控制请求/结果 | `envelope.rs` | Envelope version, `RequestId`, payload bound (256 KiB), `ChannelRegistry`-issued caller binding, idempotency, machine-readable `RejectionReason`. |
@@ -70,7 +70,7 @@ recorded in `control_requests`:
 6. `Accepted` — recorded with the key; the same id replays.
 
 `foundation::Error` (error taxonomy) additionally covers storage/io/json/id/
-validation/migration/not-found. `office_events` rejects UPDATE and DELETE by
+validation/migration/not-found. `events` rejects UPDATE and DELETE by
 trigger and bounds payloads at 64 KiB.
 
 ## 5. Migration registry (per-domain, merge-order safe)
@@ -93,14 +93,65 @@ Rules enforced by `MigrationRegistry::freeze`:
 
 | Domain constant | Owner (planned) | Notes |
 | --- | --- | --- |
-| `foundation` | **V01 (this issue)** | schema meta/registry, office_events, office_sessions, office_executions, launch_specs, terminal_events, control_requests |
+| `foundation` | **V01 (this issue)** | schema meta/registry, events, sessions, executions, launch_specs, terminal_events, control_requests |
 | `members` | V02 (#11) | member records, roles, model/tool bindings |
 | `workspaces_projects` | V02 (#11) | workspaces, projects, repository paths |
-| `tasks_executions` | V03 (#12) | task records, execution detail/history (references foundation `office_executions`) |
+| `tasks_executions` | V03 (#12) | task records, execution detail/history (references foundation `executions`) |
 | `authority` | V04 (#13) | grants, delegation records, redaction policy data |
 | `git` | V08 (#17) | worktree registry, GitHub evidence links |
-| `conversations` | V03/V10 | conversation detail, forks, handoff records (references foundation `office_sessions`) |
+| `conversations` | V03/V10 | conversation detail, forks, handoff records (references foundation `sessions`) |
 | `knowledge` | V11 (#20) | knowledge ownership, sources, validity, usage evidence |
+
+### Databases written under the old names (migration, issue #97)
+
+Until viva 0.3.6 the tables, triggers, registry domain and Viva-written event
+values carried the word "office". The current code uses the names in the table
+below; `foundation/legacy.rs` renames an existing database once, inside
+`Store::open`, before any domain migration runs. A fresh database never sees
+the old names, and the module is deleted by #99 once nothing needs it.
+
+| Before | After |
+| --- | --- |
+| tables `office_events`, `office_sessions`, `office_executions`, `office_hosts`, `office_settings`, `office_recovery_events` | `events`, `sessions`, `executions`, `hosts`, `settings`, `recovery_events` |
+| triggers `office_events_no_update` / `_no_delete` (message `office_events is append-only`) | `events_no_update` / `events_no_delete` (`events is append-only`) |
+| `schema_migrations.domain` `office_host`, names `office host v1…v3` | `host`, `host v1…v3` |
+| event rows written by Viva: `domain`/`origin` `office_host`, `kind` `office_paused`/`office_resumed`, `subject_type` `office` | `host`, `paused`/`resumed`, `host` |
+
+Contract:
+
+- **Backup first.** A consistent `VACUUM INTO` copy goes to
+  `<state root>/backups/<db file>.pre-office-removal.<UTC stamp>` (directory
+  0700, file 0600) while the migration holds the write lock, so the copy is the
+  exact pre-migration state. If it cannot be made and verified, nothing is
+  migrated and the error says so.
+- **One IMMEDIATE transaction, idempotent.** Table renames (`ALTER TABLE
+  RENAME` also rewrites the foreign keys and `sqlite_sequence`), the append-only
+  triggers dropped and recreated under the new names around the event-row
+  rewrite, registry domain/names, event values. The result is verified before
+  commit (no old name in the schema, registry or Viva-written event values); a
+  miss rolls everything back. Reopening a migrated database finds nothing to do.
+- **User-written content is never rewritten**: workspace and project names,
+  task goals, titles, and events appended through the CLI (`origin = cli`) keep
+  their words. Only the rows Viva itself wrote (`origin = office_host`) change.
+- **No cross-version live server.** If `office_hosts` holds a host with no
+  `exited_at` whose pid is alive (and whose `office.sock` still accepts
+  connections), the migration refuses without touching the database: stop the
+  old server with the old version's `viva shutdown`, then start Viva. A live
+  handoff (`viva server --resume`, `viva server-restart`, the update flow)
+  refuses the same way before it asks the old server to hand anything over, so
+  the old server keeps serving.
+- **Downgrade is a restore, not a command.** Running the previous binary on a
+  migrated database does not start (`table recovery_plans already exists`) and
+  leaves three empty `office_*` tables plus two `office_host` registry rows; the
+  current binary removes such empty leftovers on its next open (and refuses,
+  untouched, if one of them has rows). To go back for real: stop the server,
+  copy the backup over the database file, **delete the database's `-wal` and
+  `-shm` files**, then run the old binary.
+- Hermes memory records written by the memory adapter (`session_id`
+  `viva-office-adapter`) live in the Hermes database, not Viva's; the optional
+  `tools/legacy/hermes_session_id.py` moves them (dry run by default, explicit
+  `--db`, backup before `--apply`). `tools/legacy/audit_office_values.py` is the
+  read-only audit of what remains.
 
 ## 6. Root file maintainership
 

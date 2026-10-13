@@ -70,7 +70,7 @@ What：worktree 上 `h` 触发交接：选目标 agent（已装 CLI 列表）→
 
 ### V15-4 自动 git 同步（2026-10-02 Haisu 裁决：通过，附设置项）
 
-What：**主 checkout**（project.repo_path 指向的检出）自动同步：仅 `--ff-only`、仅干净树。**设置项 `auto_pull`（默认关闭）**：由用户显式开启/关闭（CLI 与工作台均可切换），持久化于 office_settings（与 pause 同表，跨重启）；关闭时完全不执行自动 pull（自动 fetch 与 behind 提示不受影响）。工作台打开时与维护周期各同步一次（受 S6 pause 门控）；每次同步记 office_events。**任务 worktree 永不自动合并**——只自动 `fetch` 并在行上显示 behind/ahead，是否重排由人决定（保持任务隔离与 V05"不误杀别人工作"精神）。
+What：**主 checkout**（project.repo_path 指向的检出）自动同步：仅 `--ff-only`、仅干净树。**设置项 `auto_pull`（默认关闭）**：由用户显式开启/关闭（CLI 与工作台均可切换），持久化于 settings（与 pause 同表，跨重启；该表在 2026-10 改名前叫 `office_settings`，见 G0-Interface-Contracts §5）；关闭时完全不执行自动 pull（自动 fetch 与 behind 提示不受影响）。工作台打开时与维护周期各同步一次（受 S6 pause 门控）；每次同步记 events。**任务 worktree 永不自动合并**——只自动 `fetch` 并在行上显示 behind/ahead，是否重排由人决定（保持任务隔离与 V05"不误杀别人工作"精神）。
 
 已裁决边界（2026-10-02，Haisu）：
 > 主 checkout 允许自动 `git pull --ff-only`（仅干净树）；任务 worktree 维持 fetch-only 永不自动合并；一切自动同步动作留审计；pause 门控适用。另设 auto_pull 开关，默认关闭，人工开启后方可自动 pull。
@@ -99,7 +99,7 @@ What：把"知道几点恢复就到点自动恢复"建成一等能力。链路�
 **V15-4（2026-10-02，Haisu）**：
 > V15-4 建议修订为：主 checkout 允许自动 git pull --ff-only（仅干净树），我同意这个。要加一个设置项，可以人工开启自动 pull，或者关闭自动 pull。
 
-落地为：`auto_pull` 设置项（office_settings 持久化，**默认关闭**，CLI 与工作台双入口切换）；开启后方允许主 checkout 自动 `--ff-only` pull；fetch/behind 提示不受开关影响。已并入切片定义与验收。
+落地为：`auto_pull` 设置项（settings 持久化，**默认关闭**，CLI 与工作台双入口切换）；开启后方允许主 checkout 自动 `--ff-only` pull；fetch/behind 提示不受开关影响。已并入切片定义与验收。
 
 ## 5. 与既有结构的关系
 
