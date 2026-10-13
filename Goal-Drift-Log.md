@@ -534,3 +534,50 @@ Explicit reprioritization（Haisu 决定）。ADR 0006–0010 是记录；被取
 ### Recovery milestone
 
 九场景验收（`docs/product/phase-1.md` §0）全部有测试证据；下一步是让这套闭环在 Haisu 的真实仓库（非测试夹具）上连续使用多个工作日，并据此校正知识策展与工作位置策略。
+
+---
+
+## 2026-10-13 — Resident 容器方向确认：投影与回收、对话状态、分层进化、成员私有技能（Accepted reprioritization）
+
+**Status:** Accepted reprioritization
+
+### Trigger
+
+Haisu 在 Multica TFHS-34「关于 viva 中 ai 个体的容器」中提出：Viva 要让 AI 成员脱离具体模型与 agent 软件，把 LLM 当作外部思考的器官；容器需要记忆（从各 agent 软件提取会话）、状态（谈工作 / 谈个人决定激活哪些记忆）、自进化（原则与技能）、多成员（记忆与技能互相独立、技能可快速同步）、协调成员中枢（Samuel）。Agent 给出结构方案后，Haisu 回复"方向认可了，请你先更新相关的文档，把这次讨论的结果固化下来"。
+
+### Scope
+
+产品模型的成员资产与时间轴：harness 双向适配、对话状态、进化分层、技能归属。不涉及 M1 当前门槛、Rust / Pi / SQLite 技术裁决与常驻运行时语义。
+
+### Evidence
+
+- 新决策：[[ADR-0013]]（Accepted，方向）；设计页：[[Resident-Container]]。
+- 被修订的旧决策：[[ADR-0010]] 第 1 条 `skill` 一行的归属（团队 → 默认成员 + 团队技能库）；ADR-0010 Status 行已标注，正文保留原文。
+- 受影响页面以 2026-10-13 补充段落登记：[[Domain-Model]]、[[Product-Model]]、[[Temporal-Model]]；新增未决问题见 [[Open-Questions]] 第 11–15 条；[[Roadmap]] Later 增加映射说明。
+
+### Facts versus inference
+
+**Facts**：Haisu 明确认可方向；Haisu 的原始要求包含"不同个体的记忆互相独立，skill 也是互相独立的"，与 ADR-0010 的"skill 归属团队"不一致。没有任何代码改动，容器能力均未实现。
+
+**Inferences**：容器在本体上就是 Viva 已有的 Resident 资产层（[[Core-Thesis]] 的 "The member must exist before the member thinks"），因此按"修订 + 补充"处理，而不是新建平行对象。这一判断是文档整理时的对齐，若 Haisu 认为个体与 Resident 应区分，需要重新打开。
+
+### Impact
+
+- 技能从团队共享默认改为成员私有默认，团队技能库成为共享来源；技能同步成为显式操作（安装 + 来源 + 适配 + 试用）。
+- 自动反思 / 自动晋升从"未实现、无形状"变为"未实现、有认可的分层形状"；原则层必须人工批准。
+- 新增运行期概念"对话状态"，只收窄可见性。
+
+### Correction or explicit reprioritization
+
+Explicit reprioritization（Haisu 决定）。ADR-0013 是记录；ADR-0010 被部分修订，历史正文保留。
+
+### Guard added
+
+- ADR-0013 Decision 6：原则永不自动晋升；技能以真实使用记录转正；所有进化可回滚。
+- ADR-0013 Decision 5：对话状态只能收窄 ADR-0010 的可见性边界。
+- ADR-0013 Decision 2 / 4：回收内容只进入 experience，不作为任务 / 执行状态权威来源；动态事实不进记忆。
+- [[Core-Thesis]] 诚实约束继续适用：未实现能力不出现在 UI 与文案中。
+
+### Recovery milestone
+
+[[Resident-Container]] §10 的 C0（同一成员在 Pi 与第二个 harness 中职责与约束一致）作为首个可验证证据；排期随 [[Roadmap]] M2 评审决定。
