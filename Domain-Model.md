@@ -113,3 +113,13 @@ recoverable 非成功结束且任务仍未关闭 → 可以由新的执行继续
 ## 2026-10-06 工作台导航与终端现场补充
 
 本次确认的是**UI 导航与视图归属**，不是把领域对象合并。Workspace 可组织多个项目；Project 在首版导航中以 repo 节点呈现，Project ≠ Repository 保持。Worktree 对应工作现场，下面有 tabs/panes/terminal；这些视图引用稳定执行/终端 identity，选择视图不回写 Execution attribution。Agent session 是短期运行，Resident 是持久成员。当前 schema 单一 project.workspace_id 和全局 layout 的缺口由 [#74](https://github.com/zuohaisu/viva/issues/74)/#75 改造，尚未实施。详细交互、证据与验收见 [[Workbench-Navigation]]。
+
+## 2026-10-13 Resident 容器补充
+
+**方向 Accepted / 未实现**（Haisu 在 Multica TFHS-34 确认，边界见 [[ADR-0013]]，设计见 [[Resident-Container]]）。本节只登记对象层面的变化，上文对象图与定义保留原文：
+
+- **Resident 资产**在 identity / history / knowledge 之外增加两类成员私有资产：`principle`（经 Haisu 批准的工作原则，永不自动晋升）与成员归属的 `skill`（含试用 / active / 停用状态与来源记录）。
+- **`skill` 归属修订**：默认归属一个成员；团队技能库是共享来源，技能可在成员间安装（复制 + 来源与版本 + 适配 + 试用）。§3 第 6 条中"team/skill → 团队"按此修订。
+- **对话状态（Engagement State）**：成员在一次会话中的运行期概念（domain、project、对话对象、活动），只用于收窄召回与技能挂载，不放宽知识可见性；它不是 Workspace（长期语境），也不是持久领域对象。
+- **回收的会话内容**属于 experience（raw event / experience 层），经策展才成为 knowledge；不作为 Task / Execution 状态的权威来源。
+- §5"没有自动记忆/反思/Self-Model 演化对象"在实现前继续成立；本补充登记的是已认可方向，不是已交付能力。

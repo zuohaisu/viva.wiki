@@ -124,3 +124,7 @@ Haisu ──grant（来源=user，范围=task+actions+mode）──► Samuel（
 ## 2026-10-06 工作台导航与终端现场补充
 
 **Accepted / 待实施**（Haisu 本轮 PM 讨论确认）。当前默认 TUI 为左上 project/worktree、左下 agent sessions 状态总览、右侧 terminal tabs/panes；workspace 在顶部切换，每 worktree 保留自己 tabs/layout，点 agent 定位原现场。此前“成员面板常驻”的文字不能解释为必须增加一个长期成员独立 pane：长期成员仍为核心持久对象，可由独立入口访问；agent session 列表显示短期执行，不等同于 Resident。Task/Execution/Grant/知识归属规则保持。详见 [[Workbench-Navigation]]；实施 [#74](https://github.com/zuohaisu/viva/issues/74)–[#77](https://github.com/zuohaisu/viva/issues/77)，集成 [#27](https://github.com/zuohaisu/viva/issues/27)，真实验收 [#21](https://github.com/zuohaisu/viva/issues/21)。
+
+## 2026-10-13 Resident 容器补充
+
+**方向 Accepted / 未实现**（[[ADR-0013]]、[[Resident-Container]]）。修订本页两处表述，原文保留：Part V 表中 `skill` 的 owner 由"团队（可绑项目）"改为"默认一个成员；团队技能库为共享来源，可在成员间安装"；附录第 5 问"技能属于谁？"的答案相应修订。Part I 第 4 条"成员记录里没有任何记忆/人格字段"在实现前继续成立：principle、对话状态、成员技能均未交付，不出现在 UI 与文案中。
