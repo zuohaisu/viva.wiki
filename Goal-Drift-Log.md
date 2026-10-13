@@ -581,3 +581,51 @@ Explicit reprioritization（Haisu 决定）。ADR-0013 是记录；ADR-0010 被�
 ### Recovery milestone
 
 [[Resident-Container]] §10 的 C0（同一成员在 Pi 与第二个 harness 中职责与约束一致）作为首个可验证证据；排期随 [[Roadmap]] M2 评审决定。
+
+---
+
+## 2026-10-14 — 更正：Resident 容器的技能归属、会话回收、GitHub 登录态、技能遗忘（Haisu 逐条裁定）
+
+**Status:** Corrected
+
+### Intended outcome
+
+把 Haisu 对 2026-10-13 条目和 [[ADR-0013]] 初稿的逐条反馈固化到文档。
+
+### Observed divergence
+
+2026-10-13 条目与 ADR-0013 初稿把"各成员技能互相独立"理解成"技能归属成员"，从而写成修订 [[ADR-0010]]。Haisu 指出两者不矛盾："所有成员的技能都是团队的。"初稿还写了技能"试用 → 转正"，与 Haisu 的意图不符。
+
+### Evidence
+
+Haisu 在 Multica TFHS-34 的回复（2026-10-14）：
+
+- 技能归属团队，不矛盾；
+- GitHub 登录态和个体容器是两件事，拿不到登录态有些工作就会受阻；
+- 所有会话都回收，不区分，但会话和个体有关（Haisu 与 Samuel 的对话，Alice 看不到）；
+- 对话状态推断可考虑引入 Jev 判断模型；
+- 技能不存在转正，但可以有权重，长时间不用就降权甚至遗忘，以免技能太多选不准。
+
+### Facts versus inference
+
+**Facts**：上述裁定原文；ADR-0013 已改写 Decision 2、5、6、7、8；ADR-0010 的 Status 行恢复为"skill 归属团队不变"。
+
+**Inferences**：遗忘按"退出该成员的技能集、不物理删除"记录，是为了与 [[Domain-Model]] 不变量 I2（只追加、可撤回）一致；若 Haisu 要求物理删除，需另行裁定。
+
+### Impact
+
+- 上一条目中"ADR-0010 被部分修订""技能从团队共享默认改为成员私有默认"两点作废；其余内容有效。
+- 技能的进化形状从"试用 → 转正"改为"按成员加权、降权、遗忘"。
+- [[Open-Questions]] 第 12 条与第 13、15 条前半已 resolved；第 11、14 条改写，第 13、15 条收窄为剩余细节。
+
+### Correction or explicit reprioritization
+
+Correction（Haisu 决定）。按 append-only 规则，上一条目原文保留，以本条更正。
+
+### Guard added
+
+ADR-0013 开头加修订记录，并在 Alternatives 中列出被撤回的初稿方案，避免后续读者把初稿当作有效决定。
+
+### Recovery milestone
+
+不变：[[Resident-Container]] §10 的 C0 作为首个可验证证据。

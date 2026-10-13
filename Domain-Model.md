@@ -118,8 +118,9 @@ recoverable 非成功结束且任务仍未关闭 → 可以由新的执行继续
 
 **方向 Accepted / 未实现**（Haisu 在 Multica TFHS-34 确认，边界见 [[ADR-0013]]，设计见 [[Resident-Container]]）。本节只登记对象层面的变化，上文对象图与定义保留原文：
 
-- **Resident 资产**在 identity / history / knowledge 之外增加两类成员私有资产：`principle`（经 Haisu 批准的工作原则，永不自动晋升）与成员归属的 `skill`（含试用 / active / 停用状态与来源记录）。
-- **`skill` 归属修订**：默认归属一个成员；团队技能库是共享来源，技能可在成员间安装（复制 + 来源与版本 + 适配 + 试用）。§3 第 6 条中"team/skill → 团队"按此修订。
+- **Resident 资产**在 identity / history / knowledge 之外增加两类成员资产：`principle`（经 Haisu 批准的工作原则，永不自动晋升）与**技能集**（该成员携带哪些团队技能、各自权重；长期不用的技能降权直至遗忘，遗忘不物理删除）。
+- **`skill` 仍归属团队**（§3 第 6 条不变；Haisu 2026-10-14："所有成员的技能都是团队的"）。技能同步 = 把团队技能加入另一成员的技能集。
+- **会话归属**：回收的会话归属参与它的成员，默认只有该成员可见。
 - **对话状态（Engagement State）**：成员在一次会话中的运行期概念（domain、project、对话对象、活动），只用于收窄召回与技能挂载，不放宽知识可见性；它不是 Workspace（长期语境），也不是持久领域对象。
 - **回收的会话内容**属于 experience（raw event / experience 层），经策展才成为 knowledge；不作为 Task / Execution 状态的权威来源。
 - §5"没有自动记忆/反思/Self-Model 演化对象"在实现前继续成立；本补充登记的是已认可方向，不是已交付能力。
