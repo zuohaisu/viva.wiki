@@ -46,42 +46,42 @@ continue（task brief 带着目标、约束、尝试、失败原因、产出、�
 ### W2 — 执行归属与界面无关（← S2）
 执行在启动时固定归属；切换成员/Workspace 只影响导航。
 最低要求：执行记录内含 member/task/workspace，事件从记录派生。
-实现：`executions/registry.py`（含 `record_event`）；TUI 完成行取自记录（旧 bug 已修）。
+实现：`crates/viva/src/tasks/`（执行启动时写入归属）；证据 `crates/viva/tests/v03_tasks_history.rs`。
 
 ### W3 — 独立只读 review（← S3）
 reviewer 以 `read_only` 模式进入同一任务的产出，独立给结论；不写文件。
 最低要求：角色模式限制 + 执行级 mode + 同一任务可挂多个执行。
-实现：`roles.py` 的 `allowed_modes`；`resolve_invocation`；`test_scenario_3…`。
+实现：`crates/viva/src/members/`（角色允许的模式）与执行级 mode；证据 `crates/viva/tests/v02_members_projects.rs`。
 
 ### W4 — 停止单点（← S4）
 停一个执行不影响其他执行（进程组级别隔离）。
 最低要求：执行级 pid/pgid + 停止先写记录再发信号。
-实现：`executions/runner.py::stop`；`stop_process`。
+实现：`viva stop-terminal`；`crates/viva/src/terminal/`（进程组级停止）；证据 `crates/viva/tests/v05_terminal.rs`、`v14_runtime.rs`。
 
 ### W5 — 重启恢复与交接（← S5/S8）
 重启后：状态如实分类、可恢复项列出、不重跑已完成；交接简报包含目标、约束、尝试、失败原因、产出、未完成项。
 最低要求：执行记录持久化 + 任务级 outputs/unfinished + brief 生成。
-实现：`office recover`、`office result`、`task brief`。
+实现：`viva recovery list`、`viva result`、`viva handoff`；server 启动时对账（`crates/viva/tests/v07_*.rs`、`v14_runtime.rs`）；交接简报在 `crates/viva/src/tasks/`。
 
 ### W6 — 模型/工具替换（← S6）
 换成员模型只改绑定；历史与知识不动；不可用时报错不替换。
 最低要求：engine 绑定 + 历史 append-only + 知识条目独立存储。
-实现：`resident engine`、`resident tools`；`resolve_invocation` 的显式失败。
+实现：`crates/viva/src/members/`（engine / tool 绑定与不可用时的显式失败）；证据 `crates/viva/tests/v02_members_projects.rs`。
 
 ### W7 — 委派与授权边界（← S7）
 协调成员在用户授予的任务范围内派发/观察/停止；子授权不能放大；越权留原因。
 最低要求：grant ledger（来源/范围/委派关系）+ 请求来源不被改写。
-实现：`permissions/grants.py`、`office grant`、`require_invocation_authority`。
+实现：`viva grant`；`crates/viva/src/authority/`（grant 账本、父子不放大、拒绝留痕）；证据 `crates/viva/tests/v04_authority_redaction.rs`。
 
 ### W8 — GitHub 关联与证据（← S9）
 Task ↔ Repository ↔ Worktree/branch ↔ PR ↔ issue/checks/review 可追溯；只读。
 最低要求：task.github 关联 + 只读连接器 + 证据写回任务。
-实现：`github/client.py`、`office.github_evidence`、`github link/evidence`。
+实现：`crates/viva/src/git/evidence.rs`（经 `gh` 只读查询）；证据 `crates/viva/tests/v08_git_github.rs`。
 
 ### W9 — 知识归属与复用（支撑 W5/W8）
 四类知识按 owner 分流；只有被后续执行使用过才算复用证据。
 最低要求：kind/owner/provenance/usage。
-实现：`knowledge/registry.py`、`knowledge add|use|reuse`。
+实现：`crates/viva/src/knowledge/`（来源、生命周期、选择、使用记录）；证据 `crates/viva/tests/v11_knowledge.rs`。
 
 ## 3. 交互纪律
 
