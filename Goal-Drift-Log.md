@@ -634,6 +634,47 @@ ADR-0001 的 Status 行与 [[Decisions]] 表注明"连续性层"已由 First-Usa
 
 ---
 
+## 2026-10-14 — 自动调度 daemon 成为必需能力，开机自启应可配置（Accepted reprioritization）
+
+**Status:** Accepted reprioritization
+
+### Intended outcome
+
+此前的文档把"没有 daemon / 常驻调度器"写成刻意的设计选择：[[Domain-Model]] §5 列为显式非对象，[[Phase-1-Scope]] §2 写"执行用真实子进程，不用调度框架"，§4 把"daemon / 常驻调度器"列为未实现。
+
+### Observed divergence
+
+无越轨行为。文档整理任务 viva#100（Multica TFHS-21）盘点 C6 发现：[[ADR-0012]] 的常驻 server 已经实现，但多处仍写"没有 daemon"。Haisu 2026-10-14 裁决时进一步决定方向："开机自动启动应该可以设置，自动调度任务的 daemon 是必须要有的，不然如何实现 AI 开发自动化呢？"
+
+### Evidence
+
+- Haisu 的裁决：viva#100 评论（2026-10-14）。
+- 现状（代码）：常驻 server 已实现，由 `viva` / `viva server` 启动、`viva shutdown` 显式结束；server 内已有两项定时能力——`viva recovery schedule`（限额定时恢复）与 `viva sync auto-pull`（自动同步）。没有开机自启，也没有通用的任务调度。
+
+### Facts versus inference
+
+**Facts**：上述裁决原文与代码现状。
+**Inferences**：自动调度是 User-Stories Story 7（Dev → QA → 打回修复的自动流转，Haisu 同日确认仍是目标）的前提，因此在 [[Roadmap]] 中随 M3 规划；具体里程碑与排期由 Haisu 定。
+
+### Impact
+
+- "没有 daemon / 常驻调度器"不再是设计约束，改为"目标，未实现"。
+- 自动调度仍受现有边界约束：调度出的执行同样需要 grant、固定归属、不放大授权（[[ADR-0007]]）；不自动重跑已完成的执行；合并与发版仍由 owner 负责。
+
+### Correction or explicit reprioritization
+
+Explicit reprioritization（Haisu 决定）。受影响页面同步改写：[[Domain-Model]] §5、[[Phase-1-Scope]] §2 / §4、[[Vision]] §7、[[Roadmap]] M3；主仓库 README 随 viva#100 的 docs PR 修改。
+
+### Guard added
+
+现行文档区分三件事：常驻 server（已实现）、开机自启（目标，应可配置，未实现）、自动调度任务的 daemon（必需目标，未实现；现有的只有定时恢复与自动同步）。
+
+### Recovery milestone
+
+一个由调度器发起、带 grant 与完整归属记录的真实执行，并能在 server 重启后如实恢复。
+
+---
+
 ## Entry template
 
 ### YYYY-MM-DD — Short description
