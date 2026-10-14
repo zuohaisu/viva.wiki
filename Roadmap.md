@@ -30,7 +30,7 @@ herdr 提供运行时参照，Orca 提供工作台体验参照；二者不是 Vi
 
 | 里程碑 | 交付 | 证据 |
 | --- | --- | --- |
-| Rust 首版（V01–V13） | 成员/任务/执行/授权/恢复/知识/GitHub 只读、SQLite 状态层、Pi 扩展、安装发行；Python 运行时退役 | issues #10–#22（closed）；[[Rust-Rollout-Plan]] · [[V13-Python-Retirement]] |
+| Rust 首版实现（V01–V13） | 成员/任务/执行/授权/恢复/知识/GitHub 只读、SQLite 状态层、Pi 扩展、安装发行；Python 运行时退役 | issues #10–#22（closed）；[[Rust-Rollout-Plan]] · [[V13-Python-Retirement]] |
 | 后续能力（F01–F04） | 交付工作流、知识复审维护、计算机操作、Holographic 记忆接入 | issues #23–#26（closed）；[[F01-F04-Acceptance]]（含待独立复验项） |
 | herdr 对齐运行时（V14 S1–S6） | 常驻 server、detach/attach、多 pane、类型二活恢复、agent 状态三层、编排 API、暂停语义 | PR #50（2026-10-01）；[[Research-Herdr-Runtime-Parity]] · [[ADR-0012]] |
 | 工作台深化（V15 系列） | 文件浏览器/diff、PR 状态与合并后清理、agent 交接、自动同步、限额定时恢复 | PR #59（2026-10-03）；发布 [v0.3.0](https://github.com/zuohaisu/viva/releases/tag/v0.3.0) · [[V15-Workbench-Deepening]] |
