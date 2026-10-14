@@ -6,6 +6,8 @@ This is an append-only record of moments when work in `AI-Operations` diverges f
 the project's ticket-driven delivery North Star. Record the divergence without
 erasing useful artifacts or rewriting history.
 
+> **现行 North Star（2026-09-27 起）**：上一段是本页建立时（2026-07）的原文。2026-09-27 起 North Star 已显式变更为 Viva——Haisu 的 AI 成员持续存在、任务跨会话存活、执行归属可追溯、通过真实工具完成工作（全文见 [[Core-Thesis]]），记录见下方 2026-09-27 条目。此后的条目以 Core-Thesis 的 North Star 衡量偏离；更早条目里的 "ticket loop" 指当时的目标，原文保留。
+
 ## 2026-07-22 — Ticket automation drifted into Start Prompt comparison
 
 **Status:** Detected and corrected
@@ -598,7 +600,7 @@ ADR-0013 开头加修订记录，并在 Alternatives 中列出被撤回的初稿
 
 ### Intended outcome
 
-<The ticket-loop stage and measurable outcome that work was meant to advance.>
+<The North Star capability (see [[Core-Thesis]]) and measurable outcome that work was meant to advance.>
 
 ### Observed divergence
 
@@ -616,7 +618,7 @@ ADR-0013 开头加修订记录，并在 Alternatives 中列出被撤回的初稿
 
 ### Impact
 
-<Effect on the ticket loop, safety, schedule, or project priorities.>
+<Effect on the North Star, safety, schedule, or project priorities.>
 
 ### Correction or explicit reprioritization
 
@@ -628,4 +630,4 @@ ADR-0013 开头加修订记录，并在 Alternatives 中列出被撤回的初稿
 
 ### Recovery milestone
 
-<The evidence-backed ticket-loop outcome that demonstrates recovery.>
+<The evidence-backed outcome that demonstrates recovery.>
