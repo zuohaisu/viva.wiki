@@ -89,7 +89,7 @@ Workspace/Project/Repository/Worktree/Task 的对象关系
 
 ## 4. 形态与所有权
 
-- **单机、本地优先**：所有状态在 Haisu 机器上，开放格式（JSON / JSONL / Markdown），人可读、可备份、可迁移。
+- **单机、本地优先**：所有状态在 Haisu 机器上（SQLite + 普通文件，[ADR 0011](ADR-0011)），随时可导出为开放格式（`viva data export` → JSON），可备份、可迁移（不变量 I1）。
 - **两个存储区**：`~/.viva/`（成员、任务、执行、授权、知识、experience、worktrees）与仓库内文件（项目知识如需随仓库走，可由 owner 放在 repo 内；Viva 只要求归属正确）。
 - **没有云依赖**：GitHub 是可选的只读连接器，不是运行前提；没有网络时一切本地能力照常工作。
 - **当前实现**：Rust + Tokio + Ratatui + Crossterm 的单一 `viva` 二进制（[ADR 0011](ADR-0011)，2026-09-28 交付；Python + Textual 运行时已于 V13 退役，见 [[V13-Python-Retirement]]）。执行用真实 PTY 子进程 + 进程组（可并发、可停止、可恢复），由常驻 server 持有（[ADR 0012](ADR-0012)）。Pi 是首个默认对话宿主（`extensions/pi/`）。Viva 状态存储为 SQLite + 普通文件，与外部记忆分开。desktop 框架仍待裁决。
