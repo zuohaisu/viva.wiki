@@ -766,6 +766,45 @@ M1 退出门（[[First-Usable-Version]]）通过之后，再开 M2。
 
 ---
 
+## 2026-10-14 — D4：M3 排在 M2 之前（Accepted）
+
+**Status:** Accepted
+
+### Intended outcome
+
+上一条目记录 D4 未决，[[Roadmap]] 当时维持 M2 在 M3 之前。
+
+### Observed divergence
+
+无越轨行为。Haisu 同日回复「M3 在前」。
+
+### Evidence
+
+- Haisu 在 Multica TFHS-21 的回复（2026-10-14）：「M3在前」。
+
+### Facts versus inference
+
+**Facts**：上述回复。
+**Inferences**：无。
+
+### Impact
+
+里程碑顺序改为 M1 → M3 → M2 → M4。仍先完成 M1。M2 的范围和退出门不因调序改写（见上一条目 D2）。Resident 容器里归 M3 的切片（C4）因此排在归 M2 的切片（C0–C3）之前；切片归属本身不变。
+
+### Correction or explicit reprioritization
+
+Explicit decision（Haisu）。[[Roadmap]] 按此重排。
+
+### Guard added
+
+研究线上的「M2 积累候选 → M3 用真实行为检验」是 self-model 的研究顺序，不是里程碑顺序。
+
+### Recovery milestone
+
+M1 退出门通过后，下一阶段是 M3，不是 M2。
+
+---
+
 ## Entry template
 
 ### YYYY-MM-DD — Short description
