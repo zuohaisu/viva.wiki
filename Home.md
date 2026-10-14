@@ -28,7 +28,7 @@ Session dies. Resident persists.
 
 ## Current state（2026-10-06）
 
-- **Current stage**：Rust 首版已交付并在日常使用中迭代（V01–V15 全部合入，v0.3.0 已发布）；当前重心是**让工作台成为每天的主力入口**（可用性收口与真实使用验收），而不是继续扩张平台面。
+- **Current stage**：Rust 首版已交付并在日常使用中迭代（V01–V15 全部合入；当前版本见 [[Releases]]）；当前重心是**让工作台成为每天的主力入口**（可用性收口与真实使用验收），而不是继续扩张平台面。
 - **Current milestone**：工作台可用性收口——已知缺陷修复（#63 PTY 测试 flake、#66 验收工具过期命令）、[[First-Usable-Version]] 的独立并行开发验收演示（真 3 任务、Pi + 第二 CLI）仍待执行。
 - **Current research focus**：记忆后端与知识召回的受控比较（OpenViking / Holographic / 文件式入口，见 [[Research-Agent-Memory-Architecture]]）；self-model 容器的边界与取材通道（见 [[ADR-0012]]、[[Research-Herdr-Runtime-Parity]]）。2026-10-13 Haisu 认可了 Resident 容器的方向（投影与回收、对话状态、分层进化、成员技能集与技能遗忘），见 [[Resident-Container]] / [[ADR-0013]]；未实现。
 
