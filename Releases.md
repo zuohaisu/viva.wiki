@@ -19,7 +19,7 @@
 
 ## Safety and limitations
 
-- #82 is a view-layer interaction fix (client pane tree + persisted workbench layout); office data, terminals and execution state untouched. #83 is a like-for-like CAS rewrite with no semantic change.
+- #82 is a view-layer interaction fix (client pane tree + persisted workbench layout); Viva data, terminals and execution state untouched. #83 is a like-for-like CAS rewrite with no semantic change.
 - Local `channel = "stable"` toolchains resolved different rustc versions than CI during the fleet rollover (1.95/1.98 vs 1.99), which is why local clippy stayed green while CI failed; the fix deliberately targets the portable intersection.
 
 ---
@@ -30,7 +30,7 @@
 
 ## Changed
 
-- **Terminal scene views, resilient office client, byte-boundary-safe live handoff (PR #80)** — terminal scenes render real PTY output with edge-triggered polling; the office client reconnects before the server's idle timeout instead of going silent; live handoff now carries unfinished escape/UTF-8 byte sequences split across a transfer in a new `pending_hex` manifest field and replays them at the new host (previously lost or rendered as literal text).
+- **Terminal scene views, resilient server client, byte-boundary-safe live handoff (PR #80)** — terminal scenes render real PTY output with edge-triggered polling; the server client reconnects before the idle timeout instead of going silent; live handoff now carries unfinished escape/UTF-8 byte sequences split across a transfer in a new `pending_hex` manifest field and replays them at the new host (previously lost or rendered as literal text).
 - **Process: one-step release flow (PR #78, charter)** — release-per-merge with no batching: each delivery PR carries its own version bump, merges are the release trigger, and docs-only merges consume no version and ride the next release's notes (this entry is the first ride-along).
 - **Process: docs-only fast path for local checks (PR #79, charter)** — docs-only diffs validate locally with `git diff --check` + `git status --short` and delegate the rest to required CI.
 
@@ -56,7 +56,7 @@
 
 ## Safety and limitations
 
-- View-layer only: drags mutate the client pane tree and the persisted workbench layout row; office data, terminals and execution state are untouched.
+- View-layer only: drags mutate the client pane tree and the persisted workbench layout row; Viva data, terminals and execution state are untouched.
 - Mouse events are consumed by the shell, not forwarded into terminal panes (children with mouse reporting keep working; forwarding, wheel scrolling, in-terminal text selection and sidebar row click-select are the next interaction slices).
 
 ---
@@ -123,7 +123,7 @@ The series went through six QA rounds; notable fixes: char-boundary-safe diffs, 
 
 ### Safety and limitations
 
-- All socket-mutating V15 requests sit behind the existing grant gate ([[ADR-0007]]); every outcome lands in the office event log.
+- All socket-mutating V15 requests sit behind the existing grant gate ([[ADR-0007]]); every outcome lands in the append-only event log.
 - Auto-sync never merges task worktrees and never runs on dirty trees; member-initiated dispatch and stopping still require a live grant.
 - `gh`-derived PR state is cached for 60s and unknown when `gh` is absent; cleanup refuses on unknown state.
 - No schema migration: existing VIVA_HOME state opens as-is.

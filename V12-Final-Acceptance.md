@@ -30,9 +30,9 @@ G1 时只有 CLI 切片；本轮验收覆盖 V07/V09/V10/V14 交付后的组合�
 | 冷构建（`cargo clean` 后全 workspace） | ≤ 300 s | **15.0 s** | build.json | within |
 | 增量构建 | ≤ 30 s | **0.1 s** | build.json | within |
 
-### 2.2 峰值场景（`tools/acceptance/office_workload.py`，真实控制面）
+### 2.2 峰值场景（`tools/acceptance/peak_workload.py`，真实控制面）
 
-- 一个隔离 `VIVA_HOME`，真实 `viva office start` 宿主；1 成员 + 3 任务 + 3 live grant（真实迁移库种子）。
+- 一个隔离 `VIVA_HOME`，真实 `viva server` 宿主；1 成员 + 3 任务 + 3 live grant（真实迁移库种子）。
 - **16 个真实被监督 PTY 进程**经真实通道逐个派发（16 个不同 request key，全部 `replayed: false`），峰值采样观测到 **16/16** 存活子进程。
 - 停止隔离：停止 2 个终端后 16→14 live，指定 survivor 仍然 live。
 - 优雅停机：宿主退出码 0、socket 释放、机器上 0 个属于本次场景的残留进程。
@@ -87,7 +87,7 @@ G1 时只有 CLI 切片；本轮验收覆盖 V07/V09/V10/V14 交付后的组合�
 cargo build --workspace
 python tools/acceptance/sampler.py sample --binary ./target/debug/viva \
     --home /tmp/viva-v12/home --window /tmp/viva-v12/window.lock --out record.json
-python tools/acceptance/office_workload.py --binary ./target/debug/viva \
+python tools/acceptance/peak_workload.py --binary ./target/debug/viva \
     --home /tmp/viva-peak --window /tmp/viva-window.lock --out peak.json
 cargo test --workspace
 ```

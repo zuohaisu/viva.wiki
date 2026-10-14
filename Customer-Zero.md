@@ -40,7 +40,7 @@ Viva 只有一个人类用户：**Haisu**。他不是一个"使用工具的人"�
 **S1 — 派发两个任务给同一成员**
 > "Samuel，把 #150 和 #151 交给 Deven。"
 
-Samuel 创建/分配两个 Task 给 Deven；两个执行各在自己的 worktree 里真实并行推进（`office dispatch` × 2；`tests/viva/test_acceptance.py::test_scenario_1_and_2…`）。
+Samuel 创建/分配两个 Task 给 Deven；两个执行各在自己的 worktree 里真实并行推进（`viva dispatch` × 2；`tests/viva/test_acceptance.py::test_scenario_1_and_2…`）。
 
 **S2 — 执行期间换人/换语境**
 Haisu 在 Deven 跑着的时候去看 Alice、切到另一个 workspace。回来时事件归属仍然正确：那次执行仍是"Deven 在 #150 上做的"（归属固定在执行记录里；`test_scenario_4…`）。
@@ -56,7 +56,7 @@ Alice 以 `read_only` 模式进入同一任务的产出（同一个 worktree）�
 被停的执行进入 `stopped`，另一个仍在跑（`test_scenario_5…`）。
 
 **S5 — 中断与恢复**
-机器重启。Viva 如实报告：谁还在跑、谁已经退出（结果不明）、哪些可以恢复；**不会重跑已经完成的执行**；任务的目标、约束、已有产出、已试方案、失败原因都能取回（`office recover` / `task brief`；`test_scenario_6…`）。
+机器重启。Viva 如实报告：谁还在跑、谁已经退出（结果不明）、哪些可以恢复；**不会重跑已经完成的执行**；任务的目标、约束、已有产出、已试方案、失败原因都能取回（`viva recovery` / `task brief`；`test_scenario_6…`）。
 
 **S6 — 换模型不清历史**
 Deven 从 Claude 换到另一个模型。记录、历史事件、知识条目全在；新执行记录新的 model（`resident engine`；`test_scenario_7…`）。

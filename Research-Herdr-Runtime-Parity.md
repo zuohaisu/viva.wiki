@@ -44,7 +44,7 @@ Status: planning evidence; official docs/API/source metadata inspected, no herdr
 | PTY 生命周期与进程组回收 | [terminal/session.rs](https://github.com/zuohaisu/viva/blob/main/crates/viva/src/terminal/session.rs) 已有 SIGTERM→升级 SIGKILL→确认 reap 的全流程 | 基本对齐 | 无冲突 |
 | Agent CLI 识别与五态展示 | 无 | 大（20+ CLI 的规则/钩子是持续维护的产品面） | **方向同构**：herdr 自己也发现屏幕检测不可靠、改用集成钩子拿权威状态——这正是 ADR 0011 §5.2"终端输出只是原始记录，不能靠 ANSI 猜权威结论"的 Viva 版本。Viva 可做"屏幕推断仅作展示、权威状态走受控接口"的双层 |
 | Worktree 展示与 create/open/remove | [git/](https://github.com/zuohaisu/viva/tree/main/crates/viva/src/git) worktree service + TUI 导航已有 | 小到中（缺"worktree 分组 workspace"式 UI 汇总） | 无冲突；注意 charter 的 worktree 生命周期人工管控规则不因 UI 好用而放宽 |
-| Socket API + 事件订阅 + agent wait/prompt | 无独立 socket 面（有 office CLI） | 大 | ADR 0011 §5.4 把 RPC/SDK 留作"未来可选"；若做，是新增裁决而非既有路线 |
+| Socket API + 事件订阅 + agent wait/prompt | 无独立 socket 面（有 Viva CLI） | 大 | ADR 0011 §5.4 把 RPC/SDK 留作"未来可选"；若做，是新增裁决而非既有路线 |
 | 插件/市场 | 无 | — | 用户已排除，无需动作 |
 | SSH 多机同窗 | 无 | 大 | 本地优先之外的能力，ADR 无此项；属范围裁剪裁决 |
 | 主题/音效/通知/kitty 图片/CJK IME 实验项 | 无 | 长尾 | 非北极星必需；进入与否属范围裁剪 |

@@ -83,7 +83,7 @@ Skill 晋升 / Self-Model 演化 / User-Model 演化（未实现）
 | --- | --- | --- |
 | 问题 | "上次在哪、开到哪" | "我们之前懂了什么、决定了什么、还欠什么" |
 | 机制 | workspace/worktree/execution 状态重放 | task brief + 知识条目 + 未完成事项 |
-| 本轮状态 | 已实现（`viva status` / TUI 面板 / `office recover`） | 最小实现（`viva task brief`：目标、约束、尝试与失败原因、产出、未完成、相关知识） |
+| 本轮状态 | 已实现（`viva status` / TUI 面板 / `viva recovery`） | 最小实现（`viva task brief`：目标、约束、尝试与失败原因、产出、未完成、相关知识） |
 
 ## 8. 衰减与反哺（仅记录方向，不承诺时间表）
 

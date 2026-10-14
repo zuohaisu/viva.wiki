@@ -1,4 +1,4 @@
-> **Provenance** — Migrated 2026-10-06 from `docs/implementation/rust-office-rollout.md` @ zuohaisu/viva@871a00a · 迁移自主仓库该文件；正文相对链接已改为 Wiki 链接，原始状态/日期/作者行保留，原文以 Git 历史为准。
+> **Provenance** — Migrated 2026-10-06 from `docs/implementation/rust-rollout-plan.md` @ [zuohaisu/viva@871a00a](https://github.com/zuohaisu/viva/commit/871a00a) · 迁移自主仓库该文件；正文相对链接已改为 Wiki 链接，原始状态/日期/作者行保留，原文以 Git 历史为准。
 
 # Viva Rust 实施与并行 issue 计划
 

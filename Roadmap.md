@@ -41,8 +41,8 @@ herdr 提供运行时参照，Orca 提供工作台体验参照；二者不是 Vi
 ## Current（进行中 / 已知缺陷）
 
 - **发布线**：当前版本（npm latest 与最新 tag）以 [[Releases]] 为准，本页不再写具体版本号；版本号 0.3.1 跳过未发布。发版由 Haisu 人工管理，PR 不改版本号（[#88](https://github.com/zuohaisu/viva/issues/88)）。Release notes 自 2026-10-06 起在 Wiki `Releases` 页维护，repo 不再保留 `docs/releases/`。
-- **已知缺陷**：#63 `v05_terminal` 在 CI 负载下 flake（PTY resize EBADF，需要 fd 所有权审计）；#66 验收工具调用已退役的 `viva office start`；[#101](https://github.com/zuohaisu/viva/issues/101) Pi 扩展在真实 Pi 里加载即失败（`registerTool` 等接口与真实 SDK 不符，手写类型掩盖了故障）。#66 与 #101 的修复在 PR #103（open）。
-- **已修复**：[#86](https://github.com/zuohaisu/viva/issues/86) Pi 扩展调用已退役的 `viva office` 命名空间（PR #93，2026-10-13）。
+- **已知缺陷**：#63 `v05_terminal` 在 CI 负载下 flake（PTY resize EBADF，需要 fd 所有权审计）；#66 验收工具曾在 CI 上跳过 peak 场景（已随 PR #103 修复）；[#101](https://github.com/zuohaisu/viva/issues/101) Pi 扩展在真实 Pi 里加载即失败（`registerTool` 等接口与真实 SDK 不符，手写类型掩盖了故障）。#66 与 #101 的修复在 PR #103（open）。
+- **已修复**：[#86](https://github.com/zuohaisu/viva/issues/86) Pi 扩展曾调用已退役的子命令命名空间（PR #93，2026-10-13）。
 - **工作台 UX 跟进**（PR #61 QA 轮记录）：鼠标交互、scrollbars、toast 卡片、窗口标题模板；`move_pane_focus` 应改用真实绘制矩形。
 - **未关闭的验收票**：#18（V09 真 Pi 端到端；当前被 [#101](https://github.com/zuohaisu/viva/issues/101) 阻塞）、#19（V10 跨 harness 交接矩阵）、#21（V12 平台/负载项）、#27（V14 独立替代演示）——issue 未关代表验收未完成，不代表没有代码。
 

@@ -84,7 +84,7 @@ src/viva/
   worktrees/    service（隔离）· discovery（只读）· location（谁需要 worktree 的策略）
   tasks/        Task 注册表 · handoff brief（目标/约束/尝试/产出/未完成）
   executions/   执行注册表（归属、状态、并发、停止、恢复）· runner（真实进程）
-  office/       控制面：dispatch / status / result / stop / grant / recover
+  server/       控制面：dispatch / status / result / stop / grant / recover
   knowledge/    个人记忆 · Self-Model 候选 · 项目知识 · 团队知识 · 技能（+ 复用证据）
   github/       只读 GitHub 关联（gh CLI）：issue / PR / checks / reviews 证据
   experience/   append-only experience journal（secret-redacted）
@@ -96,8 +96,8 @@ src/viva/
 
 ```text
 cli / tui  →  context  →  {residents, permissions, workspaces, projects, worktrees,
-                           tasks, executions, office, knowledge, github, experience}
-office     →  executions + tasks + residents + worktrees + knowledge + github
+                           tasks, executions, server, knowledge, github, experience}
+server     →  executions + tasks + residents + worktrees + knowledge + github
 core       →  stdlib only
 ```
 
@@ -108,7 +108,7 @@ core       →  stdlib only
 | 新组件 | 检查过的已有能力 | 真实缺口 | 结论 |
 | --- | --- | --- | --- |
 | `executions/` | 旧 `run_manager`/`agent_sessions`（ticket-run 绑定）、`subprocess` | 需要"一次执行固定记录成员/任务/模型/工具/位置/授权，可并发、可停止、可恢复" | 新组件（薄）：Popen + 进程组 + append 记录；不引入调度框架 |
-| `office/` | 旧 Web 控制器（HTTP 面）、`gh`/MCP（外部工具） | 协调成员需要**真实可调用**的 dispatch/status/result/stop 接口，且不能伪装成用户请求 | 新组件：CLI + grant 校验；不写自定义 RPC/server |
+| 旧 Web 控制器 |（HTTP 面）、`gh`/MCP（外部工具） | 协调成员需要**真实可调用**的 dispatch/status/result/stop 接口，且不能伪装成用户请求 | 新组件：CLI + grant 校验；不写自定义 RPC/server |
 | `tasks/` | 旧 ticket contract / run state | Task 是意图对象，须跨执行存活并与 Worktree 解耦 | 新组件（薄）：一任务一 JSON 文件 |
 | `permissions/grants` | 旧 `delivery_policy`（owner 授权） | 委派需要"来源 + 范围 + 委派关系 + 不可放大"的记录 | 新组件：append-only grant ledger；owner 授权部分**直接复用** |
 | `projects/` | Workspace 注册表 | Workspace ≠ Project ≠ Repository（ADR 0009） | 新组件（薄）：项目注册 + 仓库绑定 |

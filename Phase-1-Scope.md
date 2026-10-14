@@ -21,10 +21,10 @@ Status: canonical · 版本：2026-09-27（多成员协作修订）· 上游：[
 | Workspace ≠ Project ≠ Repository ≠ Worktree ≠ Task | `workspaces/`、`projects/`、`worktrees/` | `test_projects.py`、`test_worktrees.py` |
 | 执行注册表：归属固定、并发、隔离 | `executions/` | `test_executions.py` |
 | 停止单点不影响其他执行 | `executions/runner.py::stop` | `test_stopping_one_execution_leaves_the_other_running` |
-| 中断恢复（running/exited/unknown/recoverable，且不重跑） | `ExecutionRegistry.reconcile`、`office recover` | `test_recovery_reports_states_honestly_and_launches_nothing` |
-| 委派授权（来源/范围/父子，不得放大） | `permissions/grants.py` | `test_office.py::test_child_grant_cannot_widen_its_parent` |
+| 中断恢复（running/exited/unknown/recoverable，且不重跑） | `ExecutionRegistry.reconcile`、`viva recovery` | `test_recovery_reports_states_honestly_and_launches_nothing` |
+| 委派授权（来源/范围/父子，不得放大） | `permissions/grants.py` | retired Python grant tests (`tests/viva/` era) |
 | 请求来源不被改写 | `permissions/require_invocation_authority` | `test_a_worker_cannot_dispatch_by_pretending_to_be_the_user` |
-| 协调成员真实派发真实成员 | `office/control.py` + CLI | `test_real_coordinator_worker_dispatches_a_real_execution_worker` |
+| 协调成员真实派发真实成员 | retired Python control module + CLI | `test_real_coordinator_worker_dispatches_a_real_execution_worker` |
 | 只读 review | 角色模式 + 执行 mode | `test_scenario_3_alice_reviews_read_only_and_independently` |
 | GitHub 只读关联与证据 | `github/client.py` | `test_github.py`、`test_scenario_9…` |
 | 知识四类归属 + 复用证据 | `knowledge/registry.py` | `test_knowledge.py` |

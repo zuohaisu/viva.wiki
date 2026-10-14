@@ -70,7 +70,7 @@ What：worktree 上 `h` 触发交接：选目标 agent（已装 CLI 列表）→
 
 ### V15-4 自动 git 同步（2026-10-02 Haisu 裁决：通过，附设置项）
 
-What：**主 checkout**（project.repo_path 指向的检出）自动同步：仅 `--ff-only`、仅干净树。**设置项 `auto_pull`（默认关闭）**：由用户显式开启/关闭（CLI 与工作台均可切换），持久化于 settings（与 pause 同表，跨重启；该表在 2026-10 改名前叫 `office_settings`，见 G0-Interface-Contracts §5）；关闭时完全不执行自动 pull（自动 fetch 与 behind 提示不受影响）。工作台打开时与维护周期各同步一次（受 S6 pause 门控）；每次同步记 events。**任务 worktree 永不自动合并**——只自动 `fetch` 并在行上显示 behind/ahead，是否重排由人决定（保持任务隔离与 V05"不误杀别人工作"精神）。
+What：**主 checkout**（project.repo_path 指向的检出）自动同步：仅 `--ff-only`、仅干净树。**设置项 `auto_pull`（默认关闭）**：由用户显式开启/关闭（CLI 与工作台均可切换），持久化于 settings（与 pause 同表，跨重启；持久化于 `settings` 表（见 G0-Interface-Contracts §5））；关闭时完全不执行自动 pull（自动 fetch 与 behind 提示不受影响）。工作台打开时与维护周期各同步一次（受 S6 pause 门控）；每次同步记 events。**任务 worktree 永不自动合并**——只自动 `fetch` 并在行上显示 behind/ahead，是否重排由人决定（保持任务隔离与 V05"不误杀别人工作"精神）。
 
 已裁决边界（2026-10-02，Haisu）：
 > 主 checkout 允许自动 `git pull --ff-only`（仅干净树）；任务 worktree 维持 fetch-only 永不自动合并；一切自动同步动作留审计；pause 门控适用。另设 auto_pull 开关，默认关闭，人工开启后方可自动 pull。
@@ -87,12 +87,12 @@ What：**主 checkout**（project.repo_path 指向的检出）自动同步：仅
 
 What：把"知道几点恢复就到点自动恢复"建成一等能力。链路：成员经 S4 受控申报 `AgentReport` 扩展 `rate_limited` 状态 + `reset_at`（RFC3339；用户也可在 UI/CLI 直接设定）→ server 持久化唤醒计划（SQLite：task/terminal、reset_at、恢复动作）→ 常驻 server 定时器到点执行恢复（重发 dispatch〔幂等 request_key〕或向该 agent prompt"继续"）→ 全程审计。重启后计划重装（类型一恢复语义）。
 
-边界（诚实约束）：**无 reset_at 不恢复**——显示"限额中，恢复时间未知"，绝不猜时间；恢复动作是"续跑"，不是"验收"；限额暂停是任务级状态，与 S6 的 office 级 pause 分开建模，互不混淆。
+边界（诚实约束）：**无 reset_at 不恢复**——显示"限额中，恢复时间未知"，绝不猜时间；恢复动作是"续跑"，不是"验收"；限额暂停是任务级状态，与 S6 的 server 级 pause 分开建模，互不混淆。
 
 验收：
 - [ ] 申报 rate_limited + reset_at（可用近未来时间实测）→ 到点自动恢复动作发生且留审计
 - [ ] 无 reset_at → 停留且如实显示；reset_at 过期未恢复（server 不在）→ 重启后计划重装并对过期项提示而非盲目执行
-- [ ] 与 office pause 互不干扰：pause 下的唤醒计划不触发派发，resume 后按计划继续
+- [ ] 与 server pause 互不干扰：pause 下的唤醒计划不触发派发，resume 后按计划继续
 
 ## 4. 裁决记录
 
