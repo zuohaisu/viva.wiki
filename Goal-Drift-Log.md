@@ -91,49 +91,7 @@ is runtime evidence from the ticket loop, not another framework or prompt artifa
 
 ---
 
-## Entry template
-
-### YYYY-MM-DD — Short description
-
-**Status:** Detected / Corrected / Accepted reprioritization
-
-### Intended outcome
-
-<The ticket-loop stage and measurable outcome that work was meant to advance.>
-
-### Observed divergence
-
-<What work actually focused on or produced instead.>
-
-### Evidence
-
-<Observable repository paths, commands, timestamps, issue links, or other facts.>
-
-### Facts versus inference
-
-**Facts:** <Observed facts only.>
-
-**Inferences:** <Interpretations, hypotheses, or likely causes; label uncertainty.>
-
-### Impact
-
-<Effect on the ticket loop, safety, schedule, or project priorities.>
-
-### Correction or explicit reprioritization
-
-<The corrective action, or the explicit decision approving a priority change.>
-
-### Guard added
-
-<The concrete rule, gate, or check that prevents recurrence.>
-
-### Recovery milestone
-
-<The evidence-backed ticket-loop outcome that demonstrates recovery.>
-
----
-
-### 2026-07-28 — AIO-5 垂直切片：实现（Development）
+## 2026-07-28 — AIO-5 垂直切片：实现（Development）
 
 [Goal check] 本阶段推进闭环「Development」，证据 = `.github/workflows/ci.yml` 已写入工作区，定义 push/PR 引擎测试闸门。
 
@@ -178,7 +136,7 @@ is runtime evidence from the ticket loop, not another framework or prompt artifa
 
 ---
 
-### 2026-07-28 — AIO-5 垂直切片：确定性验证（Deterministic Verification，第 1 次）
+## 2026-07-28 — AIO-5 垂直切片：确定性验证（Deterministic Verification，第 1 次）
 
 [Goal check] 本阶段推进闭环「Deterministic Verification」，证据 = YAML 解析结果和 Engine 测试命令的实际退出状态。
 
@@ -223,7 +181,7 @@ YAML 解析成功，但本机 Python 3 环境未安装 `pytest`，故测试命�
 
 ---
 
-### 2026-07-28 — AIO-5 垂直切片：有界修复循环（第 1/3 轮）
+## 2026-07-28 — AIO-5 垂直切片：有界修复循环（第 1/3 轮）
 
 [Goal check] 本阶段推进闭环「Bounded Fix Loop」，证据 = 隔离环境复验通过且仓库实现零额外修改。
 
@@ -270,7 +228,7 @@ YAML 解析成功，但本机 Python 3 环境未安装 `pytest`，故测试命�
 
 ---
 
-### 2026-07-28 — AIO-5 垂直切片：独立 QA（Independent QA）
+## 2026-07-28 — AIO-5 垂直切片：独立 QA（Independent QA）
 
 [Goal check] 本阶段推进闭环「Independent QA」，证据 = AC 静态预检结果、实际 QA driver 配置检查及不可满足时的显式 reject verdict。
 
@@ -318,7 +276,7 @@ AIO-5 未能获得 Independent QA 的 accept，因此不得进入 PR 创建或 P
 
 ---
 
-### 2026-07-28 — AIO-5 垂直切片：PR（Pull Request）
+## 2026-07-28 — AIO-5 垂直切片：PR（Pull Request）
 
 [Goal check] 本阶段推进闭环「Pull Request」：证据 = 已验证的本地 diff 已就绪、但因 QA reject 与人工 git gate 未满足而未创建提交、push 或 PR。
 
@@ -362,7 +320,7 @@ PR 必须同时满足独立 QA accept、显式人类 git 授权和 feature branc
 
 ---
 
-### 2026-07-28 — AIO-5 垂直切片：工单状态更新（Status Update）
+## 2026-07-28 — AIO-5 垂直切片：工单状态更新（Status Update）
 
 [Goal check] 本阶段推进闭环「Ticket Status Update」：证据 = 前置 PR/QA 门禁和本会话 Plane 写入能力状态已核对，未执行不安全的状态变更。
 
@@ -629,3 +587,45 @@ ADR-0013 开头加修订记录，并在 Alternatives 中列出被撤回的初稿
 ### Recovery milestone
 
 不变：[[Resident-Container]] §10 的 C0 作为首个可验证证据。
+
+---
+
+## Entry template
+
+### YYYY-MM-DD — Short description
+
+**Status:** Detected / Corrected / Accepted reprioritization
+
+### Intended outcome
+
+<The ticket-loop stage and measurable outcome that work was meant to advance.>
+
+### Observed divergence
+
+<What work actually focused on or produced instead.>
+
+### Evidence
+
+<Observable repository paths, commands, timestamps, issue links, or other facts.>
+
+### Facts versus inference
+
+**Facts:** <Observed facts only.>
+
+**Inferences:** <Interpretations, hypotheses, or likely causes; label uncertainty.>
+
+### Impact
+
+<Effect on the ticket loop, safety, schedule, or project priorities.>
+
+### Correction or explicit reprioritization
+
+<The corrective action, or the explicit decision approving a priority change.>
+
+### Guard added
+
+<The concrete rule, gate, or check that prevents recurrence.>
+
+### Recovery milestone
+
+<The evidence-backed ticket-loop outcome that demonstrates recovery.>
