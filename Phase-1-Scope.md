@@ -62,7 +62,7 @@ Status: canonical · 版本：2026-09-27（多成员协作修订）· 上游：[
 自动反思循环            自动 Self-Model 演化        自动 User-Model 演化
 自动记忆晋升/衰减       自动调度任务的 daemon        远端写操作自动化（push/PR/merge）
 开机自启（应可配置）
-多人类用户 / 团队账号   marketplace / plugin 生态    跨设备同步 / 云
+多人类用户 / 团队账号   marketplace / plugin 生态    跨设备同步（M4 目标，未实现）
 Jev 决策辅助集成        voice / 桌面 / 消息通道
 ```
 
