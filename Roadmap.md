@@ -3,7 +3,9 @@
 Status: **Accepted**（Haisu 2026-10-14 在 [viva#100](https://github.com/zuohaisu/viva/issues/100) 裁决接受，按 milestone 推进）· 基线：2026-10-06，`origin/main` @ 871a00a
 > **Provenance** — 由 [PR #64](https://github.com/zuohaisu/viva/pull/64) 的 evidence-driven roadmap 提案与主仓库发布/issue 记录综合而成；Wiki Roadmap 为 canonical 位置。PR #64 已于 2026-10-06 关闭、未合并（提案内容迁入本页），全文仅作背景。阶段编号不对应 npm minor 版本；现行宪章与 accepted ADR 继续约束实施。
 
-## North Star
+## 路线目标
+
+North Star 以 [[Core-Thesis]] 为准（本页不另写一版）。路线层面的目标是：
 
 > Haisu 从任何受支持的工作入口找到同一批长期成员；成员能换模型、换工具、换会话继续任务，在授权范围内组织其他成员，并把有来源的工作经验用于后续工作。
 
