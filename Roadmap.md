@@ -1,7 +1,7 @@
 # Roadmap
 
-Status: **Proposed / 待 Haisu 评审**（采纳后为本页去除 Proposed 并按 milestone 推进）· 基线：2026-10-06，`origin/main` @ 871a00a
-> **Provenance** — 由 [PR #64](https://github.com/zuohaisu/viva/pull/64)（open）的 evidence-driven roadmap 提案与主仓库发布/issue 记录综合而成；Wiki Roadmap 为 canonical 位置，PR #64 是其在主仓库的镜像提案，合并与否由 Haisu 裁决。阶段编号不对应 npm minor 版本；现行宪章与 accepted ADR 继续约束实施。
+Status: **Accepted**（Haisu 2026-10-14 在 [viva#100](https://github.com/zuohaisu/viva/issues/100) 裁决接受，按 milestone 推进）· 基线：2026-10-06，`origin/main` @ 871a00a
+> **Provenance** — 由 [PR #64](https://github.com/zuohaisu/viva/pull/64) 的 evidence-driven roadmap 提案与主仓库发布/issue 记录综合而成；Wiki Roadmap 为 canonical 位置。PR #64 已于 2026-10-06 关闭、未合并（提案内容迁入本页），全文仅作背景。阶段编号不对应 npm minor 版本；现行宪章与 accepted ADR 继续约束实施。
 
 ## North Star
 
@@ -45,7 +45,7 @@ herdr 提供运行时参照，Orca 提供工作台体验参照；二者不是 Vi
 
 ## 2026-10-06 已批准的 M1 工作台收口
 
-Haisu 本轮明确批准 [[Workbench-Navigation]] 的交互与实施方案：workspace 顶部切换/组合，左上 project/worktree、左下 agent sessions 状态，右侧 terminal tabs/panes；每 worktree 独立现场，点击 agent 回到已有 pane。这一**具体收口方案已批准**，不代表本页其余 Proposed M2–M4 路线整体获得批准。
+Haisu 本轮明确批准 [[Workbench-Navigation]] 的交互与实施方案：workspace 顶部切换/组合，左上 project/worktree、左下 agent sessions 状态，右侧 terminal tabs/panes；每 worktree 独立现场，点击 agent 回到已有 pane。这一**具体收口方案已批准**；本页整体（含 M2–M4）于 2026-10-14 一并接受。
 
 - [ ] [#74](https://github.com/zuohaisu/viva/issues/74) Workspace 打开/组合与 `.code-workspace` 兼容。
 - [ ] [#75](https://github.com/zuohaisu/viva/issues/75) 每 worktree tabs/分屏/现场恢复。
@@ -54,7 +54,7 @@ Haisu 本轮明确批准 [[Workbench-Navigation]] 的交互与实施方案：wor
 
 [#27](https://github.com/zuohaisu/viva/issues/27) 为既有集成入口，[#21](https://github.com/zuohaisu/viva/issues/21) 为最终真实使用/资源/故障验收；[#63](https://github.com/zuohaisu/viva/issues/63)/#66 继续修复 fd 与验收工具，[#18](https://github.com/zuohaisu/viva/issues/18)/#19/#49 保留各自范围。现有 #44/#46 的基础交付和 PR #61 的 chrome 不构成这四项已经完成的证据。各 slice 可以固定接口并行准备，真实 CLI 单 pane 验证应尽早做，避免只交付外框。当前均为**未实施/未验收**。
 
-## Next（M1 退出门，按 [[First-Usable-Version]] §3 与 PR #64 建议）
+## Next（M1 退出门，按 [[First-Usable-Version]] §3）
 
 1. 修复 [#63](https://github.com/zuohaisu/viva/issues/63)/#66，复验 detach、输入/resize、stop、live handoff 竞态；不通过放宽断言掩盖产品故障。
 2. 走查已建 V14/V15 全链：项目→任务→worktree→Agent/测试/shell→diff/PR→handoff→恢复；只补最影响日常操作的缺口。
@@ -63,13 +63,13 @@ Haisu 本轮明确批准 [[Workbench-Navigation]] 的交互与实施方案：wor
 5. 建议连续 5 个工作日真实试用，记录被迫退回 Orca 的具体原因；这是新增的用户验收，不是现有 PASS。
 6. Intel Mac 与 16 真实 Agent 门槛（[[V12-Final-Acceptance]] §4）保持 pending，不拿 Apple Silicon 或替身数据代替。
 
-## Later（后续里程碑，详见 PR #64 全文）
+## Later（后续里程碑）
 
 - **M2 — 单机成员连续性与可用记忆**：resume packet（Task brief + 知识选择 + 原生会话引用）；Recall→使用→修正的后端受控比较；候选→策展→生命周期。退出门：同一成员三次真实执行（新 session / 换模型 / 换 harness）仍能接续；预冻结问题集上的召回/误答/隔离对比报告。
 - **M3 — 有边界的 Agent 编排与协作闭环**：M3a 受控委派（复用 dispatch/grant/F01 workflow 跑小闭环）；M3b 可恢复协作（协调会话中断后从 Task/Execution 与证据继续）。边界：子 grant 不得放大（[[ADR-0007]]）、预算与升级给人、重要交付仍 owner 授权。自动调度任务的 daemon 是 AI 开发自动化的必需能力，开机自启应可配置（Haisu 2026-10-14，[[Goal-Drift-Log]]）；二者未实现，随 M3 规划，具体排期由 Haisu 定。
 - **M4 — 可携带资产、跨设备同步与 SSH 工作面**：显式加密导出/导入优先于云同步；SSH 多机为 ADR 0012 已接受的后续目标。长尾（音效/主题/国际化/kitty 图片）按 [#49](https://github.com/zuohaisu/viva/issues/49) 跟踪。
 - **研究线**：M1 定 self-model 边界 → M2 积累候选 → M3 用真实行为检验 → 后续受控演化。没有跨情境行为证据，不先造"成长引擎"。
-- **Resident 容器（2026-10-13 方向已认可，[[ADR-0013]]）**：[[Resident-Container]] §10 的 C0 投影、C1 会话回收、C2 成员回调接口、C3 对话状态与反思归入 M2；C4 成员技能集与技能同步、协调成员晨报归入 M3。只认可了方向，阶段划分与本页其余 M2–M4 一样仍为 Proposed；不改变 M1 当前门槛。
+- **Resident 容器（2026-10-13 方向已认可，[[ADR-0013]]）**：[[Resident-Container]] §10 的 C0 投影、C1 会话回收、C2 成员回调接口、C3 对话状态与反思归入 M2；C4 成员技能集与技能同步、协调成员晨报归入 M3。容器只认可了方向（未实现）；阶段划分随本页 2026-10-14 一并接受；不改变 M1 当前门槛。
 
 ## Open Questions
 

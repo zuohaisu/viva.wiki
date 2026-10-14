@@ -18,7 +18,6 @@
 
 ## 流程与路线
 
-9. **Roadmap 本身是 Proposed**：四个里程碑（M1–M4）来自 [PR #64](https://github.com/zuohaisu/viva/pull/64) 提案，待 Haisu 评审（[[Roadmap]]）。
 10. **V14 范围内排后项**：音效、主题系统、UI 国际化、SSH 多机（后续阶段必须）、kitty 图片协议——跟踪于 issue #49 与 [[ADR-0012]] §6。
 
 ## Resident 容器（[[ADR-0013]] 方向已认可，以下细节未定）
@@ -28,6 +27,7 @@
 
 ## resolved 轨迹
 
+- 9（Roadmap 本身是 Proposed）→ resolved 2026-10-14：Haisu 在 viva#100 接受 [[Roadmap]]，去掉 Proposed。
 - 12（协调成员的远端写授权）→ resolved 2026-10-14：GitHub 登录态是运行环境的凭据，不属于容器；拿不到 `gh` 登录态时相关工作如实受阻。见 [[ADR-0013]] Decision 8、[[Resident-Container]] §9。
 - 13 前半（会话回收范围与隐私）→ resolved 2026-10-14：所有会话都回收，不区分；会话归属参与它的成员，其他成员看不到。见 [[ADR-0013]] Decision 2。
 - 15 前半（技能转正门槛）→ resolved 2026-10-14：技能不存在转正，改为权重与遗忘。见 [[ADR-0013]] Decision 6。
