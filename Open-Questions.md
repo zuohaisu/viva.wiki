@@ -4,7 +4,7 @@
 
 ## 产品与技术
 
-1. **记忆后端未裁决**（working hypothesis，非决定）。[[Research-Agent-Memory-Architecture]] 建议"有界工作上下文 + 分层长期记忆 + 策展/有效性规则 + 混合检索"，成品路线优先验证 OpenViking；[[Research-Hermes-Holographic-Memory]] 是轻量基线。F04 已有 Holographic 的代码接入（`viva memory`、Pi 扩展的 `viva_memory_*` 工具；待独立复验，见 [[F01-F04-Acceptance]]；真实 Pi 加载失败见 [#101](https://github.com/zuohaisu/viva/issues/101)），但没有任何后端被批准为默认；Pi context takeover、自动写回、成员/项目映射与失效归档均待受控验证。
+1. **记忆后端未裁决**（working hypothesis，非决定）。[[Research-Agent-Memory-Architecture]] 建议"有界工作上下文 + 分层长期记忆 + 策展/有效性规则 + 混合检索"，成品路线优先验证 OpenViking；[[Research-Hermes-Holographic-Memory]] 是轻量基线。Holographic 已作为显式、可选的外部记忆接入（F04：`viva memory …`，依赖用户本机 Hermes checkout；没有自动召回或写回；Pi 里的记忆工具等 [#101](https://github.com/zuohaisu/viva/issues/101) 修复；真实 provider 测试待独立复验，见 [[F01-F04-Acceptance]]），默认后端未裁决；Pi context takeover、自动写回、成员/项目映射与失效归档均待受控验证。
 2. **Hermes 集成路径 2a 保持开放**（[[ADR-0005]]，Proposed）。以 Hermes skills 子系统为 Viva 技能层实现载体（数据仍落 Viva 自有存储）未被认真评估过；重审触发条件已写明（自建成本超预期 / 可自持有扩展点出现 / 工作流大量发生在 Hermes 内）。
 3. **Self-model 容器未交付**。受控取材通道（`AgentContentSubmit`）已建（[[ADR-0012]] §5），但没有已交付的容器、假设治理或演化循环；材料被提交不证明被容器消费或形成记忆。路线见 [[Roadmap]] 研究线。
 4. **F01–F04 的独立复验项未闭环**（[[F01-F04-Acceptance]]）：#25 的真实前台输入/目标平台并发验收未进行；B5/R3-N12（外部 fact 采纳无 provider 存在性核验）、B4（session host_pid 生命周期）、B6（停用技能路径分叉与 head TOCTOU）仍记录在案。不能因 issue 关闭而视为已验收。

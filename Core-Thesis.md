@@ -58,7 +58,7 @@ Viva Core  →  surfaces: CLI · TUI（本轮主界面）· Desktop（未来）
 Viva Core  →  capabilities: dispatch/execution · knowledge · recovery · github(只读)
 ```
 
-宿主与终端界面为 **Rust + Ratatui + Crossterm**（[[ADR-0011]]），已随 Rust 首版实现（V01–V13）交付（Python + Textual 实现已于 V13 退役，见 [[V13-Python-Retirement]]）；Pi 是首个默认对话宿主，以交互终端与小型扩展接入（`extensions/pi/`）；成员身份与长期资产独立于 harness。Viva 状态存储采用 SQLite + 普通文件，与外部记忆分开。F04 已实现 Holographic 外部记忆的代码接入（`viva memory`，Pi 扩展的 `viva_memory_search` / `viva_memory_remember`），待独立复验（[[F01-F04-Acceptance]]）；记忆后端尚未裁决，没有批准为默认（[[Open-Questions]]）。自动反思与自我模型演化仍明确未实现。
+宿主与终端界面为 **Rust + Ratatui + Crossterm**（[[ADR-0011]]），已随 Rust 首版实现（V01–V13）交付（Python + Textual 实现已于 V13 退役，见 [[V13-Python-Retirement]]）；Pi 是首个默认对话宿主，以交互终端与小型扩展接入（`extensions/pi/`）；成员身份与长期资产独立于 harness。Viva 状态存储采用 SQLite + 普通文件，与外部记忆分开。F04（#26）已实现对 Holographic 的显式接入：`viva memory …` 提供成员/项目范围、来源记录、归档可恢复的命名空间层；内容存储复用用户本机 Hermes 的 Holographic provider（没有该 checkout 时返回 `unavailable`）。目前没有自动召回或写回；Pi 里的记忆工具要等 [#101](https://github.com/zuohaisu/viva/issues/101) 修复后才可用；真实 provider 的测试尚待独立复验（[[F01-F04-Acceptance]]）；记忆后端是否作为默认仍未裁决（[[Open-Questions]]）。自动反思与自我模型演化仍明确未实现。
 
 Ticket Autopilot 曾是本仓库的产品主体，2026-09-27 已**退役**（[[ADR-0008]]）：其中被证明仍有用的三个能力（worktree 隔离、secret redaction、owner 授权）先搬进 Python 小模块、现由 Rust 承载（`crates/viva/src/git/`、`redaction/`、`authority/`）并保留验证；其余代码路径、固定流水线与旧产品文档被删除。历史运行数据未被删除。
 

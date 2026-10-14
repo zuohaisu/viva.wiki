@@ -6,7 +6,7 @@ Status: canonical · 版本：2026-09-27（多成员协作修订）· 上游：[
 
 本文分三部分：**已实现并有证据的能力**、**本轮范围之外但已定义的边界**、**明确未实现且不得假装的能力**。
 
-技术方向已批准并**落地**为 Rust 宿主与终端 TUI（[ADR 0011](ADR-0011)；Python 运行时已于 V13 退役，映射见 [[V13-Python-Retirement]]）。本文写作时的 Python 实现表是历史记录，保留作对照；现行能力以 `crates/viva/` 及其验收测试为准。Pi 已作为首个默认对话宿主接入（交互终端 + `extensions/pi/` 小型扩展，真实 Pi 端到端待凭证后按 V12 记录）；F04 已实现 Holographic 外部记忆的代码接入（`viva memory`，Pi 扩展的 `viva_memory_search` / `viva_memory_remember`），待独立复验（[[F01-F04-Acceptance]]）；记忆后端尚未裁决，没有批准为默认（[[Open-Questions]]）。SQLite + 文件存储为现行状态层。
+技术方向已批准并**落地**为 Rust 宿主与终端 TUI（[ADR 0011](ADR-0011)；Python 运行时已于 V13 退役，映射见 [[V13-Python-Retirement]]）。本文写作时的 Python 实现表是历史记录，保留作对照；现行能力以 `crates/viva/` 及其验收测试为准。Pi 已作为首个默认对话宿主接入（交互终端 + `extensions/pi/` 小型扩展，真实 Pi 端到端待凭证后按 V12 记录）；F04（#26）已实现对 Holographic 的显式接入：`viva memory …` 提供成员/项目范围、来源记录、归档可恢复的命名空间层；内容存储复用用户本机 Hermes 的 Holographic provider（没有该 checkout 时返回 `unavailable`）。目前没有自动召回或写回；Pi 里的记忆工具要等 [#101](https://github.com/zuohaisu/viva/issues/101) 修复后才可用；真实 provider 的测试尚待独立复验（[[F01-F04-Acceptance]]）；记忆后端是否作为默认仍未裁决（[[Open-Questions]]）。SQLite + 文件存储为现行状态层。
 
 ## 0. 已实现（历史表：2026-09-27 的 Python 证据在 `tests/viva/`，V13 后能力由 `crates/viva/` 承载并以 `crates/viva/tests/` 为现行证据）
 
