@@ -2,7 +2,7 @@
 
 # Viva — Domain Model
 
-Status: canonical（对象与关系）· 记录版本：2026-09-27（多成员协作修订）· 裁决出处：`docs/decisions/0006`–`0010` · 本文是概念对象的唯一定义处（不含实现 schema；实现字段见 `docs/architecture/viva-transition.md` §7）
+Status: canonical（对象与关系）· 记录版本：2026-09-27（多成员协作修订）· 裁决出处：[[ADR-0006]]–[[ADR-0010]] · 本文是概念对象的唯一定义处（不含实现 schema；实现字段见 [[Transition-Record]] §7（历史；现行 schema 以 `crates/viva/src/` 为准））
 
 > **效力说明（2026-10-14）**：正文写于 2026-09-27。UI 导航与视图归属见页尾 2026-10-06 补充（[[Workbench-Navigation]]）；Resident 资产的新增方向见页尾 2026-10-13 补充（[[ADR-0013]]，未实现）；§5"没有 daemon"已改变（常驻 server 已实现，自动调度 daemon 为必需目标，见 [[Goal-Drift-Log]] 2026-10-14）。
 

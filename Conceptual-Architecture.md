@@ -2,7 +2,7 @@
 
 # Viva — Conceptual Architecture
 
-Status: canonical · 版本：2026-09-27（多成员协作修订）· 上游：`docs/product/product-model.md` · 本文给形状，不给实现（实现映射见 `docs/architecture/viva-transition.md`）
+Status: canonical · 版本：2026-09-27（多成员协作修订）· 上游：[[Product-Model]] · 本文给形状，不给实现（实现映射见 [[Transition-Record]]）
 
 ## 1. 七个必须成立的关系（本轮的最小架构）
 
@@ -96,4 +96,4 @@ Workspace/Project/Repository/Worktree/Task 的对象关系
 
 ## 5. 与旧产品路径的关系
 
-Ticket Autopilot 已退役（ADR 0008）。它的三个被证明仍有用的能力（worktree 隔离、脱敏、owner 授权）先被搬到 Python 小模块，现由 Rust 承载（`crates/viva/src/git/`、`redaction/`、`authority/`）；其余代码路径、固定流水线与旧产品文档已删除。历史运行数据未被删除，退役清单与复用映射见 `docs/architecture/viva-transition.md`。
+Ticket Autopilot 已退役（ADR 0008）。它的三个被证明仍有用的能力（worktree 隔离、脱敏、owner 授权）先被搬到 Python 小模块，现由 Rust 承载（`crates/viva/src/git/`、`redaction/`、`authority/`）；其余代码路径、固定流水线与旧产品文档已删除。历史运行数据未被删除，退役清单与复用映射见 [[Transition-Record]]。

@@ -46,7 +46,7 @@ Viva 的存在就是把这些变成**Viva 持续保留的资产**：成员持续
 
 > **它是否让 Haisu 的工作由多个长期成员持续推进，并让这段协作的上下文、历史与能力积累下来？**
 
-**首版投入使用标准（2026-09-28）**：Viva 必须能从普通终端独立启动，并替代 Orca 的多 worktree 并行开发入口。成员与任务的持续性语义建立在自己可用的执行体验上；Orca 不是必需宿主。具体验收见 [first-usable-version.md](First-Usable-Version)，当前尚未达标。
+**首版投入使用标准（2026-09-28）**：Viva 必须能从普通终端独立启动，并替代 Orca 的多 worktree 并行开发入口。成员与任务的持续性语义建立在自己可用的执行体验上；Orca 不是必需宿主。具体验收见 [[First-Usable-Version]]，当前尚未达标。
 
 ## 4. 存在性测试（为什么不是"几个 CLI 加一个终端"）
 
@@ -99,7 +99,7 @@ Viva 的存在就是把这些变成**Viva 持续保留的资产**：成员持续
 > 历史注记：本节的"已实现"最初以 Python + Textual 实现并在 `tests/viva/`
 > 有证据；V13（issue #22）退役了 Python 运行时。下述能力现由 Rust 实现
 > 承载，证据在 `crates/viva/tests/`（逐 issue 验收测试）。V13 退役映射见
-> `docs/validation/v13-python-retirement.md`。个别条目以 Rust 侧实际交付
+> [[V13-Python-Retirement]]。个别条目以 Rust 侧实际交付
 > 为准（经验/日记能力首版未建，无假声明）。
 
 已实现并有测试证据：
@@ -111,7 +111,7 @@ Viva 的存在就是把这些变成**Viva 持续保留的资产**：成员持续
 - GitHub 只读关联（issue/PR/checks/review 证据）；
 - 知识四类归属 + 复用证据；append-only、脱敏的事件记录（`viva event`）。experience journal 在 Python 时代实现过，Rust 首版没有迁移（[[V13-Python-Retirement]]），不算已实现。
 
-**尚未实现（不假装）**：自动反思循环、Self-Model 演化、User-Model 演化、Jev 决策辅助集成、自动调度任务的 daemon（必需目标）与开机自启（应可配置）、远端写操作自动化、跨设备同步。常驻 server（[[ADR-0012]]）已实现。见 `phase-1.md` §4。
+**尚未实现（不假装）**：自动反思循环、Self-Model 演化、User-Model 演化、Jev 决策辅助集成、自动调度任务的 daemon（必需目标）与开机自启（应可配置）、远端写操作自动化、跨设备同步。常驻 server（[[ADR-0012]]）已实现。见 [[Phase-1-Scope]] §4。
 
 ## 8. 文档地图
 

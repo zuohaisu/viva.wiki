@@ -2,7 +2,7 @@
 
 # Viva — Product Model
 
-Status: canonical（对象与关系）· 版本：2026-09-27（多成员协作修订）· 上游：`vision.md` · 下游：`architecture/domain-model.md`
+Status: canonical（对象与关系）· 版本：2026-09-27（多成员协作修订）· 上游：[[Vision]] · 下游：[[Domain-Model]]
 
 > **效力说明（2026-10-14）**：正文写于 2026-09-27。其中"成员面板常驻"的 UI 描述已被 [[Workbench-Navigation]]（2026-10-06）取代；成员技能集等新增资产见 [[ADR-0013]]。两处修订都登记在页尾的补充段落，正文原文保留，失效处已在行内标注。
 
