@@ -147,8 +147,10 @@ Contract:
   untouched, if one of them has rows). To go back for real: stop the server,
   copy the backup over the database file, **delete the database's `-wal` and
   `-shm` files**, then run the old binary.
-- Hermes memory records written by the memory adapter (`session_id`
-  `viva-office-adapter`) live in the Hermes database, not Viva's; the optional
+- Hermes memory records written by earlier versions of the memory adapter
+  (`session_id` `viva-office-adapter`; the adapter now writes `viva-adapter`,
+  [viva#96](https://github.com/zuohaisu/viva/issues/96)) live in the Hermes
+  database, not Viva's; the optional
   `tools/legacy/hermes_session_id.py` moves them (dry run by default, explicit
   `--db`, backup before `--apply`). `tools/legacy/audit_office_values.py` is the
   read-only audit of what remains.
