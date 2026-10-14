@@ -2,6 +2,8 @@
 
 版本与发布流程：主仓库 [`.github/workflows/release.yml`](https://github.com/zuohaisu/viva/blob/main/.github/workflows/release.yml)（`v<version>` tag 触发）+ [`packaging/npm/README.md`](https://github.com/zuohaisu/viva/blob/main/packaging/npm/README.md)。所有 [GitHub Releases](https://github.com/zuohaisu/viva/releases) 是发布物的权威来源；本页保留各版本 release notes 的镜像。
 
+**发版规则（2026-10-13 起，[#88](https://github.com/zuohaisu/viva/issues/88)）**：发版时机和版本号由 Haisu 决定并执行；PR 不改任何版本号；agent 只做到开 PR，只有在某一次发版被逐次明确授权时才能操作。下文 v0.3.5 记录的 "release-per-merge / 每个 PR 自带版本 bump"（PR #78）是当时的流程，已被取代，原文保留。
+
 **当前状态（2026-10-07）**：npm latest 与最新 tag 为 `v0.3.6`；三包 0.3.6 均已在 registry，tarball 传播完成，隔离 prefix 干净安装验收通过（`viva --version` → 0.3.6，arm64 平台包正确解析）。版本号 **0.3.1 跳过未发布**（npm/GitHub 均无 0.3.1，准备内容随 v0.3.2 发布，见下）。Release notes 的 canonical 位置是本页——自 2026-10-06 起不再在 repo `docs/releases/` 维护。
 
 ---
