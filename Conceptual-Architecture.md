@@ -58,18 +58,18 @@ Status: canonical · 版本：2026-09-27（多成员协作修订）· 上游：`
 
 边界规则：
 
-1. **向下的依赖只经过稳定小接口**：surface 只依赖 `VivaContext`（composition root）；domain 之间不互相写对方的文件。
+1. **向下的依赖只经过稳定小接口**：surface（TUI、CLI、Pi 扩展）经 Rust 领域模块的公开接口或常驻 server 的控制通道访问状态；domain 之间不互相写对方的表。（Python 时代的 `VivaContext` composition root 已随 V13 退役。）
 2. **成员不是进程**：成员的状态在文件里；进程属于 Execution。
-3. **一切写入先脱敏**：journal、执行日志、grant、knowledge 都复用 `viva/core/redaction.py`。
-4. **一切远端动作先授权**：`viva/permissions/authority.py` 是唯一入口，成员永不获得 owner 权限。
+3. **一切写入先脱敏**：事件、执行日志、grant、knowledge 都复用 `crates/viva/src/redaction/`。
+4. **一切远端动作先授权**：`crates/viva/src/authority/` 是唯一入口，成员永不获得 owner 权限。
 
 ## 3. Integrate, don't clone（架构第一原则 + 本轮复用检查）
 
 | 已存在的好东西 | Viva 的动作 |
 | --- | --- |
-| Git worktree / branch | 直接用 git 原语（本轮把旧子系统里被证明的 worktree 服务搬进 `viva/worktrees/service.py`） |
-| Secret redaction | 搬进 `viva/core/redaction.py` 并复用（不重写） |
-| Owner 授权与交付判定 | 搬进 `viva/permissions/authority.py` 并扩展为 grant（ADR 0007） |
+| Git worktree / branch | 直接用 git 原语（旧子系统里被证明的 worktree 服务先搬进 Python，现由 `crates/viva/src/git/` 承载） |
+| Secret redaction | 先搬进 Python 并复用，现由 `crates/viva/src/redaction/` 承载 |
+| Owner 授权与交付判定 | 扩展为 grant（ADR 0007），现由 `crates/viva/src/authority/` 承载 |
 | `gh` CLI（已安装、已认证） | 作为唯一 GitHub 连接器，只读白名单调用；不写自己的 HTTP client |
 | Claude Code / Qoder / Codex 等 CLI | 作为 Worker（配置数据）；Viva 不做通用 agent，只做受控 invocation + 执行记录 |
 | Orca 的 worktree-terminal-agent 编排 | 不重造；留作可选执行 driver（集成目标，非依赖） |
@@ -92,9 +92,8 @@ Workspace/Project/Repository/Worktree/Task 的对象关系
 - **单机、本地优先**：所有状态在 Haisu 机器上，开放格式（JSON / JSONL / Markdown），人可读、可备份、可迁移。
 - **两个存储区**：`~/.viva/`（成员、任务、执行、授权、知识、experience、worktrees）与仓库内文件（项目知识如需随仓库走，可由 owner 放在 repo 内；Viva 只要求归属正确）。
 - **没有云依赖**：GitHub 是可选的只读连接器，不是运行前提；没有网络时一切本地能力照常工作。
-- **当前实现基线**：Python 3.11+ / Textual；执行用真实子进程 + 进程组（可并发、可停止、可恢复）。
-- **批准的目标**：Rust + Tokio + Ratatui + Crossterm，尚未实施迁移。范围、状态所有权、关闭界面语义和性能验收统一以 [ADR 0011](ADR-0011) 为准。Pi 已批准为首个默认对话宿主，以交互终端与小型扩展接入，尚未实现；Viva 状态存储已批准为 SQLite + 普通文件，尚未实施，与外部记忆分开；具体外部记忆接入与 desktop 框架仍待核对/裁决。
+- **当前实现**：Rust + Tokio + Ratatui + Crossterm 的单一 `viva` 二进制（[ADR 0011](ADR-0011)，2026-09-28 交付；Python + Textual 运行时已于 V13 退役，见 [[V13-Python-Retirement]]）。执行用真实 PTY 子进程 + 进程组（可并发、可停止、可恢复），由常驻 server 持有（[ADR 0012](ADR-0012)）。Pi 是首个默认对话宿主（`extensions/pi/`）。Viva 状态存储为 SQLite + 普通文件，与外部记忆分开。desktop 框架仍待裁决。
 
 ## 5. 与旧产品路径的关系
 
-Ticket Autopilot 已退役（ADR 0008）。它的三个被证明仍有用的能力（worktree 隔离、脱敏、owner 授权）已被搬到 `src/viva/` 的小模块并保留原有验证；其余代码路径、固定流水线与旧产品文档已删除。历史运行数据未被删除，退役清单与复用映射见 `docs/architecture/viva-transition.md`。
+Ticket Autopilot 已退役（ADR 0008）。它的三个被证明仍有用的能力（worktree 隔离、脱敏、owner 授权）先被搬到 Python 小模块，现由 Rust 承载（`crates/viva/src/git/`、`redaction/`、`authority/`）；其余代码路径、固定流水线与旧产品文档已删除。历史运行数据未被删除，退役清单与复用映射见 `docs/architecture/viva-transition.md`。
