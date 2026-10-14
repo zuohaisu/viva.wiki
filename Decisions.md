@@ -15,7 +15,7 @@
 | [[ADR-0009]] | Workspace ≠ Project ≠ Repository ≠ Worktree ≠ Task | **Accepted** |
 | [[ADR-0010]] | 知识归属（四类 owner）与复用证据（usage 为唯一门槛） | **Accepted**（[[ADR-0013]] 补充成员技能集与权重 / 遗忘，`skill` 归属团队不变） |
 | [[ADR-0011]] | Rust 本地宿主、Pi 对话宿主与 SQLite 状态存储（已交付） | **Accepted**（§6 关闭语义经 [[ADR-0012]] 修订） |
-| [[ADR-0012]] | 常驻运行时、终端编排 API 与退出暂停语义（修订 ADR 0011 §6） | **Accepted**（实现中，切片序列见 [[Research-Herdr-Runtime-Parity]] §6） |
+| [[ADR-0012]] | 常驻运行时、终端编排 API 与退出暂停语义（修订 ADR 0011 §6） | **Accepted**（S1–S6 已交付，PR #50；排后项见 [#49](https://github.com/zuohaisu/viva/issues/49)） |
 | [[ADR-0013]] | Resident 容器：投影与回收、对话状态、分层进化、成员技能集 | **Accepted（方向）**（2026-10-13，2026-10-14 按 Haisu 裁定修订；未实现，设计见 [[Resident-Container]]） |
 
 相关页面：
