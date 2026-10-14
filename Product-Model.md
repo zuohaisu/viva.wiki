@@ -20,6 +20,8 @@ Resident（成员）
  └─ knowledge ────►  knowledge entries（personal / self-model candidate）
 ```
 
+> 注（2026-10-14）：experience journal 是概念对象。Python 时代实现过，Rust 首版没有迁移（[[V13-Python-Retirement]]）；现有的是 append-only、脱敏的事件记录（`viva event`）。
+
 四条规则：
 
 1. **名字与职责都是配置**。`Samuel`/`Deven`/`Alice` 是记录；没有任何逻辑分支依赖成员名。角色目录（`roles.json`）与引擎目录（`engines.json`）用户可编辑。

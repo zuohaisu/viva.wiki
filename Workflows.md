@@ -85,7 +85,7 @@ Task ↔ Repository ↔ Worktree/branch ↔ PR ↔ issue/checks/review 可追溯
 
 ## 3. 交互纪律
 
-- `viva` 打开 TUI：成员面板 + 语境（workspace/project）+ 任务 + 执行 + journal。**不做** file tree / editor / debugger。
+- `viva` 打开 TUI：成员面板 + 语境（workspace/project）+ 任务 + 执行 + 事件记录（experience journal 在 Rust 首版未实现）。**不做** file tree / editor / debugger。
 - 命令是交互模式；成员与语境是状态；两者同时存在。
 - 需要编辑文件 → 打开 VS Code（Viva 不做编辑器）。
 - CLI 与 TUI 共用同一个 composition root，任何能力在两个 surface 上行为一致；**成员回调用的是同一个 CLI**（这是"真实可调用"的含义）。

@@ -109,7 +109,7 @@ Viva 的存在就是把这些变成**Viva 持续保留的资产**：成员持续
 - 执行注册表：并发、隔离 worktree、归属固定、停止互不影响、重启后如实恢复；
 - 委派授权：grant 的来源/范围/父子关系，越权拒绝并留原因；协调成员真实调用 `viva …`；
 - GitHub 只读关联（issue/PR/checks/review 证据）；
-- 知识四类归属 + 复用证据；experience journal（append-only、脱敏）。
+- 知识四类归属 + 复用证据；append-only、脱敏的事件记录（`viva event`）。experience journal 在 Python 时代实现过，Rust 首版没有迁移（[[V13-Python-Retirement]]），不算已实现。
 
 **尚未实现（不假装）**：自动反思循环、Self-Model 演化、User-Model 演化、Jev 决策辅助集成、自动调度任务的 daemon（必需目标）与开机自启（应可配置）、远端写操作自动化、跨设备同步。常驻 server（[[ADR-0012]]）已实现。见 `phase-1.md` §4。
 

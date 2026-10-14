@@ -38,6 +38,8 @@ Status: canonical（对象与关系）· 记录版本：2026-09-27（多成员�
                     Grant（来源 = user | worker；范围 = task + actions + mode）
 ```
 
+> 注（2026-10-14）：experience journal 是概念对象。Python 时代实现过，Rust 首版没有迁移（[[V13-Python-Retirement]]）；现有的是 append-only、脱敏的事件记录（`viva event`）。
+
 ## 2. 对象定义
 
 ### 2.1 成员侧
