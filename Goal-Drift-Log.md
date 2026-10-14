@@ -718,6 +718,54 @@ viva#109 合并：`viva memory` 在没有 Hermes 的机器上可用，中文召�
 
 ---
 
+## 2026-10-14 — 路线顺序与云同步：先完成 M1；M4 的云端是可选同步，本地仍是主副本（Accepted）
+
+**Status:** Accepted（D4 未决，见下）
+
+### Intended outcome
+
+[[Roadmap]] 的顺序是 M1 → M2 → M3 → M4。M4 写的是「显式加密导出/导入优先于云同步」。[[Vision]] 把「云服务」列在不解决的范围里，定位是本地优先。
+
+### Observed divergence
+
+无越轨行为。2026-10-13 的路线记录（viva#100）提出四条，Haisu 于 2026-10-14 确认其中的理解：
+
+- **D1** 先完成 M1，再开始后面的里程碑。
+- **D2** M2「成员的连续性」要按 Resident 容器（[[ADR-0013]]）重新定义。容器讨论还没收口，所以本次不改 M2 的范围和退出门。
+- **D3** M4 增加云端登录，资产可以保存在云端，实现多端同步。确认的理解是：**本地仍然是主副本，云端是可选的同步和备份**，不改变「本地优先」。
+
+**D4**（M3 能不能排在 M2 之前）这次没有回答，Roadmap 维持 M2 在 M3 之前，等 Haisu 另定。
+
+### Evidence
+
+- Haisu 在 Multica TFHS-21 的回复（2026-10-14）：对上述 D1–D3 的理解回复「这个理解没问题」。
+- 原记录：viva#100 评论（2026-10-13）。
+
+### Facts versus inference
+
+**Facts**：上述回复；M2 的退出门原文未改。
+**Inferences**：无。
+
+### Impact
+
+- 当前阶段继续是 M1。M2–M4 不提前开工。
+- M4 从「云同步让位于导出/导入」改为「本地主副本 + 可选云同步」；导出/导入保留。
+- Vision 不再把云同步本身列为「不解决」。不解决的仍是把 Viva 做成云服务。
+
+### Correction or explicit reprioritization
+
+Explicit confirmation（Haisu）。[[Roadmap]] 与 [[Vision]] 按此改写。
+
+### Guard added
+
+云同步未实现之前，文档不把它写成已有能力。本地优先不变：没有云时，本地能力照常工作。
+
+### Recovery milestone
+
+M1 退出门（[[First-Usable-Version]]）通过之后，再开 M2。
+
+---
+
 ## Entry template
 
 ### YYYY-MM-DD — Short description
