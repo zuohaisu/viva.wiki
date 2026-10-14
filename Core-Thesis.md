@@ -13,7 +13,7 @@ executions whose attribution and authority are always recoverable;
 work that actually gets done through real tools.
 ```
 
-Viva 是 **Haisu 的本地优先个人 AI 协作系统**。Viva 不是 AI 成员，也不是单一 Agent 的 wrapper、只有 worktree 功能的工具或记忆数据库——它让多个成员持续协作，并保留工作关系与历史。首个可用版本必须由 Viva 自己提供多 worktree 并行开发入口，不依赖 Orca.app；[投入使用门槛]([[First-Usable-Version]])明确了真实验收。
+Viva 是 **Haisu 的本地优先个人 AI 协作系统**。Viva 不是 AI 成员，也不是单一 Agent 的 wrapper、只有 worktree 功能的工具或记忆数据库——它让多个成员持续协作，并保留工作关系与历史。首个可用版本必须由 Viva 自己提供多 worktree 并行开发入口，不依赖 Orca.app；[[First-Usable-Version|投入使用门槛]]明确了真实验收。
 
 ## 核心不变量
 
