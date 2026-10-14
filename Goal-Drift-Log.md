@@ -675,6 +675,49 @@ Explicit reprioritization（Haisu 决定）。受影响页面同步改写：[[Do
 
 ---
 
+## 2026-10-14 — 外部记忆改为 Rust 原生实现，不依赖 Hermes（Accepted reprioritization）
+
+**Status:** Accepted reprioritization
+
+### Intended outcome
+
+F04（#26）的外部记忆复用用户本机 Hermes 的 Holographic provider，经 Python 适配器调用。[[Research-Agent-Memory-Architecture]] 的建议是"不自建 HRR、embedding 模型"，记忆后端未裁决（[[Open-Questions]] #1）。
+
+### Observed divergence
+
+无越轨行为。Haisu 在 viva#100 讨论中问能否不依赖 Hermes；PM 评估后给出三个选项（Rust 原生移植 / OpenViking / 文件加索引）。Haisu 2026-10-14 拍板："通过 rust 实现，不依赖使用 Hermes；分开两边，单独，但是 viva 保留吸收 hermes 记忆的可能性。"
+
+### Evidence
+
+- Haisu 的决定：viva#100 评论（2026-10-14）。
+- Holographic 是 MIT 许可（NousResearch/hermes-agent），由 SQLite、FTS5、Jaccard 与 HRR 重排组成，可以移植；细节见 [[Research-Hermes-Holographic-Memory]]。
+- 规格草案：[viva#109](https://github.com/zuohaisu/viva/issues/109)（待批准）。
+
+### Facts versus inference
+
+**Facts**：上述决定原文；当前代码仍依赖 Hermes。
+**Inferences**：这一决定选定了"本地 Holographic 式存储"作为 Viva 自有的记忆存储，与研究页"不自建 HRR"的建议相反；OpenViking 是否还要做受控比较，留给后续裁决。
+
+### Impact
+
+- Viva 的记忆存储将进入 Viva 自己的状态库，不再需要 Python 或 Hermes。
+- Viva 与 Hermes 的记忆分开；已有指向 Hermes 的关联保留为历史数据，以后可以通过导入重新关联。
+- 研究页"不自建 HRR"的建议对 Viva 记忆存储不再适用；研究页正文不改。
+
+### Correction or explicit reprioritization
+
+Explicit reprioritization（Haisu 决定）。实施在 viva#109；实现前，现行文档里"依赖本机 Hermes"的描述仍然是事实。
+
+### Guard added
+
+viva#109 的验收要求：没有 Hermes、没有 Python 也能用；已有关联一行不少；保留 MIT 许可声明；为以后吸收 Hermes 记忆保留来源字段与内容哈希规则。
+
+### Recovery milestone
+
+viva#109 合并：`viva memory` 在没有 Hermes 的机器上可用，中文召回有测试。
+
+---
+
 ## Entry template
 
 ### YYYY-MM-DD — Short description

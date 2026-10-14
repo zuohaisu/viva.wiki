@@ -24,7 +24,7 @@ herdr 提供运行时参照，Orca 提供工作台体验参照；二者不是 Vi
 
 **Current Milestone**：[[First-Usable-Version]] 的独立并行开发验收演示 —— Orca 关闭、一次 Viva 启动、≥3 个真实任务/隔离 worktree、真实 Pi + 另一已安装 Agent CLI、多终端交互、停止隔离、退出恢复。该门槛在 [[V12-Final-Acceptance]] §4 仍标注 pending；现有 sleep/PTY 采样不能代替真实 Agent 负载验收。
 
-**Current Research Focus**：记忆后端受控比较（[[Research-Agent-Memory-Architecture]]：OpenViking 优先验证，Holographic 为轻量基线，均未裁决）；self-model 容器边界与取材通道（[[ADR-0012]] §5：受控申报已建，容器/治理/演化循环未实现）。Resident 容器方向 2026-10-13 已认可（[[Resident-Container]] / [[ADR-0013]]），未实现。
+**Current Research Focus**：记忆后端受控比较（[[Research-Agent-Memory-Architecture]]：OpenViking 优先验证，Holographic 为轻量基线）——2026-10-14 Haisu 决定 Viva 记忆存储改为 Rust 原生实现、不依赖 Hermes（[viva#109](https://github.com/zuohaisu/viva/issues/109)，未实现；[[Goal-Drift-Log]]）；self-model 容器边界与取材通道（[[ADR-0012]] §5：受控申报已建，容器/治理/演化循环未实现）。Resident 容器方向 2026-10-13 已认可（[[Resident-Container]] / [[ADR-0013]]），未实现。
 
 ## Completed
 
