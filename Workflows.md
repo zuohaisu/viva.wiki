@@ -4,6 +4,8 @@
 
 Status: canonical · 版本：2026-09-27（多成员协作修订）· 素材：`customer-zero.md` 场景 S1–S9 · 验收对象：`phase-1.md`
 
+> **效力说明（2026-10-14）**：正文写于 2026-09-27。§1 的"members are present"与 §3 的"成员面板"所描述的 TUI 布局已被 [[Workbench-Navigation]]（2026-10-06）取代：左上 project/worktree、左下 agent sessions、右侧 terminal tabs/panes；长期成员仍是核心持久对象，由独立入口访问。
+
 每条 workflow 标注它对对象模型的最低要求（这些就是验收线）和本轮的实现位置。
 
 ## 1. North-star loop（本轮的闭环）
@@ -85,7 +87,7 @@ Task ↔ Repository ↔ Worktree/branch ↔ PR ↔ issue/checks/review 可追溯
 
 ## 3. 交互纪律
 
-- `viva` 打开 TUI：成员面板 + 语境（workspace/project）+ 任务 + 执行 + 事件记录（experience journal 在 Rust 首版未实现）。**不做** file tree / editor / debugger。
+- `viva` 打开 TUI（布局已被 [[Workbench-Navigation]] 取代，见页首）：成员面板 + 语境（workspace/project）+ 任务 + 执行 + 事件记录（experience journal 在 Rust 首版未实现）。**不做** file tree / editor / debugger。
 - 命令是交互模式；成员与语境是状态；两者同时存在。
 - 需要编辑文件 → 打开 VS Code（Viva 不做编辑器）。
 - CLI 与 TUI 共用同一个 composition root，任何能力在两个 surface 上行为一致；**成员回调用的是同一个 CLI**（这是"真实可调用"的含义）。

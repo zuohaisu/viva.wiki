@@ -4,6 +4,8 @@
 
 Status: **Accepted product requirement / implementation pending** · 2026-09-28 · Owner: Haisu
 
+> **效力说明（2026-10-14）**：§1"关闭 TUI 后停止 owned 执行"与 §3 第 5 条"关闭 Viva 后无 owned 进程残留"已被 [[ADR-0012]]（2026-10-01）取代：关闭 TUI 是 detach，server 与 owned 会话继续运行，显式 `viva shutdown` 才回收进程。工作台导航补充见页尾。其余门槛（≥3 个真实任务、16 真实 Agent 峰值）继续有效。
+
 来源：Haisu 明确要求首个可用版本至少替代 Orca 的多 worktree 并行开发，否则没有独立使用入口。本页定义投入使用门槛，不声称现有 Python 或规划中的 Rust 已达标；Rust/Pi/SQLite 技术裁决见 [ADR 0011](ADR-0011)，执行计划见 [rollout](Rust-Rollout-Plan)。本页修正旧 Orca 研究中“Viva 只作连续性层、不负责终端编排”的产品边界，不改变成员/任务/执行本体。
 
 ## 1. 使用入口与所有权
@@ -13,7 +15,7 @@ Status: **Accepted product requirement / implementation pending** · 2026-09-28 
 - 同一 VIVA_HOME 由一个活跃 Viva 宿主持有终端句柄；再次启动明确提示/定位已有实例，不重复启动同一任务。不同 workspace 不强制不同 Viva 进程。
 - 不依赖 Orca 安装、运行或 Orca CLI；不在每个 worktree 内再起一个 Viva。外部 Agent CLI 是 Viva 的子执行工具。
 - 协调对话可以没有 Task；开发任务拥有隔离 worktree。一个 Task/worktree 可以挂多个用途不同的终端（Agent、shell、测试），辅助 shell 由用户拥有，不捏造 AI 成员或第二套 Task。
-- 关闭 TUI 后暂停派发/维护并停止 owned 执行；保留 worktree、用户改动、任务结果和 harness 会话引用。重启对账后由用户明确继续，不自动重跑、拉起 daemon 或承诺原生 Agent 能从精确指令位置恢复。
+- （已被 [[ADR-0012]] 取代，见页首效力说明）关闭 TUI 后暂停派发/维护并停止 owned 执行；保留 worktree、用户改动、任务结果和 harness 会话引用。重启对账后由用户明确继续，不自动重跑、拉起 daemon 或承诺原生 Agent 能从精确指令位置恢复。
 
 ## 2. 独立替代的最小能力
 
@@ -39,7 +41,7 @@ V14 定义日常开发演示，V12 独立采样与复核，V13 将其纳入发�
 2. 在一个真实低风险仓库中安排至少 **3 个并行开发任务**，各自独立 branch/worktree；其中真实 Pi 和另一种已安装 Agent CLI 同时运行。新工具不支持 Pi 扩展时仍可正常人工交互，不能假装拥有同等委派/分叉能力。
 3. 在其中一个 worktree 再开测试/shell 终端，键盘来回切换，观察结果和真实 diff。输入/路径/结果归属不串；停止一个执行，其他执行继续。
 4. 由用户或已获现有明确授权的开发 Agent 完成实际低风险修改、验证、独立 review 及必要分支/PR 操作；PR/head/checks 能在 Viva 找到证据。没有授权就停在待 owner 状态，不要求为演示合并自己的 PR。
-5. 关闭 Viva 后无 owned 进程残留，worktree 与未提交改动仍在；重新打开能找到原任务、会话引用/交接与输出，明确选择继续，不重复执行完成任务。
+5. （已被 [[ADR-0012]] 取代：现为显式 `viva shutdown` 后无 owned 进程残留）关闭 Viva 后无 owned 进程残留，worktree 与未提交改动仍在；重新打开能找到原任务、会话引用/交接与输出，明确选择继续，不重复执行完成任务。
 6. 记录实际机器、工具版本、模型和证据；Intel Mac 与约16真实 Agent 峰值资源预算由 V12 验收，缺硬件/凭证保持 pending，不拿模拟或 Apple Silicon 数据代替。
 
 “至少3任务”证明日常并行工作流；“约16真实 Agent”验证峰值资源预算，两者都不是16个开发构建进程。当前不存在上述运行证据。
