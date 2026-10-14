@@ -49,9 +49,9 @@ Status: canonical（对象与关系）· 记录版本：2026-09-27（多成员�
 | 对象 | 定义 | 关键属性 | 生命周期 |
 | --- | --- | --- | --- |
 | **Resident（AI 成员）** | 一个持续存在的 AI 成员；Haisu 可以拥有多个 | id、name、role、engine 绑定、tools、created_at、notes | 持久；换模型/换工具不改记录、不清历史、不删知识 |
-| **Role** | 该成员用来做什么（PM/协调、开发、QA/review、运维、研究…） | id、title、purpose、allowed_modes、default_mode | 配置数据（`roles.json`），可编辑 |
-| **Cognitive Engine** | 当前为该成员提供认知的模型绑定 | id、tool、model、model_flag、args | 配置数据（`engines.json`）；可替换 |
-| **Worker（执行工具）** | 具体驱动执行的 agent CLI | name、command、args、capabilities、probe | 配置数据（`workers.json`）；可探测可用性 |
+| **Role** | 该成员用来做什么（PM/协调、开发、QA/review、运维、研究…） | id、title、purpose、allowed_modes、default_mode | 配置数据。`roles.json` 是设计中的文件形态，尚未实现（[#112](https://github.com/zuohaisu/viva/issues/112)） |
+| **Cognitive Engine** | 当前为该成员提供认知的模型绑定 | id、tool、model、model_flag、args | 配置数据。`engines.json` 是设计中的文件形态，尚未实现（[#112](https://github.com/zuohaisu/viva/issues/112)）；可替换 |
+| **Worker（执行工具）** | 具体驱动执行的 agent CLI | name、command、args、capabilities、probe | 配置数据。`workers.json` 是设计中的文件形态，尚未实现（[#112](https://github.com/zuohaisu/viva/issues/112)）；可探测可用性 |
 | **Execution** | 一次真实执行 | 见 §2.3 | 短命进程；记录持久 |
 | **Knowledge entry** | 四类知识之一（个人记忆 / Self-Model 候选 / 项目知识 / 团队知识与技能） | kind、owner、title、body、provenance、used_in | 只追加；可撤回 |
 

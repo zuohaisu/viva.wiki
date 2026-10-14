@@ -26,7 +26,7 @@ Resident（成员）
 
 四条规则：
 
-1. **名字与职责都是配置**。`Samuel`/`Deven`/`Alice` 是记录；没有任何逻辑分支依赖成员名。角色目录（`roles.json`）与引擎目录（`engines.json`）用户可编辑。
+1. **名字与职责都是配置**。`Samuel`/`Deven`/`Alice` 是记录；没有任何逻辑分支依赖成员名。角色目录（`roles.json`）与引擎目录（`engines.json`）用户可编辑。**这两个文件和 `workers.json` 是 2026-09-27 的设计，尚未实现**（[#112](https://github.com/zuohaisu/viva/issues/112)）；现行 Rust 把成员和绑定存在 SQLite 的 `members`、`member_bindings` 表里。
 2. **模型与工具是可替换器官**。换 engine 只改一个绑定字段，并追加一条 `member.engine_changed` 事件（记录 from/to）；成员记录、历史、知识全部保留。
 3. **不可用就报错，不替换**。配置的模型/工具不可用时，派发失败并说明原因与它配置的是什么；不会静默换一个模型或工具。
 4. **不宣称 Self 连续性**。成员记录只证明"配置、事件与知识被保留"。没有 Self-Model 演化机制，成员记录里也没有任何记忆/人格字段（有测试锁定字段集合）。
