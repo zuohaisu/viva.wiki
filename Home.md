@@ -26,15 +26,9 @@ Session dies. Resident persists.
 
 见 [[Core-Thesis]]（项目宪章）与 [[Vision]]（canonical 产品定义）。
 
-## Current state（2026-10-06）
+## Current state
 
-- **Current stage**：Rust 首版实现（V01–V13）已交付，并在日常使用中迭代（V01–V15 全部合入；当前版本见 [[Releases]]）；当前重心是**让工作台成为每天的主力入口**（可用性收口与真实使用验收），而不是继续扩张平台面。
-- **Current milestone**：工作台可用性收口——已知缺陷修复（#63 PTY 测试 flake、#66 验收工具过期命令、#101 Pi 扩展在真实 Pi 里加载失败；见 [[Roadmap]]）、[[First-Usable-Version]]（首个可用版本，即投入使用门槛）的独立并行开发验收演示（真 3 任务、Pi + 第二 CLI）仍待执行。
-- **Current research focus**：记忆后端与知识召回的受控比较（OpenViking / Holographic / 文件式入口，见 [[Research-Agent-Memory-Architecture]]）；self-model 容器的边界与取材通道（见 [[ADR-0012]]、[[Research-Herdr-Runtime-Parity]]）。2026-10-13 Haisu 认可了 Resident 容器的方向（投影与回收、对话状态、分层进化、成员技能集与技能遗忘），见 [[Resident-Container]] / [[ADR-0013]]；未实现。
-
-已批准的当前交互收口见 **[[Workbench-Navigation]]**（#74–#77；待实施）：workspace 组合入口、每 worktree terminal tabs/现场恢复、agent session 状态定位、完整 CLI TUI 交互。
-
-完整路线与证据基线见 **[[Roadmap]]**。
+当前阶段、里程碑、研究重点与已知缺陷只在 **[[Roadmap]]** 维护，本页不重复，以免过期。一句话：当前处于 **M1 — 日常主力终端工作台（可用性收口）**，退出门是 [[First-Usable-Version]]（首个可用版本，即投入使用门槛）的独立并行开发验收演示；已批准的交互收口见 [[Workbench-Navigation]]；Resident 容器方向已认可、未实现（[[Resident-Container]] / [[ADR-0013]]）。版本见 [[Releases]]。
 
 ## Knowledge map
 

@@ -94,24 +94,9 @@ Viva 的存在就是把这些变成**Viva 持续保留的资产**：成员持续
 
 核心纪律：**成员不是进程，任务不是 worktree，执行必须有归属与授权。**
 
-## 7. 现状（2026-09-28 更新）
+## 7. 现状
 
-> 历史注记：本节的"已实现"最初以 Python + Textual 实现并在 `tests/viva/`
-> 有证据；V13（issue #22）退役了 Python 运行时。下述能力现由 Rust 实现
-> 承载，证据在 `crates/viva/tests/`（逐 issue 验收测试）。V13 退役映射见
-> [[V13-Python-Retirement]]。个别条目以 Rust 侧实际交付
-> 为准（经验/日记能力首版未建，无假声明）。
-
-已实现并有测试证据：
-
-- 多成员 + 角色/模型/工具配置，换模型保留历史与知识，不可用时报错不替换；
-- Workspace / Project / Repository / Worktree / Task 对象与 `task brief` 交接简报；
-- 执行注册表：并发、隔离 worktree、归属固定、停止互不影响、重启后如实恢复；
-- 委派授权：grant 的来源/范围/父子关系，越权拒绝并留原因；协调成员真实调用 `viva …`；
-- GitHub 只读关联（issue/PR/checks/review 证据）；
-- 知识四类归属 + 复用证据；append-only、脱敏的事件记录（`viva event`）。experience journal 在 Python 时代实现过，Rust 首版没有迁移（[[V13-Python-Retirement]]），不算已实现。
-
-**尚未实现（不假装）**：自动反思循环、Self-Model 演化、User-Model 演化、Jev 决策辅助集成、自动调度任务的 daemon（必需目标）与开机自启（应可配置）、远端写操作自动化、跨设备同步。常驻 server（[[ADR-0012]]）已实现。见 [[Phase-1-Scope]] §4。
+现状不在本页重复维护：当前阶段、里程碑与已完成能力见 [[Roadmap]]；明确未实现、不得假装的能力见 [[Phase-1-Scope]] §4。本节 2026-09-28 版本的已实现清单可在页面历史中查到。
 
 ## 8. 文档地图
 
