@@ -92,6 +92,6 @@ Task ↔ Repository ↔ Worktree/branch ↔ PR ↔ issue/checks/review 可追溯
 
 ## 4. 明确不是 workflow 的东西
 
-- **没有固定 dev→QA 流水线**：成员与任务的组合是数据，不是状态机；谁审谁、什么顺序，由 Haisu 或持 grant 的协调成员决定。
+- **没有固定 dev→QA 流水线**：成员与任务的组合是数据，不是状态机；谁审谁、什么顺序，由 Haisu 或持 grant 的协调成员决定。[[User-Stories]] Story 7 的 Dev → QA → 打回修复流转仍是目标（Haisu 2026-10-14），由协调成员动态派发实现，见 [[Roadmap]] M3。
 - **没有自动反思调度**：知识条目由人策展；`self_model_candidate` 没有晋升流程（未实现）。
 - **没有自动远端写**：push/PR/merge 需要 owner 明确授权，且不在本轮自动化范围内。
