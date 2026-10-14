@@ -74,6 +74,23 @@ Haisu 本轮明确批准 [[Workbench-Navigation]] 的交互与实施方案：wor
 - **研究线**：M1 定 self-model 边界 → M2 积累候选 → M3 用真实行为检验 → 后续受控演化。没有跨情境行为证据，不先造"成长引擎"。
 - **Resident 容器（2026-10-13 方向已认可，[[ADR-0013]]）**：[[Resident-Container]] §10 的 C0 投影、C1 会话回收、C2 成员回调接口、C3 对话状态与反思归入 M2；C4 成员技能集与技能同步、协调成员晨报归入 M3。容器只认可了方向（未实现）；阶段划分随本页 2026-10-14 一并接受；不改变 M1 当前门槛。
 
+## User Stories 对照
+
+[[User-Stories]] 是 Haisu 的原始场景。下表把每个故事对到里程碑；"未排期"表示还没有归入任何里程碑，由 Haisu 定。
+
+| Story | 现状 | 里程碑 |
+| --- | --- | --- |
+| 1 打开 Viva 先与协调成员接触 | 未实现 | M2（成员连续性）；协调成员晨报归 M3（[[Resident-Container]] C4） |
+| 2 Workspace 管理 | 部分已交付 | M1（[#74](https://github.com/zuohaisu/viva/issues/74)） |
+| 3 聊天内容分叉与重命名 | `viva conversations`（fork / rename / handoff）已交付；Pi 内的分叉受 Pi 能力限制 | M1 范围内的未关闭验收票 [#19](https://github.com/zuohaisu/viva/issues/19)（V10） |
+| 4 协调成员是连续的存在，有记忆 | F04 记忆接入待独立复验；后端未裁决 | M2 |
+| 5 任务安排与模型选择 | 成员的模型 / 工具绑定与 dispatch 已交付 | M3（协调成员替 Haisu 选派） |
+| 6 worktree 与 git 管理 | worktree / git / PR 状态已交付（V03 / V08 / V15） | M1 收口；代管归 M3 |
+| 7 任务进入开发后的流程 | 未实现 | M3（见上；依赖自动调度 daemon） |
+| 8 经验复用与 skill 管理 | 未实现 | M2 / M3（[[Resident-Container]] C3 / C4） |
+| 9 项目大管家（定期打扫仓库） | F02 已有人工触发的复审提案（`viva maintenance review-worktrees` / `review-repo`，经 grant 执行） | **未排期**；"定期"依赖自动调度 daemon |
+| 10 沙箱的使用边界 | `gh` 登录态属于运行环境、不进容器（[[ADR-0013]] Decision 8） | **未排期** |
+
 ## Open Questions
 
 见 **[[Open-Questions]]**（记忆后端、Hermes 集成 2a、self-model 容器、F01–F04 待独立复验项等）。
