@@ -100,17 +100,4 @@ Viva 的存在就是把这些变成**Viva 持续保留的资产**：成员持续
 
 ## 8. 文档地图
 
-> 迁移注记（2026-10-06）：原表指向 repo 内 `docs/` 路径；迁移后全部知识文档位于本 Wiki，下表已更新为 Wiki 链接。
-
-| 问题 | 文档 |
-| --- | --- |
-| Viva 是什么、为什么、给谁 | 本文 |
-| 核心对象与关系 | [[Product-Model]]、[[Domain-Model]] |
-| Haisu 的真实场景 | [[Customer-Zero]] |
-| 办公流与验收线 | [[Workflows]] |
-| 本轮范围与未实现项 | [[Phase-1-Scope]] |
-| 概念架构 / 时间轴 | [[Conceptual-Architecture]]、[[Temporal-Model]] |
-| 关键决策（含被取代的） | [[Decisions]]（[[ADR-0001]]–[[ADR-0013]]） |
-| Rust/Pi 与 SQLite 技术裁决（目标与现状） | [[ADR-0011|ADR 0011]] |
-| 迁移与退役记录 | [[Transition-Record]] |
-| 灵感来源研究 | [[Research-Hermes]]、[[Research-Orca]]、[[Research-VS-Code-Workspace]]、[[Research-Self-Model-Relationship]]（更多见左侧边栏 Research 节） |
+文档地图只在 [[Home]] 的 Knowledge map 维护（另见左侧边栏）。
