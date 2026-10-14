@@ -111,7 +111,7 @@ Viva 的存在就是把这些变成**Viva 持续保留的资产**：成员持续
 - GitHub 只读关联（issue/PR/checks/review 证据）；
 - 知识四类归属 + 复用证据；experience journal（append-only、脱敏）。
 
-**尚未实现（不假装）**：自动反思循环、Self-Model 演化、User-Model 演化、Jev 决策辅助集成、daemon、远端写操作自动化、跨设备同步。见 `phase-1.md` §4。
+**尚未实现（不假装）**：自动反思循环、Self-Model 演化、User-Model 演化、Jev 决策辅助集成、自动调度任务的 daemon（必需目标）与开机自启（应可配置）、远端写操作自动化、跨设备同步。常驻 server（[[ADR-0012]]）已实现。见 `phase-1.md` §4。
 
 ## 8. 文档地图
 
