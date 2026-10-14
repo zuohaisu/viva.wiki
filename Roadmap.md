@@ -48,7 +48,7 @@ herdr 提供运行时参照，Orca 提供工作台体验参照；二者不是 Vi
 
 ## 2026-10-06 已批准的 M1 工作台收口
 
-Haisu 本轮明确批准 [[Workbench-Navigation]] 的交互与实施方案：workspace 顶部切换/组合，左上 project/worktree、左下 agent sessions 状态，右侧 terminal tabs/panes；每 worktree 独立现场，点击 agent 回到已有 pane。这一**具体收口方案已批准**；本页整体（含 M2–M4）于 2026-10-14 一并接受。
+Haisu 2026-10-06 明确批准 [[Workbench-Navigation]] 的交互与实施方案：workspace 顶部切换/组合，左上 project/worktree、左下 agent sessions 状态，右侧 terminal tabs/panes；每 worktree 独立现场，点击 agent 回到已有 pane。这一**具体收口方案已批准**；本页整体（含 M2–M4）于 2026-10-14 一并接受。
 
 - [ ] [#74](https://github.com/zuohaisu/viva/issues/74) Workspace 打开/组合与 `.code-workspace` 兼容。
 - [ ] [#75](https://github.com/zuohaisu/viva/issues/75) 每 worktree tabs/分屏/现场恢复。

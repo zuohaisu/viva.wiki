@@ -1,6 +1,6 @@
 # Core Thesis — 项目宪章
 
-Status: canonical · 版本：2026-09-27（多成员协作修订）· 取代本宪章早先的 "persistent habitat for a single resident" 表述（原因见 [[ADR-0006]]）
+Status: canonical · 版本：2026-09-27（多成员协作修订）· 取代本宪章早先的 "persistent habitat for a single resident" 表述（原因见 [[ADR-0006]]） · 本文中的"本轮"指 2026-09-27 的多成员修订轮，不是当前阶段（当前阶段见 [[Roadmap]]）
 > **Provenance** — Migrated 2026-10-06 from `IDEA.md` @ zuohaisu/viva@871a00a · 迁移自主仓库产品宪章；原文以 Git 历史为准，repo 内相对链接已改为 Wiki 链接。
 
 ## North Star

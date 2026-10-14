@@ -2,7 +2,7 @@
 
 # Viva — Conceptual Architecture
 
-Status: canonical · 版本：2026-09-27（多成员协作修订）· 上游：[[Product-Model]] · 本文给形状，不给实现（实现映射见 [[Transition-Record]]）
+Status: canonical · 版本：2026-09-27（多成员协作修订）· 上游：[[Product-Model]] · 本文给形状，不给实现（实现映射见 [[Transition-Record]]） · 本文中的"本轮"指 2026-09-27 的多成员修订轮，不是当前阶段（当前阶段见 [[Roadmap]]）
 
 ## 1. 七个必须成立的关系（本轮的最小架构）
 

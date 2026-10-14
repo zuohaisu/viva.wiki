@@ -2,7 +2,7 @@
 
 # Viva — Vision
 
-Status: canonical · 版本：2026-09-27 · Owner: Haisu · 本文取代本文件 2026-09-27 早先的"单 Resident 开发环境"定义（原因见 §1.1）
+Status: canonical · 版本：2026-09-27 · Owner: Haisu · 本文取代本文件 2026-09-27 早先的"单 Resident 开发环境"定义（原因见 §1.1） · 本文中的"本轮"指 2026-09-27 的多成员修订轮，不是当前阶段（当前阶段见 [[Roadmap]]）
 
 ---
 

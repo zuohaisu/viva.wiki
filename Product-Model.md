@@ -2,7 +2,7 @@
 
 # Viva — Product Model
 
-Status: canonical（对象与关系）· 版本：2026-09-27（多成员协作修订）· 上游：[[Vision]] · 下游：[[Domain-Model]]
+Status: canonical（对象与关系）· 版本：2026-09-27（多成员协作修订）· 上游：[[Vision]] · 下游：[[Domain-Model]] · 本文中的"本轮"指 2026-09-27 的多成员修订轮，不是当前阶段（当前阶段见 [[Roadmap]]）
 
 > **效力说明（2026-10-14）**：正文写于 2026-09-27。其中"成员面板常驻"的 UI 描述已被 [[Workbench-Navigation]]（2026-10-06）取代；成员技能集等新增资产见 [[ADR-0013]]。两处修订都登记在页尾的补充段落，正文原文保留，失效处已在行内标注。
 
@@ -127,7 +127,7 @@ Haisu ──grant（来源=user，范围=task+actions+mode）──► Samuel（
 
 ## 2026-10-06 工作台导航与终端现场补充
 
-**Accepted / 待实施**（Haisu 本轮 PM 讨论确认）。当前默认 TUI 为左上 project/worktree、左下 agent sessions 状态总览、右侧 terminal tabs/panes；workspace 在顶部切换，每 worktree 保留自己 tabs/layout，点 agent 定位原现场。此前“成员面板常驻”的文字不能解释为必须增加一个长期成员独立 pane：长期成员仍为核心持久对象，可由独立入口访问；agent session 列表显示短期执行，不等同于 Resident。Task/Execution/Grant/知识归属规则保持。详见 [[Workbench-Navigation]]；实施 [#74](https://github.com/zuohaisu/viva/issues/74)–[#77](https://github.com/zuohaisu/viva/issues/77)，集成 [#27](https://github.com/zuohaisu/viva/issues/27)，真实验收 [#21](https://github.com/zuohaisu/viva/issues/21)。
+**Accepted / 待实施**（Haisu 2026-10-06 PM 讨论确认）。当前默认 TUI 为左上 project/worktree、左下 agent sessions 状态总览、右侧 terminal tabs/panes；workspace 在顶部切换，每 worktree 保留自己 tabs/layout，点 agent 定位原现场。此前“成员面板常驻”的文字不能解释为必须增加一个长期成员独立 pane：长期成员仍为核心持久对象，可由独立入口访问；agent session 列表显示短期执行，不等同于 Resident。Task/Execution/Grant/知识归属规则保持。详见 [[Workbench-Navigation]]；实施 [#74](https://github.com/zuohaisu/viva/issues/74)–[#77](https://github.com/zuohaisu/viva/issues/77)，集成 [#27](https://github.com/zuohaisu/viva/issues/27)，真实验收 [#21](https://github.com/zuohaisu/viva/issues/21)。
 
 ## 2026-10-13 Resident 容器补充
 

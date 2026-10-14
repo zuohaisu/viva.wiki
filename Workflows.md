@@ -2,7 +2,7 @@
 
 # Viva — Workflows
 
-Status: canonical · 版本：2026-09-27（多成员协作修订）· 素材：[[Customer-Zero]] 场景 S1–S9 · 验收对象：[[Phase-1-Scope]]
+Status: canonical · 版本：2026-09-27（多成员协作修订）· 素材：[[Customer-Zero]] 场景 S1–S9 · 验收对象：[[Phase-1-Scope]] · 本文中的"本轮"指 2026-09-27 的多成员修订轮，不是当前阶段（当前阶段见 [[Roadmap]]）
 
 > **效力说明（2026-10-14）**：正文写于 2026-09-27。§1 的"members are present"与 §3 的"成员面板"所描述的 TUI 布局已被 [[Workbench-Navigation]]（2026-10-06）取代：左上 project/worktree、左下 agent sessions、右侧 terminal tabs/panes；长期成员仍是核心持久对象，由独立入口访问。
 
