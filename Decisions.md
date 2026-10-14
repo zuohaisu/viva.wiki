@@ -4,7 +4,7 @@
 
 | ADR | 决定 | Status |
 | --- | --- | --- |
-| [[ADR-0001]] | Viva 产品边界：Customer Zero 单用户、本地优先、连续性层 | Accepted（部分被 [[ADR-0006]] 取代：单人类用户仍成立，"没有 AI 成员"的推论作废） |
+| [[ADR-0001]] | Viva 产品边界：Customer Zero 单用户、本地优先、连续性层 | Accepted（部分被 [[ADR-0006]] 取代：单人类用户仍成立，"没有 AI 成员"的推论作废；"连续性层"由 [[First-Usable-Version]] 扩展为也提供并行开发入口） |
 | [[ADR-0002]] | Resident 与 Worker 严格区分 | Superseded by [[ADR-0006]]（核心区分有效，单一 Resident 框架作废） |
 | [[ADR-0003]] | Workspace 是第一语境与项目知识的家 | Superseded by [[ADR-0009]]（"没有 Project"作废） |
 | [[ADR-0004]] | Ticket Autopilot 降级为 Delivery Automation 子系统 | Superseded by [[ADR-0008]] |

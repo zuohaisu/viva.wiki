@@ -592,6 +592,48 @@ ADR-0013 开头加修订记录，并在 Alternatives 中列出被撤回的初稿
 
 ---
 
+## 2026-09-28（补记于 2026-10-14）— 首个可用版本：Viva 自己提供多 worktree 并行开发入口（Accepted reprioritization）
+
+**Status:** Accepted reprioritization（补记）
+
+### Intended outcome
+
+[[ADR-0001]] 把 Viva 定为"连续性层"；早期 Orca 研究据此写成"Viva 只作连续性层、不负责终端编排"，多 worktree 并行开发交给 Orca。
+
+### Observed divergence
+
+无越轨行为。2026-09-28 Haisu 明确要求：首个可用版本至少要替代 Orca 的多 worktree 并行开发入口，否则没有独立使用入口。这扩展了 ADR-0001 的产品边界，但当时只写进了 [[First-Usable-Version]]，ADR-0001 的 Status 行、[[Decisions]] 和本页都没有记录。
+
+### Evidence
+
+- [[First-Usable-Version]]（2026-09-28）："本页修正旧 Orca 研究中'Viva 只作连续性层、不负责终端编排'的产品边界，不改变成员/任务/执行本体。"
+- 随后的实现：V14（#27）、[[ADR-0012]] 常驻运行时与终端编排 API、V15 工作台。
+- 文档整理任务 viva#100（Multica TFHS-21）盘点 C17 发现缺记，Haisu 于 2026-10-14 裁决补记。
+
+### Facts versus inference
+
+**Facts**：上述页面原文；ADR-0001 Status 行原写"单用户、本地优先、连续性层三条仍然有效"。
+**Inferences**：无。
+
+### Impact
+
+- Viva 不再只是连续性层：它自己管理任务 worktree、交互终端与恢复，Orca 应用不是运行依赖。
+- 单用户、本地优先、成员/任务/执行本体不变。
+
+### Correction or explicit reprioritization
+
+Explicit reprioritization（Haisu 2026-09-28 决定；2026-10-14 补记）。ADR-0001 正文不改，Status 行加注。
+
+### Guard added
+
+ADR-0001 的 Status 行与 [[Decisions]] 表注明"连续性层"已由 First-Usable-Version 扩展。
+
+### Recovery milestone
+
+[[First-Usable-Version]] §3 的独立并行开发验收演示（[[Roadmap]] M1 退出门）。
+
+---
+
 ## Entry template
 
 ### YYYY-MM-DD — Short description
