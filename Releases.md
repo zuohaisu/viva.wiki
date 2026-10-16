@@ -4,7 +4,38 @@
 
 **发版规则（2026-10-13 起，[#88](https://github.com/zuohaisu/viva/issues/88)）**：发版时机和版本号由 Haisu 决定并执行；PR 不改任何版本号；agent 只做到开 PR，只有在某一次发版被逐次明确授权时才能操作。下文 v0.3.5 记录的 "release-per-merge / 每个 PR 自带版本 bump"（PR #78）是当时的流程，已被取代，原文保留。
 
-**当前状态（2026-10-07）**：npm latest 与最新 tag 为 `v0.3.6`；三包 0.3.6 均已在 registry，tarball 传播完成，隔离 prefix 干净安装验收通过（`viva --version` → 0.3.6，arm64 平台包正确解析）。版本号 **0.3.1 跳过未发布**（npm/GitHub 均无 0.3.1，准备内容随 v0.3.2 发布，见下）。Release notes 的 canonical 位置是本页——自 2026-10-06 起不再在 repo `docs/releases/` 维护。
+**当前状态（2026-10-16）**：npm latest 与最新 tag 为 `v0.3.8`；三包 0.3.8 均已在 registry，latest 指向 0.3.8；npm 平台包里的二进制与 GitHub Release tarball 逐字节一致；macOS arm64 / Intel 冒烟测试由 release workflow 执行（`viva --version` → 0.3.8）。v0.3.7（2026-10-14）已发布，但本页没有补写它的条目，以 [GitHub Release](https://github.com/zuohaisu/viva/releases/tag/v0.3.7) 为准。
+
+> 上一次状态（2026-10-07，原文保留）：npm latest 与最新 tag 为 `v0.3.6`；三包 0.3.6 均已在 registry，tarball 传播完成，隔离 prefix 干净安装验收通过（`viva --version` → 0.3.6，arm64 平台包正确解析）。版本号 **0.3.1 跳过未发布**（npm/GitHub 均无 0.3.1，准备内容随 v0.3.2 发布，见下）。Release notes 的 canonical 位置是本页——自 2026-10-06 起不再在 repo `docs/releases/` 维护。
+
+---
+
+## v0.3.8（2026-10-16 · [GitHub Release](https://github.com/zuohaisu/viva/releases/tag/v0.3.8)）
+
+> Provenance — Haisu 2026-10-16 在 #156 对应任务上逐次授权本次发版并点名 0.3.8。封板 PR [#168](https://github.com/zuohaisu/viva/pull/168)（merge `8ecabe1`），独立 QA 通过后由 Haisu 合并；`v0.3.8` tag 打在合并提交上，main CI 与 release workflow 均通过。能力对照表：主仓库 `docs/validation/0.3.8-herdr-capability-matrix.md`。
+
+## Added
+
+- **herdr 对齐的键位和模式（PR #137、#148、#160）**：默认 `keys.*` 与 herdr 0.9.3 `--default-config` 逐条一致，prefix 为 `ctrl+b`；有 terminal / prefix / navigate 模式，另有 copy 和 resize；支持 Kitty keyboard 和 OSC 52。旧 workbench 单键（`o p d f D h`、单独的 `q`、`Ctrl+方向键`、`Ctrl+]`）已经删除；detach 改为 `prefix+q`。
+- **server 持有 scene / tab / pane 树（PR #138）**：多个客户端共享同一棵树；同一个 tab 上后一次尺寸改动生效，不同 tab 互不影响；侧边栏宽度和正在看的 tab 留在各自客户端。
+- **agent 徽章与 integration resume（PR #147）**：受控报告优先于屏幕识别；`viva integration install` 为 claude、codex 等写 hook，保存 resume 指针。
+- **本地插件（PR #158）**：`viva plugin install|uninstall|list`，只接受本地目录。
+- **多机器（PR #159）**：`viva machine …` 和 `viva --machine <id>`，通过 SSH 聚合多台机器。
+- **server 重启恢复（PR #164）**：server 进程退出后再启动，恢复布局、cwd 和焦点；有效 resume 才拉起 agent，否则在原目录开 shell；不复活旧进程。
+- 同期合入的其他改动：原生记忆 FTS / HRR（PR #132、#135、#166）、团队技能版本与回滚（PR #161）、成员技能集（PR #162）、并发首次打开的 WAL 修复（PR #129）。
+
+## Fixed（封板走查，PR #168）
+
+- resize 模式在默认配置下没有键能用；现在用 `h/j/k/l` 或方向键，调整包含当前 pane 的那一层分隔。
+- 每开一个新 tab 都提示 `tree update failed`；现在先把新 tab 存到 server，再发分屏。
+- server 被杀后 `viva` 拒绝启动；现在会启动新 server 并认领残留的 socket。
+- 改名框把 `Ctrl+U` 当成字母输入；`Ctrl+方向键` 还会移动列表选中行。
+
+## Safety and limitations
+
+- Claude Code 和 Codex 的屏幕规则：识别、working、blocked 已用真实屏幕核对；done 和 idle 在真实屏幕上没有固定句子，规则已清空，读数保持 unknown。其他 13 个 CLI 的屏幕规则没有核对，状态以受控报告为准。
+- 多机器没有在真实 SSH 主机上走查；本次没有在 macOS 上手动走查（release workflow 在 macOS 上做了冒烟测试）。
+- 排除项：插件市场和 herdr.dev、远端 manifest 热更新、Linux logind、Windows、复制 herdr 源码、用屏幕状态关闭任务、第二套命名 session。
 
 ---
 
