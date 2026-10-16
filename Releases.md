@@ -4,9 +4,41 @@
 
 **发版规则（2026-10-13 起，[#88](https://github.com/zuohaisu/viva/issues/88)）**：发版时机和版本号由 Haisu 决定并执行；PR 不改任何版本号；agent 只做到开 PR，只有在某一次发版被逐次明确授权时才能操作。下文 v0.3.5 记录的 "release-per-merge / 每个 PR 自带版本 bump"（PR #78）是当时的流程，已被取代，原文保留。
 
-**当前状态（2026-10-16）**：npm latest 与最新 tag 为 `v0.3.8`；三包 0.3.8 均已在 registry，latest 指向 0.3.8；npm 平台包里的二进制与 GitHub Release tarball 逐字节一致；macOS arm64 / Intel 冒烟测试由 release workflow 执行（`viva --version` → 0.3.8）。v0.3.7（2026-10-14）已发布，但本页没有补写它的条目，以 [GitHub Release](https://github.com/zuohaisu/viva/releases/tag/v0.3.7) 为准。
+**当前状态（2026-10-17）**：npm latest 与最新 tag 为 `v0.3.9`；`@zuohaisu/viva` 与两个 darwin 平台包均为 0.3.9，latest 指向 0.3.9；GitHub Release `v0.3.9` 含 arm64 / Intel 两个 tarball 及各自 sha256，release workflow run `38936463533` 成功。`v0.3.9` tag 打在版本 PR [#170](https://github.com/zuohaisu/viva/pull/170) 的合并提交 `ab7feac` 上，因此不含其后才合入 main 的 PR #171。
 
-> 上一次状态（2026-10-07，原文保留）：npm latest 与最新 tag 为 `v0.3.6`；三包 0.3.6 均已在 registry，tarball 传播完成，隔离 prefix 干净安装验收通过（`viva --version` → 0.3.6，arm64 平台包正确解析）。版本号 **0.3.1 跳过未发布**（npm/GitHub 均无 0.3.1，准备内容随 v0.3.2 发布，见下）。Release notes 的 canonical 位置是本页——自 2026-10-06 起不再在 repo `docs/releases/` 维护。
+> 上一次状态（2026-10-16，原文保留）：npm latest 与最新 tag 为 `v0.3.8`；三包 0.3.8 均已在 registry，latest 指向 0.3.8；npm 平台包里的二进制与 GitHub Release tarball 逐字节一致；macOS arm64 / Intel 冒烟测试由 release workflow 执行（`viva --version` → 0.3.8）。v0.3.7（2026-10-14）已发布，但本页没有补写它的条目，以 [GitHub Release](https://github.com/zuohaisu/viva/releases/tag/v0.3.7) 为准。
+
+> 更早状态（2026-10-07，原文保留）：npm latest 与最新 tag 为 `v0.3.6`；三包 0.3.6 均已在 registry，tarball 传播完成，隔离 prefix 干净安装验收通过（`viva --version` → 0.3.6，arm64 平台包正确解析）。版本号 **0.3.1 跳过未发布**（npm/GitHub 均无 0.3.1，准备内容随 v0.3.2 发布，见下）。Release notes 的 canonical 位置是本页——自 2026-10-06 起不再在 repo `docs/releases/` 维护。
+
+---
+
+## v0.3.9（2026-10-16 · [GitHub Release](https://github.com/zuohaisu/viva/releases/tag/v0.3.9)）
+
+> Provenance — Haisu 2026-10-16 在 #156 对应任务上逐次授权发版 0.3.9（任务评论 01a14553）。`v0.3.9` tag 打在版本 PR [#170](https://github.com/zuohaisu/viva/pull/170) 的合并提交 `ab7feac` 上；release workflow run `38936463533` 成功，GitHub Release 于 2026-10-16T17:03:46Z 创建。本页条目为 2026-10-17 追补，依据 #169 / #170 的 diff、release workflow 与 registry 实查。
+
+## Fixed（herdr 对齐工作台，PR #169）
+
+0.3.8 人工审核不通过：启动后没有 terminal、右键菜单点不动、多处 UI 与 herdr 不同。修复方式是把 herdr 0.9.5 与 viva 并排注入同样的键鼠输入，并读 herdr 源码取参考行为。
+
+- 启动时当前 tab 没有 terminal，就在启动目录开 `$SHELL` 并进入 terminal 模式；之前只有 overview 占位。
+- 缺失的 `VIVA_HOME` 在打开 `server.log` 前创建；之前不先 `viva init` 会报 `io error: No such file or directory`。
+- 新建 tab / 分屏后新 pane 接管键盘（之前输入的键丢失）；新 tab 的第一个终端替换 overview 占位，不再先占半屏（server 的 `split_into` 用同一规则）。
+- 右键菜单：左键也能激活菜单项（与 herdr 一致，之前只有右键）；命中行与标签同行（之前高一行）；菜单高度容得下所有项（之前 `zoom` 被截断）；菜单外点击只关闭菜单，不再穿透到 pane；右键作用于指针下的 pane；清理过期命中区。
+- overlay（help、settings、goto、pane prompt、terminal picker、menu）吞掉鼠标点击，不再穿透到下面的 pane。
+- tab 栏改成带编号，聚焦 tab 用强调色，并多了可点的 `+`。
+- 普通 shell pane 不再显示 `terminal term-<uuid>`；只有用户命名或 agent 徽章才显示标题。
+- 状态消息移到底部栏并在 5 秒后消失；之前被侧边栏截断且永不清除。
+- 侧边栏收起或变窄后不再在 pane 上留下点击目标。
+- server 还没见过的 tab 做 tree op 不再提示 `tree update failed`：tree op 失败且本地布局为脏时，客户端改为发布布局，发布成功则吞掉该错误（发布也失败才显示）。
+
+版本 PR #170 只改 `crates/viva/Cargo.toml` 与 `Cargo.lock` 到 0.3.9，不含其他改动。
+
+## Safety and limitations
+
+- 排除项沿用 0.3.8：插件市场和 herdr.dev、远端 manifest 热更新、Linux logind、Windows、复制 herdr 源码、用屏幕状态关闭任务、第二套命名 session。屏幕规则状态同 0.3.8（Claude Code / Codex 的 done 与 idle 仍为 unknown）。
+- PR #171（把 Claude Code / Codex / Pi 会话采集为成员经验）在 tag 之后才合入 main，**不在 0.3.9 内**。
+- 未验证：本机（Linux）没有 Linux 二进制，未在本机跑 `viva --version`；真实远端 SSH 上的多机器走查；macOS PTY/TUI 人工走查（依赖 release workflow 的 macOS 冒烟测试，以及一次 macOS arm64 干净安装核验）。
+- 已知差异：运行 `viva` 仍不把 cwd 变成 workspace，侧边栏显示 `no workspace` / `local`，herdr 显示 `alpha · master`。这是 workspace 模型差异，本次未改；产品决策待定。
 
 ---
 
