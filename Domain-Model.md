@@ -4,7 +4,7 @@
 
 Status: canonical（对象与关系）· 记录版本：2026-09-27（多成员协作修订）· 裁决出处：[[ADR-0006]]–[[ADR-0010]] · 本文是概念对象的唯一定义处（不含实现 schema；实现字段见 [[Transition-Record]] §7（历史；现行 schema 以 `crates/viva/src/` 为准）） · 本文中的"本轮"指 2026-09-27 的多成员修订轮，不是当前阶段（当前阶段见 [[Roadmap]]）
 
-> **效力说明（2026-10-14）**：正文写于 2026-09-27。UI 导航与视图归属见页尾 2026-10-06 补充（[[Workbench-Navigation]]）；Resident 资产的新增方向见页尾 2026-10-13 补充（[[ADR-0013]]，未实现）；§5"没有 daemon"已改变（常驻 server 已实现，自动调度 daemon 为必需目标，见 [[Goal-Drift-Log]] 2026-10-14）。
+> **效力说明（2026-10-14；状态更新 2026-10-18）**：正文写于 2026-09-27。UI 导航与视图归属见页尾 2026-10-06 补充（[[Workbench-Navigation]]）；Resident 资产的新增方向见页尾 2026-10-13 补充（[[ADR-0013]]，部分已交付，状态见 [[Resident-Container]] §10）；§5"没有 daemon"已改变（常驻 server 已实现，自动调度 daemon 为必需目标，见 [[Goal-Drift-Log]] 2026-10-14）。
 
 ## 1. 对象图（最小架构）
 
@@ -116,15 +116,17 @@ recoverable 非成功结束且任务仍未关闭 → 可以由新的执行继续
 
 ## 2026-10-06 工作台导航与终端现场补充
 
-本次确认的是**UI 导航与视图归属**，不是把领域对象合并。Workspace 可组织多个项目；Project 在首版导航中以 repo 节点呈现，Project ≠ Repository 保持。Worktree 对应工作现场，下面有 tabs/panes/terminal；这些视图引用稳定执行/终端 identity，选择视图不回写 Execution attribution。Agent session 是短期运行，Resident 是持久成员。当前 schema 单一 project.workspace_id 和全局 layout 的缺口由 [#74](https://github.com/zuohaisu/viva/issues/74)/#75 改造，尚未实施。详细交互、证据与验收见 [[Workbench-Navigation]]。
+本次确认的是**UI 导航与视图归属**，不是把领域对象合并。Workspace 可组织多个项目；Project 在首版导航中以 repo 节点呈现，Project ≠ Repository 保持。Worktree 对应工作现场，下面有 tabs/panes/terminal；这些视图引用稳定执行/终端 identity，选择视图不回写 Execution attribution。Agent session 是短期运行，Resident 是持久成员。2026-10-06 记录的单一 project.workspace_id / 全局 layout 缺口已由 #74 / #75 对应交付处理，两票已关闭；本段历史缺口不再作为新的实现任务。详细交互、证据与验收见 [[Workbench-Navigation]]。
 
 ## 2026-10-13 Resident 容器补充
 
-**方向 Accepted / 未实现**（Haisu 在 Multica TFHS-34 确认，边界见 [[ADR-0013]]，设计见 [[Resident-Container]]）。本节只登记对象层面的变化，上文对象图与定义保留原文：
+**方向 Accepted / 部分已交付（完整状态与未验项见 [[Resident-Container]] §10）**（Haisu 在 Multica TFHS-34 确认，边界见 [[ADR-0013]]，设计见 [[Resident-Container]]）。本节只登记对象层面的变化，上文对象图与定义保留原文：
 
 - **Resident 资产**在 identity / history / knowledge 之外增加两类成员资产：`principle`（经 Haisu 批准的工作原则，永不自动晋升）与**技能集**（该成员携带哪些团队技能、各自权重；长期不用的技能降权直至遗忘，遗忘不物理删除）。
 - **`skill` 仍归属团队**（§3 第 6 条不变；Haisu 2026-10-14："所有成员的技能都是团队的"）。技能同步 = 把团队技能加入另一成员的技能集。
 - **会话归属**：回收的会话归属参与它的成员，默认只有该成员可见。
 - **对话状态（Engagement State）**：成员在一次会话中的运行期概念（domain、project、对话对象、活动），只用于收窄召回与技能挂载，不放宽知识可见性；它不是 Workspace（长期语境），也不是持久领域对象。
 - **回收的会话内容**属于 experience（raw event / experience 层），经策展才成为 knowledge；不作为 Task / Execution 状态的权威来源。
-- §5"没有自动记忆/反思/Self-Model 演化对象"在实现前继续成立；本补充登记的是已认可方向，不是已交付能力。
+- §5 的自动反思 / Self-Model 演化仍未交付；新增关系的实际交付状态见 [[Resident-Container]] §10，不把方向认可或记录存在当作完整演化证据。
+
+> 状态维护（2026-10-18，[#186](https://github.com/zuohaisu/viva/issues/186)）：依据实时 issue / PR / 合并与既有验收记录修正过期状态；本轮未运行产品测试或真实验收，历史证据不升级为当前 PASS。
