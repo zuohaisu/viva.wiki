@@ -28,7 +28,7 @@ Session dies. Resident persists.
 
 ## Current state
 
-当前阶段、里程碑、研究重点与已知缺陷只在 **[[Roadmap]]** 维护，本页不重复，以免过期。一句话：当前处于 **M1 — 日常主力终端工作台（可用性收口）**，退出门是 [[First-Usable-Version]]（首个可用版本，即投入使用门槛）的独立并行开发验收演示；已批准的交互收口见 [[Workbench-Navigation]]；Resident 容器方向已认可、未实现（[[Resident-Container]] / [[ADR-0013]]）。版本见 [[Releases]]。
+当前阶段、里程碑、研究重点与已知缺陷只在 **[[Roadmap]]** 维护，本页不重复，以免过期。一句话：当前处于 **M1 — 日常主力终端工作台（可用性收口）**，历史投入使用门槛见 [[First-Usable-Version]]，旧人工验收失败后的当前收口入口见 [[Roadmap]] / #156；已批准的交互收口见 [[Workbench-Navigation]]；Resident 容器方向已认可、部分实现已交付，完整退出证据未完成（[[Resident-Container]] / [[ADR-0013]]）。版本见 [[Releases]]。
 
 ## Knowledge map
 
@@ -40,7 +40,7 @@ Session dies. Resident persists.
 | 架构：层与边界、时间轴、迁移记录 | [[Conceptual-Architecture]] · [[Temporal-Model]] · [[Transition-Record]] |
 | 工作台导航与终端现场 | [[Workbench-Navigation]] |
 | 工作流与验收线 | [[Workflows]] · [[First-Usable-Version]] · [[Phase-1-Scope]] |
-| Resident 容器：记忆、对话状态、分层进化、技能同步（方向已认可，未实现） | [[Resident-Container]] · [[ADR-0013]] |
+| Resident 容器：记忆、对话状态、分层进化、技能同步（部分已交付，端到端证据未完成） | [[Resident-Container]] · [[ADR-0013]] |
 | 边界级决策（ADR 0001–0013，含被取代的） | [[Decisions]] |
 | 研究：Hermes / Orca / 记忆架构 / herdr 对齐… | [[Research-Hermes]] · [[Research-Orca]] · [[Research-Agent-Memory-Architecture]] · [[Research-Herdr-Runtime-Parity]] |
 | 实施与验收记录（G0 契约、V12/V13、F01–F04） | [[G0-Interface-Contracts]] · [[V12-Final-Acceptance]] · [[V13-Python-Retirement]] · [[F01-F04-Acceptance]] |
@@ -62,3 +62,5 @@ Session dies. Resident persists.
 - [`AGENTS.md`](https://github.com/zuohaisu/viva/blob/main/AGENTS.md) — 仓库工作宪章（含本 Wiki 的读写规则）。
 - [`CONTRIBUTING.md`](https://github.com/zuohaisu/viva/blob/main/CONTRIBUTING.md) — 交付流程（worktree → branch → PR → owner merge）。
 - 代码布局：`crates/viva/src/`（Rust 宿主）+ `extensions/pi/`（Pi 成员扩展）。
+
+> 状态维护（2026-10-18，[#186](https://github.com/zuohaisu/viva/issues/186)）：依据实时 issue / PR / 合并与既有验收记录修正过期状态；本轮未运行产品测试或真实验收，历史证据不升级为当前 PASS。
