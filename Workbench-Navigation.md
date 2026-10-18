@@ -1,6 +1,6 @@
 # Workbench Navigation — Workspace 与终端工作现场
 
-Status: **Accepted product requirement / implementation pending** · Owner: Haisu · 2026-10-06。
+Status: **Accepted product requirement / slices delivered; current human acceptance pending** · Owner: Haisu · 要求批准于 2026-10-06，状态核对于 2026-10-18。
 
 来源：Haisu 在 2026-10-06 PM 讨论中要求统一管理 workspace → project → worktree → terminal/agent；纠正左下为 agent session 状态管理、右侧为 terminal tabs 与原生 CLI TUI；明确确认每 worktree 保留自己的 tabs/layout、切换恢复现场、点击 agent 跳到已有 worktree → tab → pane，并同意按此方案补 GitHub issues。本文扩展 [[First-Usable-Version]] 的交互要求，细化 [[Product-Model]] 的 UI 投影；不改变 Resident/Task/Execution/Grant 的领域边界。
 
@@ -38,7 +38,7 @@ Agent session list（跨现场的状态投影）→ 定位已有 worktree/tab/pa
 
 生命周期仍由 [[ADR-0012]] 约束：默认关闭 TUI 为 detach，运行任务继续；pause/stop/server shutdown 各有明确语义。UI 布局恢复、原生 CLI session resume、进程 fd 活转移分别验收，不将三者合称已无损恢复。状态来源沿用 controlled/process/screen 分层，screen 推断不能成为 Task 完成依据。
 
-## 4. 2026-10-06 源码证据与限制
+## 4. 2026-10-06 历史源码证据与限制（不是当前缺口清单）
 
 Viva 本地基线 `dd97ae7`，最新远端 main `a00f1d2` 的变化为发布文档整理；herdr 本地基线 `e35f3937b0efe40ec0dab675709c68e1d8e8c9e6`。只读源码/测试阅读，没有在本轮启动程序、运行测试或进行性能测量。
 
@@ -53,23 +53,25 @@ Viva 本地基线 `dd97ae7`，最新远端 main `a00f1d2` 的变化为发布文�
 
 这些差异是源码证据，不等于 herdr 所有工具兼容性实测 PASS，也不证明 Viva 资源或授权完整验收通过。herdr 已有 server/活转移、Viva 也有对应基础；本次不推翻 [[ADR-0011]] 的 Rust/SQLite/Pi 选型与 [[ADR-0012]] 的 server 决定。
 
-## 5. Issue 交付与已有能力
+## 5. 已交付切片与当前收口
 
-| Slice | 结果 | 已检查复用与缺口 |
+| Slice | 已有交付 | 当前边界 |
 | --- | --- | --- |
-| [#74](https://github.com/zuohaisu/viva/issues/74) | Workspace 打开/组合与 .code-workspace 兼容 | #11 注册、#17 discovery；缺组合文件入口和当前 workspace 投影 |
-| [#75](https://github.com/zuohaisu/viva/issues/75) | 每 worktree tabs/layout、现场恢复 | #44 PaneNode、#43/#45/#48 PTY/恢复；缺工作现场所有权与 tab 层 |
-| [#76](https://github.com/zuohaisu/viva/issues/76) | Agent session 状态总览与跨现场定位 | #46 状态来源；缺 agent-only 投影及到原 tab/pane 的导航 |
-| [#77](https://github.com/zuohaisu/viva/issues/77) | 原生 CLI TUI 的呈现与输入 | #14 PTY/vt100、#15/#44 renderer；缺样式/光标/模式投影及输入/几何联动 |
+| #74 Workspace / `.code-workspace` | PR #106；issue 已关闭 | 2026-10-15 人工记录确认 workspace 文件打开成功；不把 UI 其他失败一起写成通过 |
+| #75 worktree tabs / layout | PR #111；issue 已关闭 | 后续 server 共享 scene 树见 PR #138；双 TUI 人工核验在 #156 |
+| #76 agent-only 状态与定位 | PR #125；issue 已关闭 | 状态投影不能判定 Task 成功 |
+| #77 原生终端交互 | PR #126；issue 已关闭；#63 一并关闭 | 后续键鼠 / 选词见 PR #179；真实 PTY / Pi 场景未验事项保留 |
 
-复用 [#27](https://github.com/zuohaisu/viva/issues/27) 为集成入口、[#21](https://github.com/zuohaisu/viva/issues/21) 为资源/故障/最终真实验收；#18/#19 保留 Pi 和跨 harness 能力验收，#63/#66 保留真实故障与验收工具修复；#49 的 SSH/主题等后续范围仍有效。没有直接矛盾的 open issue，不能仅因旧票不完整或验收未结束就关闭。
+早期 #74–#77 的并行实施计划已结束，不重新派发。#66 / #101 的旧 CLI / Pi SDK 故障已由 PR #103 修复关闭。
 
-#74、#75、#77 可在明确接口下准备；#76 状态投影可先做，最终导航依赖 #75、workspace 筛选依赖 #74。共同修改 workbench/mod.rs、main.rs、server/protocol.rs 与 migrations 时固定接口/owner，独立 worktree/branch，集成顺序不作为所有开发开工屏障。
+#27 的旧人工验收按失败结束，后续 herdr 操作替换与当前人工验收在 #156；#21 继续跟踪平台 / 负载 / 故障。#174 / #176 / #178 的画面与输入修复、#182 的 PR 面板均已合并，剩余证据看各 issue。当前默认键位看 `viva --default-config` / 帮助；本页历史源码中的裸键不作为当前操作说明。
 
-## 6. 完成门槛（尚未执行）
+## 6. 原验收要求与未完成证据（不是全部未执行）
 
 - 两个真实 repo、各两个 worktree；各有至少两个 tabs，至少一个 tab 分屏；A→B→A 保持现场和焦点，重复选择不新建进程。
 - 左下普通 shell/test 不冒充 agent；点击异地 agent 回原 pane，状态来源可辨、执行归属不串。
 - 真 Pi + 第二已安装 CLI 的颜色/光标、Esc、多行粘贴、Unicode、resize、scrollback 与鼠标路径留工具版本/机器/真实证据。
 - detach/attach、live handoff、单 session stop、旧布局迁移与无效引用不丢历史、不误停邻居、不盲目重放。
-- #27 的三真实任务演示与 #21 的 Intel Mac/16真实 Agent 资源门槛继续独立记录。缺机器/凭证保持 pending；issue 创建不是功能完成，布局快照或测试 fixture 不是本轮实测。
+- #27 旧演示已有三路 Codex 的部分记录，但人工验收失败，当前收口看 #156；#21 的 Intel Mac/16真实 Agent 资源证据继续独立记录。缺机器/凭证保持 pending；issue 创建不是功能完成，布局快照或测试 fixture 不是本轮实测。
+
+> 状态维护（2026-10-18，[#186](https://github.com/zuohaisu/viva/issues/186)）：依据实时 issue / PR / 合并与既有验收记录修正过期状态；本轮未运行产品测试或真实验收，历史证据不升级为当前 PASS。
