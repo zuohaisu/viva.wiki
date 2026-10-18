@@ -2,11 +2,11 @@
 
 # Viva 首个可用版本：独立并行开发环境
 
-Status: **Accepted product requirement / implementation pending** · 2026-09-28 · Owner: Haisu
+Status: **Accepted product requirement / implementation delivered in slices; human acceptance failed** · 要求来源 2026-09-28 · 状态核对 2026-10-18 · Owner: Haisu
 
 > **效力说明（2026-10-14）**：§1"关闭 TUI 后停止 owned 执行"与 §3 第 5 条"关闭 Viva 后无 owned 进程残留"已被 [[ADR-0012]]（2026-10-01）取代：关闭 TUI 是 detach，server 与 owned 会话继续运行，显式 `viva shutdown` 才回收进程。工作台导航补充见页尾。其余门槛（≥3 个真实任务、16 真实 Agent 峰值）继续有效。
 
-来源：Haisu 明确要求首个可用版本至少替代 Orca 的多 worktree 并行开发，否则没有独立使用入口。本页定义投入使用门槛，不声称现有 Python 或规划中的 Rust 已达标；Rust/Pi/SQLite 技术裁决见 [ADR 0011](ADR-0011)，执行计划见 [rollout](Rust-Rollout-Plan)。本页修正旧 Orca 研究中“Viva 只作连续性层、不负责终端编排”的产品边界，不改变成员/任务/执行本体。
+来源：Haisu 明确要求首个可用版本至少替代 Orca 的多 worktree 并行开发，否则没有独立使用入口。本页定义投入使用门槛，Rust 实现已有交付，但不声称已达到完整人工验收门槛；Rust/Pi/SQLite 技术裁决见 [ADR 0011](ADR-0011)，执行计划见 [rollout](Rust-Rollout-Plan)。本页修正旧 Orca 研究中“Viva 只作连续性层、不负责终端编排”的产品边界，不改变成员/任务/执行本体。
 
 ## 1. 使用入口与所有权
 
@@ -44,7 +44,7 @@ V14 定义日常开发演示，V12 独立采样与复核，V13 将其纳入发�
 5. （已被 [[ADR-0012]] 取代：现为显式 `viva shutdown` 后无 owned 进程残留）关闭 Viva 后无 owned 进程残留，worktree 与未提交改动仍在；重新打开能找到原任务、会话引用/交接与输出，明确选择继续，不重复执行完成任务。
 6. 记录实际机器、工具版本、模型和证据；Intel Mac 与约16真实 Agent 峰值资源预算由 V12 验收，缺硬件/凭证保持 pending，不拿模拟或 Apple Silicon 数据代替。
 
-“至少3任务”证明日常并行工作流；“约16真实 Agent”验证峰值资源预算，两者都不是16个开发构建进程。当前不存在上述运行证据。
+“至少3任务”证明日常并行工作流；“约16真实 Agent”验证峰值资源预算，两者都不是16个开发构建进程。原基线时尚无全量运行证据；后续部分运行与失败结论见页尾 2026-10-18 修正。
 
 ## 4. 复用判断
 
@@ -54,6 +54,15 @@ V14 只补现有领域/PTY/TUI/Git模块之间缺失的日常工作台组合，�
 
 ## 2026-10-06 工作台导航与终端现场补充
 
-**Accepted / 待实施**：在原独立并行开发门槛上，加入 [[Workbench-Navigation]] 的 workspace 组合、project/worktree 树、每 worktree tabs/layout、agent session 状态总览与定位、完整 CLI TUI 交互。[#74](https://github.com/zuohaisu/viva/issues/74)–[#77](https://github.com/zuohaisu/viva/issues/77) 实施，[#27](https://github.com/zuohaisu/viva/issues/27) 集成，[#21](https://github.com/zuohaisu/viva/issues/21) 真实资源/故障验收；原三真实任务与16真实 Agent 门槛继续有效。
+**Accepted / 切片已交付，人工验收未通过**：在原独立并行开发门槛上，加入 [[Workbench-Navigation]] 的 workspace 组合、project/worktree 树、每 worktree tabs/layout、agent session 状态总览与定位、完整 CLI TUI 交互。[#74](https://github.com/zuohaisu/viva/issues/74)–[#77](https://github.com/zuohaisu/viva/issues/77) 已交付关闭；[#27](https://github.com/zuohaisu/viva/issues/27) 集成，[#21](https://github.com/zuohaisu/viva/issues/21) 真实资源/故障验收；原三真实任务与16真实 Agent 门槛继续有效。
 
 生命周期效力澄清：正文 2026-09-28 的“关闭 TUI 停止 owned 进程/不拉起 daemon”与 §3 第5项“关闭 Viva 无 owned 进程残留”属于原裁决，已被 [[ADR-0012]]（2026-10-01）取代。当前默认关闭 TUI 为 detach，server/owned 会话继续；显式 server shutdown 才核验所拥有进程回收。冷恢复仍不盲目重放，原生 resume 与进程活转移分开验证。历史文字保留以供溯源，不再作为当前退出验收要求。
+
+
+## 2026-10-18 验收状态修正
+
+本页保留原投入使用门槛的来源与要求，不再作为“从零实施工作台”的任务单。#74–#77 已由 PR #106 / #111 / #125 / #126 交付关闭。#27 在 2026-10-15 已记录三路真实 Codex 的部分证据，也明确记录人工验收失败；成功打开 workspace 的证据保留，后续 herdr 交互与封板收口转到 #156。0.3.8、0.3.9 均已发布但人工验收未通过。#21 的 Intel / 16 真实 Agent / 故障场景继续 pending。原基线时缺少全量证据；后续部分记录仍不证明全量门槛通过。
+
+当前验收入口见 [[Roadmap]]、[#156](https://github.com/zuohaisu/viva/issues/156)、[#21](https://github.com/zuohaisu/viva/issues/21)；历史失败不改写为 PASS。
+
+> 状态维护（2026-10-18，[#186](https://github.com/zuohaisu/viva/issues/186)）：依据实时 issue / PR / 合并与既有验收记录修正过期状态；本轮未运行产品测试或真实验收，历史证据不升级为当前 PASS。
