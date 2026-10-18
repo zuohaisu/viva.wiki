@@ -7,7 +7,7 @@
 
 本页以下正文是 2026-10-02 规划 / 2026-10-06 迁移快照，旧勾选与裸键不是当前待开发清单或操作指南。五个 V15 切片已由 [PR #59](https://github.com/zuohaisu/viva/pull/59) 合入（`764f74a`）；对应 [main CI](https://github.com/zuohaisu/viva/actions/runs/37091876189) success。
 
-#53–#58 目前做历史验收记录收口，不重新实现文件浏览、handoff、同步或恢复器。#55 的 merged 清理入口已存在；当前由命令面板 `viva.cleanup` 进入确认，server 清理前实时复查 merged，不使用侧栏缓存。实际删除仍须对确切测试路径获得人工授权。
+#54–#58 的原验收项均已勾选；结合 Haisu 合并 PR #59 与合并后 CI，本次连同父单 #53 归档关闭。不为历史归档增加当前版本重验要求，也不重新实现文件浏览、handoff、同步或恢复器。#55 的 merged 清理入口已存在；当前由命令面板 `viva.cleanup` 进入确认，server 清理前实时复查 merged，不使用侧栏缓存。实际删除仍须对确切测试路径获得人工授权。
 
 PR 状态与 GitHub Files changed 的净变动增强由 #182 / PR #185 交付（2026-10-18 已合并）；真实 gh 配合工作台走查仍 pending。工作区文件面板与 PR 文件面板用途不同，不合并成一项已验收声明。现行键位以 `viva --default-config` / 帮助为准，历史 `f / D / h / g` 不再是默认裸键。
 
