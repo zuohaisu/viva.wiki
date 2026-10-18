@@ -78,7 +78,7 @@ Viva 已有这样的入口：成员作为子进程运行时，通过执行 `viva
 | --- | --- | --- | --- |
 | identity | 名字、role、engine 绑定、tools、人格与职责边界说明（`soul.md`，含本命技能，见 §7.1） | 几乎不变，Haisu 显式修改 | role/engine/tools 已实现；`soul.md` 未实现 |
 | principles | 从经验中沉淀、经 Haisu 批准的工作原则 | 慢 | 未实现（新增类别，见 §7） |
-| 技能集 | 该成员携带哪些团队技能（SKILL.md）及各自权重 | 中 | skill 条目已实现（团队归属）；技能集与权重未实现，见 §7、§8 |
+| 技能集 | 该成员携带哪些团队技能（SKILL.md）及各自权重 | 中 | skill 条目与成员技能集已实现（#139）；权重、衰减与遗忘已实现（#119，2026-10-16），参数在 `config.toml` 的 `[skill_weight]`；最多投影 10 个仍见 #114 |
 | knowledge | personal_memory、self_model_candidate 等策展条目 | 中 | 已实现手工策展 + provenance + usage |
 | experience | journal 与执行日志、回收的会话记录 | 快，只追加 | journal 已实现；session 回收未实现 |
 | 对话状态 | 当前 domain / project / 对话对象 / 活动 | 每次会话 | 未实现 |
@@ -162,6 +162,8 @@ used_in: []                    # 复用证据，ADR-0010 规则不变
 ### 7.1 技能的权重与遗忘
 
 方向由 Haisu 于 2026-10-14 裁定（ADR-0013 Decision 6）；具体规则经 Multica TFHS-49 讨论，Haisu 同日逐条裁定。参考了 Hermes Curator、SkillForge、PraisonAI、SLIM、MemoryBank、MemoryOS 的做法，以及"技能库扩大后选择准确率下降主要来自相似技能互相抢占"的研究结论。参数均为配置项，下列为初始值，先按此运行，再按真实数据调整。
+
+**实现（2026-10-16，[viva#119](https://github.com/zuohaisu/viva/issues/119)）**：每个成员一条可重建的权重状态、一条衰减轨道、懒衰减、遗忘、试运行，以及周报里的遗忘汇总，已经实现。参数在 `config.toml` 的 `[skill_weight]`，不是写死的常量。本票提供当前权重，不写投影文件，也不自动选出最多 10 个技能（仍是 #114）。本命技能若写在 `$VIVA_HOME/members/<member_id>/soul.md`（front matter `innate_skills`，或标题 `## 本命技能`）则不可遗忘；`soul.md` 作为 identity 产品仍未实现。衰减轨道仍不自动选择（[[Open-Questions]] 第 16 条）。投影、回收和原则审批未因本条而实现。
 
 **目的与范围**：成员携带的技能过多时，模型难以准确判断该用哪个。权重是**每个成员各自的**：同一个团队技能，Samuel 常用、权重高，Alice 很少用、权重低。
 
@@ -258,7 +260,7 @@ used_in: []                    # 复用证据，ADR-0010 规则不变
 
 ## 10. 实现路线
 
-与 [[Roadmap]] 里程碑的对应关系（随 Roadmap 于 2026-10-14 一并接受，viva#100；各阶段均未实现）。实现跟踪：[viva#113](https://github.com/zuohaisu/viva/issues/113)，子 issue #114–#121。
+与 [[Roadmap]] 里程碑的对应关系（随 Roadmap 于 2026-10-14 一并接受，viva#100）。成员技能集（#139，C4 的一部分）和技能权重与遗忘（#119，C3 的一部分）已实现；投影、回收、成员回调的其余部分、对话状态和原则审批仍未实现。实现跟踪：[viva#113](https://github.com/zuohaisu/viva/issues/113)，子 issue #114–#121。
 
 | 阶段 | 内容 | 退出证据 | 对应里程碑 |
 | --- | --- | --- | --- |
