@@ -127,8 +127,10 @@ Haisu ──grant（来源=user，范围=task+actions+mode）──► Samuel（
 
 ## 2026-10-06 工作台导航与终端现场补充
 
-**Accepted / 待实施**（Haisu 2026-10-06 PM 讨论确认）。当前默认 TUI 为左上 project/worktree、左下 agent sessions 状态总览、右侧 terminal tabs/panes；workspace 在顶部切换，每 worktree 保留自己 tabs/layout，点 agent 定位原现场。此前“成员面板常驻”的文字不能解释为必须增加一个长期成员独立 pane：长期成员仍为核心持久对象，可由独立入口访问；agent session 列表显示短期执行，不等同于 Resident。Task/Execution/Grant/知识归属规则保持。详见 [[Workbench-Navigation]]；实施 [#74](https://github.com/zuohaisu/viva/issues/74)–[#77](https://github.com/zuohaisu/viva/issues/77)，集成 [#27](https://github.com/zuohaisu/viva/issues/27)，真实验收 [#21](https://github.com/zuohaisu/viva/issues/21)。
+**Accepted / 切片已交付，整体人工验收未通过**（要求批准于 2026-10-06；#74–#77 已关闭，当前收口见 #156 / [[Roadmap]]）。当前默认 TUI 为左上 project/worktree、左下 agent sessions 状态总览、右侧 terminal tabs/panes；workspace 在顶部切换，每 worktree 保留自己 tabs/layout，点 agent 定位原现场。此前“成员面板常驻”的文字不能解释为必须增加一个长期成员独立 pane：长期成员仍为核心持久对象，可由独立入口访问；agent session 列表显示短期执行，不等同于 Resident。Task/Execution/Grant/知识归属规则保持。详见 [[Workbench-Navigation]]；实施 [#74](https://github.com/zuohaisu/viva/issues/74)–[#77](https://github.com/zuohaisu/viva/issues/77)，集成 [#27](https://github.com/zuohaisu/viva/issues/27)，真实验收 [#21](https://github.com/zuohaisu/viva/issues/21)。
 
 ## 2026-10-13 Resident 容器补充
 
-**方向 Accepted / 未实现**（[[ADR-0013]]、[[Resident-Container]]）。Part V 中 `skill` 归属团队不变（Haisu 2026-10-14："所有成员的技能都是团队的"）；新增的是每个成员的**技能集**——携带哪些团队技能、各自权重，长期不用的技能降权直至遗忘。Part I 第 4 条"成员记录里没有任何记忆/人格字段"在实现前继续成立：principle、对话状态、成员技能均未交付，不出现在 UI 与文案中。
+**方向 Accepted / 部分已交付**（[[ADR-0013]]；状态以 [[Resident-Container]] §10 为准）。Part V 中 `skill` 归属团队不变；成员技能集与正文版本已交付（#139 / #140），对话状态已合并（#118，最终 QA / 集成待收口）。权重遗忘与原则审批仍待 #119 / #120；完整成员连续性待 #143 退出证据。原 Part I 对成员记录字段的描述不代表禁止独立的技能集 / Execution 状态关系，也不声称这些记录证明连续 Self。
+
+> 状态维护（2026-10-18，[#186](https://github.com/zuohaisu/viva/issues/186)）：依据实时 issue / PR / 合并与既有验收记录修正过期状态；本轮未运行产品测试或真实验收，历史证据不升级为当前 PASS。
