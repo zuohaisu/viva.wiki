@@ -1,4 +1,22 @@
+# V15 工作台深化：交付状态与历史规划
+
 > **Provenance** — Migrated 2026-10-06 from `docs/implementation/v15-workbench-deepening.md` @ zuohaisu/viva@871a00a · 迁移自主仓库该文件；正文相对链接已改为 Wiki 链接，原始状态/日期/作者行保留，原文以 Git 历史为准。
+
+
+## 当前状态（2026-10-18）
+
+本页以下正文是 2026-10-02 规划 / 2026-10-06 迁移快照，旧勾选与裸键不是当前待开发清单或操作指南。五个 V15 切片已由 [PR #59](https://github.com/zuohaisu/viva/pull/59) 合入（`764f74a`）；对应 [main CI](https://github.com/zuohaisu/viva/actions/runs/37091876189) success。
+
+#53–#58 目前做历史验收记录收口，不重新实现文件浏览、handoff、同步或恢复器。#55 的 merged 清理入口已存在；当前由命令面板 `viva.cleanup` 进入确认，server 清理前实时复查 merged，不使用侧栏缓存。实际删除仍须对确切测试路径获得人工授权。
+
+PR 状态与 GitHub Files changed 的净变动增强由 #182 / PR #185 交付（2026-10-18 已合并）；真实 gh 配合工作台走查仍 pending。工作区文件面板与 PR 文件面板用途不同，不合并成一项已验收声明。现行键位以 `viva --default-config` / 帮助为准，历史 `f / D / h / g` 不再是默认裸键。
+
+原 issue 的历史勾选与 PR #59 的自动化证据保留；其中 fake gh / fake agent 不等于当前真实工具回归。本轮只做状态核对。
+
+---
+
+<details>
+<summary>2026-10-02 历史规划（旧键位、未实现与勾选状态均为当时快照）</summary>
 
 # V15 规划 — 工作台深化：从"herdr 对齐"到"日常主力"
 
@@ -112,3 +130,7 @@ What：把"知道几点恢复就到点自动恢复"建成一等能力。链路�
 已验证：V14 全量合并且 CI 绿（PR #50）；五缺口为用户一天真实使用的一手结论（2026-10-02 口述）。
 
 未验证：本文件全部为规划，无任何实现；各切片验收为草拟，实现 PR 时以 issue 为准；V15-4 的裁决待确认。
+
+</details>
+
+> 状态维护（2026-10-18，[#186](https://github.com/zuohaisu/viva/issues/186)）：依据实时 issue / PR / 合并与既有验收记录修正过期状态；本轮未运行产品测试或真实验收，历史证据不升级为当前 PASS。
