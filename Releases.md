@@ -4,7 +4,11 @@
 
 **发版规则（2026-10-13 起，[#88](https://github.com/zuohaisu/viva/issues/88)）**：发版时机和版本号由 Haisu 决定并执行；PR 不改任何版本号；agent 只做到开 PR，只有在某一次发版被逐次明确授权时才能操作。下文 v0.3.5 记录的 "release-per-merge / 每个 PR 自带版本 bump"（PR #78）是当时的流程，已被取代，原文保留。
 
-**当前状态（2026-10-17）**：npm latest 与最新 tag 为 `v0.3.9`；`@zuohaisu/viva` 与两个 darwin 平台包均为 0.3.9，latest 指向 0.3.9；GitHub Release `v0.3.9` 含 arm64 / Intel 两个 tarball 及各自 sha256，release workflow run `38936463533` 成功。`v0.3.9` tag 打在版本 PR [#170](https://github.com/zuohaisu/viva/pull/170) 的合并提交 `ab7feac` 上，因此不含其后才合入 main 的 PR #171。
+**当前发布状态（2026-10-18 重新核对官方 registry 与 GitHub）**：npm latest 与最新 tag 为 `v0.3.9`；`@zuohaisu/viva` 与两个 darwin 平台包均为 0.3.9，latest 指向 0.3.9；GitHub Release `v0.3.9` 含 arm64 / Intel 两个 tarball 及各自 sha256，release workflow run `38936463533` 成功。`v0.3.9` tag 打在版本 PR [#170](https://github.com/zuohaisu/viva/pull/170) 的合并提交 `ab7feac` 上，因此不含其后才合入 main 的 PR #171。
+
+**验收状态另列**：0.3.8、0.3.9 均未通过 Haisu 人工验收（[#156 最新结论](https://github.com/zuohaisu/viva/issues/156#issuecomment-6228120765)）。发布成功不是封板通过；main 后续修复不自动进入 0.3.9。当前收口见 #156 / [[Roadmap]]，不据此授权下一次发布。
+
+**现行发布路径**：PR #181 已合并。`v*` 标签只构建并创建 GitHub Release；npm 由人工运行 `npm-publish.yml`，指定已有 Release 的标签。该手动路径还没有真实发布运行证据（#180）；本次未执行发布。
 
 > 上一次状态（2026-10-16，原文保留）：npm latest 与最新 tag 为 `v0.3.8`；三包 0.3.8 均已在 registry，latest 指向 0.3.8；npm 平台包里的二进制与 GitHub Release tarball 逐字节一致；macOS arm64 / Intel 冒烟测试由 release workflow 执行（`viva --version` → 0.3.8）。v0.3.7（2026-10-14）已发布，但本页没有补写它的条目，以 [GitHub Release](https://github.com/zuohaisu/viva/releases/tag/v0.3.7) 为准。
 
@@ -226,3 +230,5 @@ For standalone installations, download `viva-macos-arm64.tar.gz` (Apple Silicon)
 ---
 
 更早版本：[v0.2.0](https://github.com/zuohaisu/viva/releases/tag/v0.2.0)、[v0.1.x](https://github.com/zuohaisu/viva/releases)（notes 以 GitHub Release 页为准）。
+
+> 状态维护（2026-10-18，[#186](https://github.com/zuohaisu/viva/issues/186)）：依据实时 issue / PR / 合并与既有验收记录修正过期状态；本轮未运行产品测试或真实验收，历史证据不升级为当前 PASS。
