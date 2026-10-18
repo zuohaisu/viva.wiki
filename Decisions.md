@@ -16,7 +16,7 @@
 | [[ADR-0010]] | 知识归属（四类 owner）与复用证据（usage 为唯一门槛） | **Accepted**（[[ADR-0013]] 补充成员技能集与权重 / 遗忘，`skill` 归属团队不变） |
 | [[ADR-0011]] | Rust 本地宿主、Pi 对话宿主与 SQLite 状态存储（已交付） | **Accepted**（§6 关闭语义经 [[ADR-0012]] 修订） |
 | [[ADR-0012]] | 常驻运行时、终端编排 API 与退出暂停语义（修订 ADR 0011 §6） | **Accepted**（S1–S6 已交付，PR #50；排后项见 [#49](https://github.com/zuohaisu/viva/issues/49)） |
-| [[ADR-0013]] | Resident 容器：投影与回收、对话状态、分层进化、成员技能集 | **Accepted（方向）**（2026-10-13，2026-10-14 按 Haisu 裁定修订；未实现，设计见 [[Resident-Container]]） |
+| [[ADR-0013]] | Resident 容器：投影与回收、对话状态、分层进化、成员技能集 | **Accepted（方向）**（2026-10-13，2026-10-14 按 Haisu 裁定修订；部分已交付，完整退出证据未完成；状态见 [[Resident-Container]]） |
 
 相关页面：
 
@@ -25,3 +25,5 @@
 - **方向变更与漂移记录**：[[Goal-Drift-Log]]（append-only）。
 
 历史来源：ADR 原文件随主仓库 Git 历史保留在 `docs/decisions/`（本次迁移后已移入 Wiki；原文可在 Git 历史中追溯，例如 [871a00a 的 docs/decisions](https://github.com/zuohaisu/viva/tree/871a00a/docs/decisions)）。
+
+> 状态维护（2026-10-18，[#186](https://github.com/zuohaisu/viva/issues/186)）：依据实时 issue / PR / 合并与既有验收记录修正过期状态；本轮未运行产品测试或真实验收，历史证据不升级为当前 PASS。
