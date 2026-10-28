@@ -135,6 +135,10 @@ Haisu 裁定：**屏幕推断不作默认权威**。理由：Viva 生态中的�
 
 > **#187 导入后的文件级核查补充（初步，不是合规放行）**：本地固定基线 `e35f393` 中，`vendor/libghostty-vt/src/shell-integration/bash/ghostty.bash` 和 `zsh/ghostty-integration` 的原始头声明确是 GPL-3.0-or-later（部分源自 Kitty），不能被 herdr Apache-2.0 / Ghostty MIT 概括覆盖。PR #188 初次导入保留了这些头，但漏附完整 GPL 文本，后续提交补齐于根 `licenses/GPL-3.0-or-later.txt` 并在 THIRD_PARTY_NOTICES 逐项标明。源码公开本身也是再分发，不能只在二进制发布前处理。完整 tracked source、图片/音效/赞助方标识授权、Cargo/Zig 传递依赖与实际产物组合仍待核查；当前不建议合并/集成/发布，也不能断言整个 Viva 必须 GPL 或全部已经合规。具体证据、修正提交及待办见 [核查记录](https://github.com/zuohaisu/viva/issues/187#issuecomment-6463821458)。下文保留历史零复制时期的规则与来源，不代表当前导入已经通过许可证审核。
 
+**2026-10-28，#190 后续实测（补充，不是合规放行）**：在 `21b0fa1` 的未修改 tree `98b3f4e` 上，机械扫描覆盖全部 2,945 个 tracked blobs（包含 dotfiles）；官方 Cargo metadata 记录 297 个全平台包，另保留 22 个 Zig manifests 与 8 个顶层素材的 hash。它不是最终产物 SBOM，也不证明逐项授权。新增发现：`zsh/.zshenv` 是第三个 GPL-3.0-or-later 脚本；`pkg/libintl/libintl.h` 明示 LGPL-2.1-or-later；Chromium 来源键码表需要 BSD 声明；simdutf 还含独立 BSD 片段，manifest 5.2.8 与内嵌版本 9.0.0 不一致，精确来源未解决。补齐 LGPL 与 Chromium 许可文本不等于清除其余问题。两个 MP3 在 `src/sound.rs` 中通过 `include_bytes!` 嵌入，禁用播放不能规避分发义务；8 个素材的来源/授权仍未解决。
+
+同轮在 Intel macOS 13.7.8 使用固定 Rust 1.96.1 / Zig 0.16.0 重试构建：Zig 下载 uucode 返回 HTTP 400；原 URL 经 curl 下载后由 Zig 校验为 manifest 指定的相同 content hash 并写入缓存，构建继续暴露 translate-c 的 `HttpConnectionClosing` 与其他固定资源 HTTP 400。未改依赖或原始源码；仍无真实 binary、上游 Rust suite 或 TUI PASS。根 suite 初跑失败保留；降低并发并仅为该进程设置 Git 初始分支 master 后为 610 passed / 1 ignored。上游 Python maintenance 暴露本机缺 sha256sum 和 Git 2.39.2 不支持 `diff --default-prefix`，不能沿用旧机器的 156 PASS。具体命令、日志、局部通过/失败及后续证据以 [#190](https://github.com/zuohaisu/viva/issues/190) 为准。人工 UI、独立 QA、素材处置、法律范围判断和真实包义务均 pending；当前不进入 #191 的默认入口替换或发布。
+
 路线 A 的合规基线是零复制：读 herdr 学思路、自己实现，不触发 Apache-2.0 的任何声明义务（permissive 许可也不要求 clean-room 流程）。红线沿用 [Orca 审计已立规则](Research-Orca-Reuse-Audit)：实际复制代码及实质性材料时须保留其版权与许可声明，另行保留第三方许可，Viva 的 MIT 不代替这些声明。
 
 - 若未来任何切片出现逐字/近似逐字复制（代码、注释、测试用例、规则表结构）：该 PR 必须同时引入 `THIRD_PARTY_NOTICES.md`（组件、版本/commit、许可证、来源链接）并在 README 加致谢节。herdr 无 NOTICE 文件（2026-10-01 核实），NOTICE 随附义务为空。
