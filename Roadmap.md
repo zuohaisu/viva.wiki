@@ -16,13 +16,15 @@ North Star 以 [[Core-Thesis]] 为准（本页不另写一版）。路线层面�
 3. **能组织工作吗？** 一个协调成员受控分派、跟进、交接、核验证据，而非仅向几个窗口输入文字。
 4. **积累能保全吗？** 成员资产可导出、恢复，最终可跨设备使用，不绑定供应商或某一进程。
 
-herdr 提供运行时参照，Orca 提供工作台体验参照；二者不是 Viva 的终局。记忆不是全量日志，自模型不是人格提示词，编排不是固定 Dev→QA 流水线（[[Core-Thesis]]、[[ADR-0008]]）——[[User-Stories]] Story 7 的 Dev → QA → 打回修复流转仍是目标（Haisu 2026-10-14），由协调成员按任务与 grant 动态派发来实现，而不是在代码里写死顺序（见 M3）。
+herdr 现在是工作台直接复用的源码底座（Haisu 本次会话授权，见 [#187](https://github.com/zuohaisu/viva/issues/187) / [[ADR-0012]] 的路线修订），不再只作为自行重实现的参照；Orca 仍是工作台体验参照。二者不是 Viva 的终局。记忆不是全量日志，自模型不是人格提示词，编排不是固定 Dev→QA 流水线（[[Core-Thesis]]、[[ADR-0008]]）——[[User-Stories]] Story 7 的 Dev → QA → 打回修复流转仍是目标（Haisu 2026-10-14），由协调成员按任务与 grant 动态派发来实现，而不是在代码里写死顺序（见 M3）。
 
 ## Current Stage
 
 **M1 — 日常主力终端工作台（可用性收口）**。基础已超过"准备从零做第一期"：成员/任务/执行/授权/恢复的 Rust 领域实现、herdr 形态常驻运行时（V14 S1–S6）、V15 工作台深化已合入并随 v0.3.0 发布，后续 UI / herdr 交互修复也已有交付。当前不做新平台，收口**可用性与真实使用验收**。Haisu 2026-10-14：先完成 M1，然后 M3，再 M2，然后 M4（[[Goal-Drift-Log]]）。M2 的范围和退出门等 Resident 容器讨论收口后再按 [[ADR-0013]] 改写，本次不改。
 
 **Current Milestone（状态修正 2026-10-18）**：仍为 M1 可用性收口，不因版本已发布而宣布退出。旧 [[First-Usable-Version]] / [#27](https://github.com/zuohaisu/viva/issues/27) 人工验收已按失败结束；成功打开 `.code-workspace` 的证据保留，后续 herdr 交互替换与工作台人工验收转入 [#156](https://github.com/zuohaisu/viva/issues/156)。0.3.8、0.3.9 均已发布但未通过 Haisu 人工验收（[#156 最新结论](https://github.com/zuohaisu/viva/issues/156#issuecomment-6228120765)）。[#21](https://github.com/zuohaisu/viva/issues/21) 的 Intel / 16 真实 Agent / 故障负载项继续保留，旧三路 Codex 部分记录不能替代它们。
+
+**当前实施路线修订（[#187](https://github.com/zuohaisu/viva/issues/187)）**：Haisu 因既有自行复现 herdr 的产品质量不满足要求，明确授权直接以 herdr 源码继续开发，并提供本地 checkout。M1 目标与 M1 → M3 → M2 → M4 顺序不变；M1 当前首要动作改为：固定本地 `e35f393` 原始源码基线 → 构建、测试与真实 UI 对照 → 在该底座补 Viva 必需差异 → 通过归属/授权/脱敏/数据保全与人工验收后替换默认入口。停止把既有 TUI 的逐项模仿作为主要收口路线。初始源码导入不是集成完成，不复用旧工作台的绿色 CI 或人工验收结论；Resident、Task、Execution 不等于 pane/CLI 屏幕状态。已有用户资产保持不动。原始 herdr 的 socket 不具备 Viva live grant，未补齐前不得作为 Viva 成员自主执行入口。长期记录见 [[Research-Herdr-Runtime-Parity]] 的 supersession 说明和 [[Transition-Record]]。
 
 **Research / implementation boundary**：Rust 原生记忆存储已通过 [#109](https://github.com/zuohaisu/viva/issues/109)、PR #132 / #135 交付；不再把 Hermes / OpenViking 选择写成当前实现前置。后端比较与是否自动启用仍是研究问题，见 [[Open-Questions]]。Resident 容器是同一产品的成员连续性能力，部分实现已交付，见 [[Resident-Container]] 的状态表；self-model 自动演化与完整调度 daemon 仍未交付。
 
@@ -60,6 +62,10 @@ Haisu 2026-10-06 明确批准 [[Workbench-Navigation]] 的交互与实施方案�
 四项已由 PR #106 / #111 / #125 / #126 交付并关闭；不再执行原来的并行开工计划。#63 / #66 的修复也已完成。#18 / #19 / #21 保留各自真实验收，#27 的旧人工验收失败与后续 #156 收口见上文；切片交付不代表整体人工验收通过。
 
 ## Next（M1 可用性与证据收口）
+
+**优先执行 #187 的源码底座替换路径**：保留原样行为和许可证，先建立可构建、可比较的真实二进制；后续直接在其上补 Viva 的领域与安全能力，不再先翻译成另一套 TUI。构建、上游测试、真实双客户端与人工 UI 体验各自留证据；未执行保持 pending。默认入口切换、旧代码退役及数据转换需要有具体检查结果，不能靠源码复制宣称完成。
+
+下列是路线修订前的收口清单，保留已有问题与验收责任，但不自动构成继续修补旧 TUI 的派发指令；每项在新底座上判断是否仍适用，不删除历史证据或直接关闭 issue：
 
 1. #133 / #134 在当前 main 复现、修复并做同场景对照；单活宿主和 socket 权限边界保持。
 2. 按 #156 核验当前工作台 / 双 TUI / workspace 行为，把实际失败项交给实现，避免重开已交付切片；#182 单独补真实 gh 的 PR 面板走查。
