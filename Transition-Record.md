@@ -107,6 +107,7 @@ core       →  stdlib only
 
 | 新组件 | 检查过的已有能力 | 真实缺口 | 结论 |
 | --- | --- | --- | --- |
+| herdr 源码底座（#187，Haisu 本次会话授权） | 本地干净 herdr `e35f393`、其 Cargo/VT/PTY 与原始 UI；既有 Viva 工作台及 #156 人工验收失败记录 | 自行重实现未达到用户需要的产品质量；采用原始源码基线，在该底座补 Viva 成员/任务/执行归属、live grant、脱敏与数据保全 | 直接复用，不新建第三套终端平台；先导入原样源码、保留传递许可证并构建验证。初始导入不切换默认入口、不迁移用户数据，不等于安全集成完成。现行路线见 [[ADR-0012]] / [[Roadmap]]；原零复制裁决保留在 [[Research-Herdr-Runtime-Parity]] |
 | `executions/` | 旧 `run_manager`/`agent_sessions`（ticket-run 绑定）、`subprocess` | 需要"一次执行固定记录成员/任务/模型/工具/位置/授权，可并发、可停止、可恢复" | 新组件（薄）：Popen + 进程组 + append 记录；不引入调度框架 |
 | 旧 Web 控制器 |（HTTP 面）、`gh`/MCP（外部工具） | 协调成员需要**真实可调用**的 dispatch/status/result/stop 接口，且不能伪装成用户请求 | 新组件：CLI + grant 校验；不写自定义 RPC/server |
 | `tasks/` | 旧 ticket contract / run state | Task 是意图对象，须跨执行存活并与 Worktree 解耦 | 新组件（薄）：一任务一 JSON 文件 |
