@@ -65,7 +65,7 @@ Haisu 2026-10-06 明确批准 [[Workbench-Navigation]] 的交互与实施方案�
 
 **优先执行 #187 的源码底座替换路径**：保留原样行为和许可证，先建立可构建、可比较的真实二进制；后续直接在其上补 Viva 的领域与安全能力，不再先翻译成另一套 TUI。构建、上游测试、真实双客户端与人工 UI 体验各自留证据；未执行保持 pending。默认入口切换、旧代码退役及数据转换需要有具体检查结果，不能靠源码复制宣称完成。
 
-**#187 当前交付拆分（Haisu 已批准）**：[#190](https://github.com/zuohaisu/viva/issues/190) 为 A（原始运行基线与许可核查）；[#191](https://github.com/zuohaisu/viva/issues/191) 为 B（必要 Viva 集成、默认入口、数据保全、安装/更新与真实安装人工验收），B 依赖 A。2026-10-28 A 的本机复验仍被固定 Zig 依赖下载阻塞；文件级核查发现第三个 GPL 脚本、LGPL 头和额外第三方声明，素材及精确传递来源尚未清权。扫描与补许可文本不算 A 完成，CLI/TUI、独立 QA 与人工体验仍待证据。见 [[Research-Herdr-Runtime-Parity]] §7 和 #190；当前不切入口、不迁移数据、不发布，M1 阶段不变。
+**#187 当前交付拆分（Haisu 已批准）**：[#190](https://github.com/zuohaisu/viva/issues/190) 为 A（原始运行基线与许可核查）；[#191](https://github.com/zuohaisu/viva/issues/191) 为 B（必要 Viva 集成、默认入口、数据保全、安装/更新与真实安装人工验收），B 依赖 A。2026-10-28 A 初轮受固定 Zig 下载阻塞，后续通过原 pin 内容 hash 校验的独立归档/cache 恢复后，**原始 Intel macOS binary、CLI、3,714 项 Rust 测试和隔离真实 PTY TUI 烟测已有通过证据**（12 ignored profiles 未执行，非人工 UI 验收；未改原源码/依赖）。新增 native/workspace notices、155 个 target Cargo 包清单与原始 UI 对照交付于 [PR #193](https://github.com/zuohaisu/viva/pull/193)（尚待当前 head 独立 QA/owner 合并）；默认并发失败和 Windows SDK 缺口仍据实保留。素材/嵌入数据授权、objc2 上游提示的 Apple SDK 法律范围、最终产物义务、独立 QA 和人工体验仍未收口，A 不能因这些运行证据就视为全部完成。见 [[Research-Herdr-Runtime-Parity]] §7 和 #190；当前不切入口、不迁移数据、不发布，M1 阶段不变。
 
 下列是路线修订前的收口清单，保留已有问题与验收责任，但不自动构成继续修补旧 TUI 的派发指令；每项在新底座上判断是否仍适用，不删除历史证据或直接关闭 issue：
 
