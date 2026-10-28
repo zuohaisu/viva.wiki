@@ -2,6 +2,8 @@
 
 # Herdr 架构与功能映射研究：Viva 终端运行时的对齐、冲突与裁决点
 
+> **路线裁决已被取代，历史正文保留。** Haisu 在本次会话明确授权“直接照搬 herdr 的代码，然后基于 herdr 的代码进一步开发”，并提供本地 checkout；来源与实施记录见 [#187](https://github.com/zuohaisu/viva/issues/187)。因此下文 §5–§7 的路线 A／零复制不再约束当前实施，§4 对路线 C 成本的判断只是当时研究估计，不是对直接复用源码的禁令。现行边界见 [[ADR-0012]]，当前阶段见 [[Roadmap]]。新基线固定为本地干净提交 `e35f3937b0efe40ec0dab675709c68e1d8e8c9e6`（Cargo 版本仍为 0.9.3）；不是下文审计的 `347f9c9`，也未假定最新上游更适合。当前构建、测试与人工验收必须看 #187 的实测证据，不能沿用旧 PASS 或将授权当作实现完成。
+
 Status: planning evidence; official docs/API/source metadata inspected, no herdr source line-by-line audit, nothing built or benchmarked. Route decision: **A 原生实现**（2026-10-01，Haisu 裁决，见 §5/§6）；同日三轮逐项裁定收齐（§5.1–§5.3），ADR 0011 §6 修订以 [ADR 0012](ADR-0012) 草案提出（同 PR）. Date: 2026-10-01.
 
 [Goal check] This work advances Viva's runtime capability by mapping herdr's full feature surface onto Viva's user stories and naming the exact ADR conflicts and decision points a "herdr-like Viva" requires.
