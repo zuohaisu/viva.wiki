@@ -147,6 +147,18 @@ Haisu 裁定：**屏幕推断不作默认权威**。理由：Viva 生态中的�
 
 许可补充：恢复并索引 24 份 native/workspace notices（包括 uucode 被 Zig `.paths` 过滤的 Unicode/width 许可，逐文件 Git blob 核对），记录当前 target 155 个 normal/build Cargo packages 与 notice hash；simdutf h/cpp 精确匹配 Ghostty `e89cc0b`，h 也匹配固定 base `44f2a44df`，但不等于官方 v9 release amalgamation。8 个顶层素材的固定源 path history 仅补 provenance，不证明授权。objc2 固定上游 LICENSE.md 本身提示 Apple SDK derived-work 分发范围不明确，保留原文交合格专业人士，不由 agent 放行。剩余素材/嵌入数据、themes notice、实际最终包及语言 runtime/compiler-rt notices、Windows、独立 QA 与人工 UI 仍未收口；#190 不关闭，#191 前置不自动解除。命令、失败重跑、hash、原始 UI 对照交付于 [PR #193](https://github.com/zuohaisu/viva/pull/193)（`6a98584`；尚待当前 head 的独立 QA/owner 合并），详见 [#190](https://github.com/zuohaisu/viva/issues/190) 与该分支 `research/herdr-190/completion/`；当前路线与 M1 不变。
 
+**2026-10-29，合并状态与 #190 许可材料后续（补充，不是整单／发布放行）**：Haisu 在本次会话确认 #193 QA 完成且由 owner 合并；GitHub 实际 merge 为 `dce71a2cffba0bd2975ac5a97a1ec04a0c3d6ee3`，对应 [main CI success](https://github.com/zuohaisu/viva/actions/runs/40902317392)。上文当轮的“待合并／不建议合并”保留为历史状态，不否认 owner 的后续合并，也不把该动作解释为未知授权或 #191 放行。没有据此新增独立 suite 复跑或物理 UI 验收记录。
+
+新 [PR #194](https://github.com/zuohaisu/viva/pull/194) 在原 worktree 从已合并 main 继续，未改原始 tree、版本或依赖：
+
+- 从官方离线锁定 Cargo metadata 和既有 hash 清单导出 155 个 target 包的 111 个去重完整 notice 文本，实际 CLI 重复输出逐字节一致；不是 SPDX 自动选择、最终 linked SBOM 或 objc2 许可解释替代品。
+- X11 RGB 数据全部 782 个有序颜色／名称 token 行与固定 Xorg mirror 相等，原字节存在空白差异；补完整 Open Group／Oracle 版权／许可。fontconfig 的 1,585 个 casefold 项与 Unicode 17 的有符号 16-bit 生成表示吻合，补原数据版权和当前 Unicode V3 全文，不声称精确历史 generator 或已运行 fontconfig 行为测试。
+- 607 个缓存主题逐文件 Git blob 对应固定 iTerm2 collection `752a9c079396cc9939b86e893578ed81e80c140f`；恢复 collection MIT／CREDITS，但其条款明确保留各主题作者自己的版权／许可，不能泛称全包 MIT。没有把主题 payload 加入仓库；未来实际携带须逐项确认或明确排除。
+- Foot 来源 keymap 及 Spleen／Terminus 预期像素数据补原版权和 MIT／BSD／OFL 文本；独立公开 mirror 不等于证明精确改写版本，也未绕过 Codeberg 封禁。另保留 Rust 1.96.1 标准库版权／依赖声明与 Zig 0.16.0 及 bundled runtime 声明，明确它们是多平台保守候选，不据此推断全部实际链接或整产品许可。
+- **五个 Nerd glyph 的来源已进一步明确**：原例子说明 JetBrainsMono Nerd Font，且数据对应固定 NF 3.4.0 font blob `235a07aef9028e2953076efc9038f1b1182f8b2b`。实际 fontTools 逐项比较坐标／endpoints／on-curve flags 和规范化 glyph 字节全部相同，没有缩放、几何归一或去 hint。原 Symbols-only 及 Ghostty base 的旧字体候选不吻合，未偷偷替换。完整 JetBrains／Nerd Fonts／Powerline／Font Awesome／Devicon 声明保留，字体数据按具体 MIT／OFL 条款，不按包外壳统一 MIT/Apache；Font Awesome font 条款与 SVG/JS 条款区分。没有许可或复制例子程序逻辑，没有重新生成原 golden PNG，也不据此授予商标或整产品合规保证。
+
+审计 suite 本地由合并基线 13 项扩展至 21 项通过；真实 Cargo／fontTools 检查另有独立命令记录，CI 的数据完整性检查不是重新下载实测 font 的证明。源／产物义务及未决事项分别列于 `research/herdr-190/license-closure/obligations.json` 与 `THIRD_PARTY_NOTICES.md`：八个顶层素材、四个 Kitty 二进制 fixture、Kitty 选定 Unicode-6 diacritics 范围、主题具体作者权利与 Apple SDK 范围仍明确有边界；B 必须在实际包内携带适用全文并核查实际组合，不能只附链接或 JSON 即宣称完成。新 head 独立 QA／人工 UI 仍另记，#190 不关闭，M1 路线与 #191 前置不变。证据、后续 commit／CI 以 #190 / #194 为准。
+
 路线 A 的合规基线是零复制：读 herdr 学思路、自己实现，不触发 Apache-2.0 的任何声明义务（permissive 许可也不要求 clean-room 流程）。红线沿用 [Orca 审计已立规则](Research-Orca-Reuse-Audit)：实际复制代码及实质性材料时须保留其版权与许可声明，另行保留第三方许可，Viva 的 MIT 不代替这些声明。
 
 - 若未来任何切片出现逐字/近似逐字复制（代码、注释、测试用例、规则表结构）：该 PR 必须同时引入 `THIRD_PARTY_NOTICES.md`（组件、版本/commit、许可证、来源链接）并在 README 加致谢节。herdr 无 NOTICE 文件（2026-10-01 核实），NOTICE 随附义务为空。
