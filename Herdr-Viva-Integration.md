@@ -1,0 +1,113 @@
+# Herdr → Viva：#191 接口与切换规格
+
+Status: **Proposed — 尚待 Haisu 批准公开契约，未实施、未验收**。2026-10-31；实施 issue [#191](https://github.com/zuohaisu/viva/issues/191)，父任务 [#187](https://github.com/zuohaisu/viva/issues/187)。路线本身已批准；本页不重新申请“是否使用 Herdr 源码”，只提出必要的接口与切换选择。架构边界仍见 [[ADR-0011]]、[[ADR-0012]]、[[ADR-0007]]；当前阶段见 [[Roadmap]]。
+
+## 1. 已确认的起点，不回写历史
+
+- 代码基线：Viva `9935ebbd5f0b20fbf2d9e82bb798106929f94261`；原 worktree `/Users/zuohaisu/orca/workspaces/viva/herdr`，任务分支 `agent/feat-herdr-viva-integration`。本轮尚无仓库文件修改。
+- A（#190）已由 owner 于 2026-10-31 关闭。#193 / #194 / #195 均 MERGED；#195 merge 为 `9935ebb`，[对应 main CI](https://github.com/zuohaisu/viva/actions/runs/41150877718) success。旧“#190 尚未关闭、不能推进 B”的记录被这些事实取代。#195 正文本身仍注明该 disposition 不单独关闭 A/放行 B；此处依据是 owner 后续关闭 A，并在本会话要求于原 worktree 推进 #191，不是代理仅凭切片合并自动解除前置。
+- #195 的 owner disposition 是保留媒体与 objc2，依据上游发布者声明接受记录中的风险；不是合格法律意见，也不授权代理继续要求替换素材。B 仍须核对实际发行组合与随包义务。
+- 原始 Herdr 来源 `e35f3937b0efe40ec0dab675709c68e1d8e8c9e6`，导入 subtree `98b3f4ed3ae4c238f3267fb22c5920256571e308`；原始 binary / PTY / notices 证据仍在 `research/herdr-190/`。B 的修改不得把该历史证据改写成新集成产物的证据。
+- 原始 UI 人工视觉仍 `HUMAN_VISUAL_REVIEW_PENDING`；owner 关闭 A 不等于人工视觉 PASS。#191 的实际安装和人工 UI 是本单独立验收门。
+
+## 2. 只读核对到的实际接口
+
+| 当前代码 | 实际职责 | B 的最小接点 |
+| --- | --- | --- |
+| `crates/viva/src/main.rs::run/cmd_workbench` | 无参数和 `workbench` 进入旧 renderer；`open` 先注册 workspace 再开旧 UI | 最终只把工作台路径改为直接编译的 Herdr 客户端；不调用外部 Herdr 可执行文件、不重写 UI |
+| `crates/viva/src/server/mod.rs::Host/Shared/dispatch` | Viva store、grant gate、任务执行、旧 PTY registry 与旧 scene tree 耦合 | 复用领域操作；不得为方便把旧 Host 与 Herdr server 同时启动为两个拥有执行的宿主 |
+| `crates/viva/src/authority/mod.rs::AuthorityEngine` | grants、委派约束、worker credentials 与拒绝 ledger | 真正效果发生前校验；无授权不 spawn、不输入、不 stop；每个拒绝留证据 |
+| `crates/viva/src/foundation/envelope.rs::ChannelRegistry` | host 签发 channel、绑定来源角色、校验伪造角色 | 来源从 host 绑定取，不从 pane metadata、环境变量或 caller 自报取 |
+| `crates/viva/src/tasks/mod.rs::begin_execution/confirm_launch/record_exit` | 分离 intent、真实启动确认、进程退出；幂等、保留归属 | Herdr spawn/exit 事件连接现有方法，不另建 Task/Execution 状态源 |
+| `crates/viva/src/foundation/records.rs::AttributionSnapshot/LaunchSpec` | 固定 member/role/model/tools/task/location/grant | 保留现有权威记录；pane 只持关联引用 |
+| `upstream/herdr/src/main.rs`、`server/headless/`、`pty/` | 原生 UI、后台宿主、PTY 与交互 | 提取可调用入口及明确的领域 adapter 接点；保留原有键鼠、VT、分屏和 detach/attach |
+| `upstream/herdr/src/api/server.rs` | JSON API，可直接 stop/wait/prompt，并转发到 app | 必须连同 client-shell endpoint、pane attach、自动动作一起纳入授权，不能只检查新加的 `viva dispatch` |
+| `upstream/herdr/src/server/headless/endpoint_requests.rs` | 独立 client-shell 命令入口，有 boot-id 检查 | 保留过期 boot 拒绝；在效果前走同一个 Viva admission gate |
+| `upstream/herdr/src/session.rs`、`server/socket_paths.rs` | `HERDR_SESSION`、`HERDR_SOCKET_PATH`、`HERDR_CLIENT_SOCKET_PATH` 和 Herdr config 路径 | Viva 运行必须使用自有 namespace，不继承这些变量去连接用户 Herdr |
+| `crates/viva/src/redaction/` | streaming 与结构化脱敏 | 接到所有新增持久化出口，而不改变交互 PTY 原字节 |
+
+重要缺口：现有 Viva socket gate 对无 member/grant 的 same-UID 请求允许 owner 路径；只复制这段代码，不能证明 worker 无法通过省略字段冒充 Haisu。必须验证 host 绑定来源如何到达每个 ingress。普通同 UID 进程并非操作系统隔离沙箱；本单不能声称可以抵御任意同 UID 恶意进程读取 owner 文件。不得用这一限制掩盖受监督 worker 的来源丢失。
+
+## 3. 建议的最小组合（不是已实现能力）
+
+**一个安装的 `viva`，一个新 runtime owner，一套领域事实。** Root Viva 的 domain library 保留；Herdr 的原生 UI/VT/PTY/server 直接编入产品。不新增常驻代理 daemon，不用外部 `herdr` CLI 做 wrapper，不永久保留旧工作台 fallback。
+
+依赖方向建议：`viva binary → Viva domain library + imported Herdr runtime library`。为避免 Herdr → Viva → Herdr 循环依赖，由 Viva composition root 实现窄的领域 adapter，传给 Herdr runtime。具体 Rust 签名随实现验证，不宣称现有 crate 已能按这个图链接；Cargo workspace、root patch、资源路径和工具链必须通过真实构建验证。
+
+需要的 glue 及其真实缺口：
+
+1. **runtime domain adapter**：已检查现有 Core registries 与 Herdr app/API；缺的是同一真实进程生命周期中的授权、intent、launch confirmation、exit 连接，不是缺另一套 PTY 或调度框架。
+2. **runtime/pane binding**：保存 runtime incarnation + namespace/session + pane locator + Viva execution reference；仅作关联，SQLite 的 Execution 才是权威。pane id 可跨宿主重用，不能单独当 execution id。
+3. **入口与存储路径适配**：统一命令路由，隔离 Herdr 路径、更新源与旧 server；不迁移无关长期资产。
+
+### 效果边界
+
+- dispatch：验证真实 caller channel、live grant、principal/task/mode/委派边界和 pause → 建立幂等 intent、捕获 attribution → Herdr spawn → 记录真实 PID/start marker、pane binding 与 LaunchSpec；spawn 不确定则 unresolved，不伪报成功。
+- 输入/prompt/stop/编排：从真实目标 binding 解析 task/execution；校验当前授权后才触碰 PTY。不得靠调用者给的 task id 让跨任务目标通过。拒绝、撤销、过期、错误 principal、扩大子权限、伪装 user、未知方法均须有负向证据。
+- 退出/关闭：只记进程事实；不由 exit 0、检测 done、pane close 或断开客户端关闭 Task。stop graceful-first，确认 reap，只作用于宿主拥有且 identity 未变化的进程树。
+- detach：只断开 client，已运行执行继续。pause：不接新 dispatch/maintenance，已有执行不停；resume 不重跑旧执行。
+- 状态：屏幕/进程检测仍可展示，明确 auxiliary/unverified；受控 agent report 与 Task 结果保留来源，不互相覆盖。
+- 持久化：原始 PTY 字节用于交互；日志、API audit、brief、恢复文件和任何新增历史写入需使用既有 redaction。默认关闭未接脱敏的磁盘屏幕历史；不修改用户历史原件。
+- API 与私有协议：授权覆盖 JSON API、client-shell commands、pane attach/input、hooks、custom commands 等实际副作用入口；保留已有 endpoint codec 固定契约，需要新字段则新增协商能力/方法，不改旧 codec 的意义。未被安全接通的成员入口 fail closed。
+
+## 4. 建议公开契约——需 Haisu 批准
+
+### A. 命令冲突：Viva 领域命令保持原名，新增底座命令显式分组
+
+- `viva`、`viva workbench`：只有新 Herdr 源码工作台路径；`viva open <path>` 保留 Viva workspace 注册语义，然后进入该工作台。
+- `viva dispatch/grant/create-task/create-project/status/result/stop-terminal/pause/resume/agent/events` 保留 Viva 领域含义，不让 Herdr 同名 parser 抢走。现有 Pi/工具调用用真实 binary 做回归。
+- `viva server/start/shutdown/server-restart` 管新统一 runtime；不隐式启动旧 Host。
+- Herdr 专有 pane/tab/layout/session 与底座诊断命令建议放到 **`viva runtime …`**；成员调用仍经过同一授权，不成为低层 bypass。不是承诺转发每个 Herdr 命令；先按 ingress 清单决定可安全公开的集合，其余明确拒绝/未支持。
+- `viva update` 仅用现有 Viva GitHub/npm 稳定通道。关闭 Herdr 自更新、远端检测 manifest 自动刷新与指向 Herdr 发布服务的产品动作。保留本地 bundled 检测；不自动安装上游插件。
+- 删除旧 renderer 可达入口；旧 layout/terminal 代码中仍被领域/数据读取使用的部分须逐项标明保留原因与退役条件，不以藏一个 `--legacy` 永久双底座。
+
+### B. 旧活会话切换：不自动热迁移，不自动停止
+
+- `VIVA_HOME` 与现有 database、config、members/tasks/history 保持原位和含义。新 runtime 状态建议置于 `$VIVA_HOME/runtime/workbench/`，使用自己的 API/client sockets 与身份记录；正式路径须做 Unix socket 长度、私有权限、symlink/异常文件、并发 claim 测试。
+- 检出旧 `server.sock`/旧宿主活会话时，**拒绝新 runtime 启动并给出诊断与 owner 操作步骤**；不删 socket、不发 stop、不误接、不自动重放进程。没有充分身份/健康证据时也不猜 stale。
+- owner 用旧 binary 显式处理旧 server；旧数据留存。只在自建 fixture 上验证旧→新切换，开发 agent 不操作用户会话。
+- 旧布局保留原始数据；可转换的是布局偏好，不是活 PTY。转换前做一致性备份，记录来源/schema/hash，验证 SQLite integrity 与领域计数；不能保证无损的字段留原件、明确不恢复，不悄悄丢弃。没有转换必要就不做迁移。
+- 新→新 server restart / update 才考虑复用 Herdr handoff。**旧 Viva PTY/backend 到新 Herdr 的热交接不在首轮承诺**；现有 updater 的“更新后自动 live restart”不能直接套在跨底座升级上。发现旧 runtime 必须在替换/重启前拒绝自动交接，留 owner 操作路径。
+- `HERDR_*` 外部 socket/session 覆盖不导入 Viva；真实用户 Herdr 的 config/server/session 不读写、不接管。保留无关环境；不要把整个 HOME/XDG 改写为产品隔离方案。
+
+### C. 未明确接通的入口：安全拒绝，不回退旧底座
+
+首轮不扩充 Agent 矩阵、插件市场、cloud、自动调度、自模型演化或新的主题平台；保留原生渲染/输入交互。不把排除平台（Windows/Linux 发行）写成已支持。既有 memory/knowledge/skills/workflows/data 等领域 CLI 不在“为省事删除”的范围，必须继续可用或逐项报告真实阻塞。SSH 已有能力需盘点：不得绕过远端授权，也不得静默退回旧 runtime；无法接通的具体模式先明确未支持，涉及既有公开行为删改时再交 owner 决定。
+
+## 5. 实施与验收顺序（同一 #191，可多个 PR）
+
+1. 批准 §4 的命令与切换契约，建立可执行 ingress/action/authority 测试表；选择性的接口 signature 通过编译和实际调用再固定。
+2. 原生库入口与 domain adapter：先在全新私有 HOME/VIVA_HOME、自建 named runtime 中构建并验证 attribution / grant / real spawn+exit；未完成 admission coverage 前不切默认入口、不交安装使用。
+3. 补齐日志、所有权、detach/attach、pause/resume、旧宿主拒绝与备份/恢复测试；新 runtime 是唯一 owner。把 Root CLI / Pi / acceptance-tool 的现有契约用新真实 binary 重跑。
+4. 最后切默认工作台，退役旧入口；root CI 构建并实际测试新 runtime，另跑 nested Herdr suite/maintenance，而不是只靠旧 root suite。保留原 skipped/manual-profile 与下载/SDK 失败，不删测试制造通过。
+5. 打包/安装/更新：真实源码编译 → 同一产物打包 → 实际安装脚本 → 安装后 PATH/binary/server 指纹 → 新底座交互与授权。独立 QA、owner 合并与 main CI 为分别的 evidence states。
+
+### 必须覆盖的场景
+
+| 范围 | 通过证据 | 失败/未验必须如何处理 |
+| --- | --- | --- |
+| 两成员/两任务的真实执行 | execution/LaunchSpec/intent、绑定的真实 PID/start marker、输出和退出；切换当前成员不改历史 | 无真实 spawn 不能算归属集成 PASS |
+| 身份与授权 | 每个 ingress 的缺 grant、撤销/过期、错 principal/跨 task、扩大 child、worker 伪造 user/省略来源、未知动作；无副作用且有脱敏 audit | 只过新 CLI 正向场景不够；阻止默认切换 |
+| 幂等/不确定启动 | 重试不重复 spawn；spawn 失败和确认前中断为 unresolved | 不以 pane 已显示算启动确认 |
+| 生命周期 | 同/双客户端 attach、分屏、输入/Unicode、键鼠/resize/滚动、detach PID 不变；定向 stop+reap 不伤邻居；pause 不误停 | 原始 A 证据不能冒充本轮新 binary |
+| 旧数据与冲突 | 活旧 server / 用户 Herdr / inherited overrides / stale不明 / 并发启动 / 不可写路径；备份校验与恢复 | 不自动 stop/unlink/migrate；只自建 fixture |
+| 脱敏 | 分块 secret、audit、日志、恢复文件、错误路径 | 原字节交互与落盘分别检验；不能只 grep 一个最终日志 |
+| 新产物与工具调用 | 真实 `viva` CLI、Pi extension/host、help/version、release archive 与安装器验收 | stub、同版本号和绿色旧 CI 均不证明新底座 |
+
+## 6. 构建、通告与实际安装的缺口
+
+读到的 `.github/workflows/release.yml` 只执行 root `cargo build`，包内只复制 Viva LICENSE/README/Pi；当前 `.github/workflows/ci.yml` root suites 加 source inventory，不构建 nested Herdr。这两条都必须改，不能以现有绿色 CI 放行 B。
+
+- 工具链及 native build 必须覆盖 Herdr 的 Rust/Zig/Ghostty 实际组合；不改既定 pins 来掩盖失败。macOS arm64 / Intel 分别记录构建与执行所在架构，Rosetta 不称原生 Intel 实机验证；不得代表用户接受 Windows SDK 协议。
+- 最终 tar/npm platform payload 随附适用完整许可证、NOTICE/版权、源码/提供义务与修改声明；检查 archive 实际内容及依赖组合。#190 的 155 包/111 notices 是未修改原目标基线，不是 B 加入依赖后的完整 SBOM。修改的 Apache 源文件带明确变更声明；原 notices 与 provenance 不重写。
+- A 的 inventory/source-tree invariant 应保留为固定历史对象校验，同时新增 B 的 derived-tree/修改清单，不能把原 `98b3f4e` 期待值改成新树就声称原样。
+- 实际安装链已核对 README “Self-hosted test install”、`packaging/npm/README.md` 与 [#172](https://github.com/zuohaisu/viva/issues/172)。#172 是已有 README 实现合入、真实 Tailscale 部署未验，不重新派文档实现，也不自动获得远端部署权限。
+- #172 的测试站与 `viva update` 稳定通道继续分开。Mac 使用真实 `install.sh`，不是直接运行 checkout binary；包需与正式 packaging 共用相同完整 payload 规则。记录系统/架构、来源 commit、archive/binary hash、安装命令和目标路径、`command -v`、新 server 身份及实际工作台。
+- 在 owner 授权的站点/设备上安装测试，不自行覆盖 `~/.local/viva-test` 中其他任务安装，不操作既有 server。缺地址、设备或权限就记录准确 pending。人工 UI 必须由 Haisu 确认；开发 PTY/投影不是人工视觉。
+- 不改任何版本、不 tag、不发布、不合并自己的 PR；正式 release 仍需 Haisu 指定具体版本的单次授权。本规格不要求先发正式版才能开始隔离的候选安装验收。
+
+## 7. 本轮证据与下一步
+
+本轮仅做 GitHub/Wiki/本地源码与安装链只读核对，并发布此提案；没有代码实现、构建、测试、安装、server 操作、数据迁移或 UI PASS。#191 所有实现/验收仍开放。
+
+**请 Haisu 批准或修订 §4 的三项契约**：领域命令优先、底座命令分组；活旧宿主拒绝自动切换、不热迁移；未接通入口 fail closed、不回退旧工作台。通过后按 §5 在原 worktree 实施，先证明域/安全接通，再切入口和打包，不要求再次批准既定源码路线。

@@ -159,6 +159,10 @@ Haisu 裁定：**屏幕推断不作默认权威**。理由：Viva 生态中的�
 
 审计 suite 本地由合并基线 13 项扩展至 21 项通过；真实 Cargo／fontTools 检查另有独立命令记录，CI 的数据完整性检查不是重新下载实测 font 的证明。源／产物义务及未决事项分别列于 `research/herdr-190/license-closure/obligations.json` 与 `THIRD_PARTY_NOTICES.md`：八个顶层素材、四个 Kitty 二进制 fixture、Kitty 选定 Unicode-6 diacritics 范围、主题具体作者权利与 Apple SDK 范围仍明确有边界；B 必须在实际包内携带适用全文并核查实际组合，不能只附链接或 JSON 即宣称完成。新 head 独立 QA／人工 UI 仍另记，#190 不关闭，M1 路线与 #191 前置不变。证据、后续 commit／CI 以 #190 / #194 为准。
 
+**2026-10-31，A 关闭与 B 接口提案（取代此前“#190 不关闭／B 前置未解除”的当前状态，保留历史证据）**：#194 已合并为 `fc5b414`；#195 已合并为 `9935ebbd5f0b20fbf2d9e82bb798106929f94261`，[main CI success](https://github.com/zuohaisu/viva/actions/runs/41150877718)；#190 已由 owner 关闭。`research/herdr-190/closeout/` 补固定 Unicode-6 数据与 297 项重建、八素材和四 fixture 的属性检查、补充全文 notices 和风险登记。属性不证明作者身份或授权。Haisu 已选择对保持原样的媒体与 objc2 依据上游发布者声明处置记录中的风险；这是 owner 的风险决定，不是 agent 或专业人士的法律结论，也不再要求素材替换来重新打开 A。原始源码、版本和 binary 未变；人工视觉仍 `HUMAN_VISUAL_REVIEW_PENDING`，不能由 owner 关闭 A 推断 PASS。
+
+下一步进入 #191，具体提案见 [[Herdr-Viva-Integration]]，包括真实代码接点、单一 runtime owner、来源绑定/live grant、旧宿主拒绝自动切换、命令冲突、最终包通告与实际安装验收。**Proposed，不是实现或验收完成**；其公开命令与切换契约待 Haisu 批准。当前没有切默认入口、迁移数据、接管用户会话或发版；A 的原始证据不能冒充 B 的 integrated binary 证据。
+
 路线 A 的合规基线是零复制：读 herdr 学思路、自己实现，不触发 Apache-2.0 的任何声明义务（permissive 许可也不要求 clean-room 流程）。红线沿用 [Orca 审计已立规则](Research-Orca-Reuse-Audit)：实际复制代码及实质性材料时须保留其版权与许可声明，另行保留第三方许可，Viva 的 MIT 不代替这些声明。
 
 - 若未来任何切片出现逐字/近似逐字复制（代码、注释、测试用例、规则表结构）：该 PR 必须同时引入 `THIRD_PARTY_NOTICES.md`（组件、版本/commit、许可证、来源链接）并在 README 加致谢节。herdr 无 NOTICE 文件（2026-10-01 核实），NOTICE 随附义务为空。
