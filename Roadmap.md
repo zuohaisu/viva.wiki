@@ -73,6 +73,8 @@ Haisu 2026-10-06 明确批准 [[Workbench-Navigation]] 的交互与实施方案�
 
 **三项裁决收口（Haisu 本会话确认）**：Haisu 明确表示“那么3个裁决都确定了”。[[Herdr-Viva-Integration]] §4 的命令分组、按修订自动接续旧 session 后关闭旧版、未接通操作拒绝且不绕旧工作台均已 Accepted，不再等待同一规格批准。第三项仅拒绝未接好授权的具体操作，不是阻止整个新版启动或阻止 session 接续。#191 下一步为原 worktree 正式实施及实际兼容/安全验证；尚无实现或新验收 PASS，不因批准推进 M1 退出、操作用户会话或发版。前文的部分待批准状态仅为历史。
 
+**#191 首段实现已进入 PR**：[PR #196](https://github.com/zuohaisu/viva/pull/196)（`4a7d8fb`）补现有 Viva 的启动时版本识别与自动 live handoff，复用既有交接而不重写 TUI。固定旧 binary 的前后对照、双客户端、同 generation 重连和 executable path 被替换均有隔离实测；本地受控全 suite 为 614 passed / 1 ignored，默认并发失败及全部未验边界保留。**尚未接入 Herdr 源码底座、完成跨底座交接或切默认入口**；现有 handoff 的 ACK/adoption 安全缺口仍待补，Root/Pi CI、独立 QA 与实际安装验收不能相互替代。详见 [[Herdr-Viva-Integration]] §8。M1 不因此退出，#191/#187 不关闭。
+
 下列是路线修订前的收口清单，保留已有问题与验收责任，但不自动构成继续修补旧 TUI 的派发指令；每项在新底座上判断是否仍适用，不删除历史证据或直接关闭 issue：
 
 1. #133 / #134 在当前 main 复现、修复并做同场景对照；单活宿主和 socket 权限边界保持。

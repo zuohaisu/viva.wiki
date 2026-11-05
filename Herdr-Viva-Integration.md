@@ -1,10 +1,10 @@
 # Herdr → Viva：#191 接口与切换规格
 
-Status: **三项公开契约 Accepted；未实施、未验收**。Haisu 在本会话明确确认“那么3个裁决都确定了”：§4A 命令分组、§4B 按其修订自动接续旧 session 后关闭旧版、§4C 未安全接通的操作拒绝且不绕旧工作台。此批准解除这三项契约的规格待批准状态，不等于具体 Rust 接口已验证或本单完成。2026-10-31；实施 issue [#191](https://github.com/zuohaisu/viva/issues/191)，父任务 [#187](https://github.com/zuohaisu/viva/issues/187)。路线本身已批准；本页不重新申请“是否使用 Herdr 源码”，本页记录已确认契约及其实施/验收边界。架构边界仍见 [[ADR-0011]]、[[ADR-0012]]、[[ADR-0007]]；当前阶段见 [[Roadmap]]。
+Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Haisu 在本会话明确确认“那么3个裁决都确定了”：§4A 命令分组、§4B 按其修订自动接续旧 session 后关闭旧版、§4C 未安全接通的操作拒绝且不绕旧工作台。此批准解除这三项契约的规格待批准状态，不等于具体 Rust 接口已验证或本单完成。2026-10-31；实施 issue [#191](https://github.com/zuohaisu/viva/issues/191)，父任务 [#187](https://github.com/zuohaisu/viva/issues/187)。路线本身已批准；本页不重新申请“是否使用 Herdr 源码”，本页记录已确认契约及其实施/验收边界。架构边界仍见 [[ADR-0011]]、[[ADR-0012]]、[[ADR-0007]]；当前阶段见 [[Roadmap]]。
 
 ## 1. 已确认的起点，不回写历史
 
-- 代码基线：Viva `9935ebbd5f0b20fbf2d9e82bb798106929f94261`；原 worktree `/Users/zuohaisu/orca/workspaces/viva/herdr`，任务分支 `agent/feat-herdr-viva-integration`。本轮尚无仓库文件修改。
+- 代码基线：Viva `9935ebbd5f0b20fbf2d9e82bb798106929f94261`；原 worktree `/Users/zuohaisu/orca/workspaces/viva/herdr`，任务分支 `agent/feat-herdr-viva-integration`。初始接口核对轮尚无仓库文件修改；后续实现见 §8。
 - A（#190）已由 owner 于 2026-10-31 关闭。#193 / #194 / #195 均 MERGED；#195 merge 为 `9935ebb`，[对应 main CI](https://github.com/zuohaisu/viva/actions/runs/41150877718) success。旧“#190 尚未关闭、不能推进 B”的记录被这些事实取代。#195 正文本身仍注明该 disposition 不单独关闭 A/放行 B；此处依据是 owner 后续关闭 A，并在本会话要求于原 worktree 推进 #191，不是代理仅凭切片合并自动解除前置。
 - #195 的 owner disposition 是保留媒体与 objc2，依据上游发布者声明接受记录中的风险；不是合格法律意见，也不授权代理继续要求替换素材。B 仍须核对实际发行组合与随包义务。
 - 原始 Herdr 来源 `e35f3937b0efe40ec0dab675709c68e1d8e8c9e6`，导入 subtree `98b3f4ed3ae4c238f3267fb22c5920256571e308`；原始 binary / PTY / notices 证据仍在 `research/herdr-190/`。B 的修改不得把该历史证据改写成新集成产物的证据。
@@ -111,8 +111,20 @@ Status: **三项公开契约 Accepted；未实施、未验收**。Haisu 在本�
 - 在 owner 授权的站点/设备上安装测试，不自行覆盖 `~/.local/viva-test` 中其他任务安装，不操作既有 server。缺地址、设备或权限就记录准确 pending。人工 UI 必须由 Haisu 确认；开发 PTY/投影不是人工视觉。
 - 不改任何版本、不 tag、不发布、不合并自己的 PR；正式 release 仍需 Haisu 指定具体版本的单次授权。本规格不要求先发正式版才能开始隔离的候选安装验收。
 
-## 7. 本轮证据与下一步
+## 7. 初始接口核对证据与后续批准
 
-本轮仅做 GitHub/Wiki/本地源码与安装链只读核对，并发布此提案；没有代码实现、构建、测试、安装、server 操作、数据迁移或 UI PASS。#191 所有实现/验收仍开放。
+初始规格核对轮仅做 GitHub/Wiki/本地源码与安装链只读核对，并发布此提案；没有代码实现、构建、测试、安装、server 操作、数据迁移或 UI PASS。#191 所有实现/验收仍开放。
 
 **裁决收口**：Haisu 已明确确认 §4 三项裁决全部确定。命令分组保持 Viva 领域语义；升级自动尽力接续旧 session，确认接管后关闭旧版；未安全接通的操作拒绝且不借旧工作台绕过授权。原拒绝自动切换提案及三项契约待批准状态均被取代，历史出处保留在 Git/issue。按 §5 在原 worktree 进入正式实施，不再为相同三项裁决重复请求批准；新发现的实质范围或语义变更仍需另行确认。实现、实际安装、独立 QA、owner 合并、main CI 及人工 UI 仍分别待完成；本次不授权代理操作用户活会话、合并或发布。
+
+## 8. 首段实现：启动时接续现有 Viva 宿主（PR #196，未完成整单）
+
+[PR #196](https://github.com/zuohaisu/viva/pull/196)，head `4a7d8fb8e54c816c289935f42599e08c521ef025`，原 worktree / 原任务分支继续；没有修改导入的 Herdr 源码，也没有切换默认工作台到 Herdr。此段补现有运行时的启动交接缺口，不是继续重写旧 TUI：
+
+- 复用 `restart_server` 的真实 live handoff，给 Ping 增加启动时捕获的 executable SHA-256 / runtime 身份；工作台启动发现 binary 不同或旧宿主缺 hash 时尝试交接并核对新宿主 hash。包版本号/可被替换的文件路径不充当运行中版本证据。
+- 复用 store 已使用的 OS flock 原语串行化并发启动；普通 status/control 调用不隐式升级，远端连接不拿本机 binary 升级远端。这个 glue 填的是“能连接就一直附着旧后台”的具体缺口，不另造 server/PTY。
+- 固定 `9935ebb` 的真实 binary 上复现：启动仍附着旧后台，不换 host。候选 binary 的双客户端交接、同 generation 重连、server 可执行路径被原子替换三场景均有真实运行证据；检查每个 client 通过 startup gate，原 terminal ID、shell PID 和收发仍成立，交接场景的旧宿主退出。证据在 `research/herdr-191/startup/`，不能升级成跨底座接管证明。
+- 本地 fmt/clippy/build、25 项审计、24 项 acceptance tools 通过。完整默认并发 Rust 首跑失败（屏幕观察 timeout、Git 默认分支 fixture），记录保留；命令局部设置 Git init.defaultBranch=master 并降低并发的重跑为 **614 passed / 1 ignored**，ignored 未执行。baseline 的 Clippy/Git 失败另用独立 archive/target 核对；未抑制 lint，parser 等价改写后 clippy 通过。CI 当前 head 结果单独看 PR，不把本地 rerun 称作独立 QA。
+- 所有 session 为任务自建 fixture；客户端可能用 SIGKILL 回收，退出状态原样保留，**不构成 detach/UI/人工视觉通过**。现有 receiver 的 ACK 早于完整 adoption，post-ACK 失败仍是完整交接需要补的安全缺口；当前 same-UID owner 路径亦不是完整成员授权集成。
+
+下一步仍须完成旧 Viva→Herdr 真实导入/失败恢复、领域与全部 ingress 授权/脱敏、新底座默认入口及旧入口退役、最终包与实际安装/人工验收；#191 保持开放。无用户会话操作、数据迁移、版本变更或发布。
