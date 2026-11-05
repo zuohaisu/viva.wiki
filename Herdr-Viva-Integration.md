@@ -124,7 +124,7 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 - 复用 `restart_server` 的真实 live handoff，给 Ping 增加启动时捕获的 executable SHA-256 / runtime 身份；工作台启动发现 binary 不同或旧宿主缺 hash 时尝试交接并核对新宿主 hash。包版本号/可被替换的文件路径不充当运行中版本证据。
 - 复用 store 已使用的 OS flock 原语串行化并发启动；普通 status/control 调用不隐式升级，远端连接不拿本机 binary 升级远端。这个 glue 填的是“能连接就一直附着旧后台”的具体缺口，不另造 server/PTY。
 - 固定 `9935ebb` 的真实 binary 上复现：启动仍附着旧后台，不换 host。候选 binary 的双客户端交接、同 generation 重连、server 可执行路径被原子替换三场景均有真实运行证据；检查每个 client 通过 startup gate，原 terminal ID、shell PID 和收发仍成立，交接场景的旧宿主退出。证据在 `research/herdr-191/startup/`，不能升级成跨底座接管证明。
-- 本地 fmt/clippy/build、25 项审计、24 项 acceptance tools 通过。完整默认并发 Rust 首跑失败（屏幕观察 timeout、Git 默认分支 fixture），记录保留；命令局部设置 Git init.defaultBranch=master 并降低并发的重跑为 **614 passed / 1 ignored**，ignored 未执行。baseline 的 Clippy/Git 失败另用独立 archive/target 核对；未抑制 lint，parser 等价改写后 clippy 通过。CI 当前 head 结果单独看 PR，不把本地 rerun 称作独立 QA。
+- 本地 fmt/clippy/build、25 项审计、24 项 acceptance tools 通过。完整默认并发 Rust 首跑失败（屏幕观察 timeout、Git 默认分支 fixture），记录保留；命令局部设置 Git init.defaultBranch=master 并降低并发的重跑为 **614 passed / 1 ignored**，ignored 未执行。baseline 的 Clippy/Git 失败另用独立 archive/target 核对；未抑制 lint，parser 等价改写后 clippy 通过。head `4a7d8fb` 的 [CI run 42002287962](https://github.com/zuohaisu/viva/actions/runs/42002287962) 为 success（rust / acceptance-tools / pi-extension）；实际 acceptance job 日志逐条记录了三项真实 old/current binary 场景的 `passed: true`，包括旧宿主退出与原 shell PID 保留，不只是绿色状态。CI 是独立执行环境，不是独立 QA 结论；本地 rerun 亦不称独立 QA。
 - 所有 session 为任务自建 fixture；客户端可能用 SIGKILL 回收，退出状态原样保留，**不构成 detach/UI/人工视觉通过**。现有 receiver 的 ACK 早于完整 adoption，post-ACK 失败仍是完整交接需要补的安全缺口；当前 same-UID owner 路径亦不是完整成员授权集成。
 
 下一步仍须完成旧 Viva→Herdr 真实导入/失败恢复、领域与全部 ingress 授权/脱敏、新底座默认入口及旧入口退役、最终包与实际安装/人工验收；#191 保持开放。无用户会话操作、数据迁移、版本变更或发布。
