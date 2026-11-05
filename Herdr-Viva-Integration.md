@@ -1,6 +1,6 @@
 # Herdr → Viva：#191 接口与切换规格
 
-Status: **Proposed — 尚待 Haisu 批准公开契约，未实施、未验收**。2026-10-31；实施 issue [#191](https://github.com/zuohaisu/viva/issues/191)，父任务 [#187](https://github.com/zuohaisu/viva/issues/187)。路线本身已批准；本页不重新申请“是否使用 Herdr 源码”，只提出必要的接口与切换选择。架构边界仍见 [[ADR-0011]]、[[ADR-0012]]、[[ADR-0007]]；当前阶段见 [[Roadmap]]。
+Status: **部分需求已确认，其余契约 Proposed；未实施、未验收**。升级自动继承会话并关闭旧宿主已由 Haisu 于 2026-10-31 明确要求（见 §4B）；不能继续以旧宿主存在作为正常拒绝升级的策略。2026-10-31；实施 issue [#191](https://github.com/zuohaisu/viva/issues/191)，父任务 [#187](https://github.com/zuohaisu/viva/issues/187)。路线本身已批准；本页不重新申请“是否使用 Herdr 源码”，只提出必要的接口与切换选择。架构边界仍见 [[ADR-0011]]、[[ADR-0012]]、[[ADR-0007]]；当前阶段见 [[Roadmap]]。
 
 ## 1. 已确认的起点，不回写历史
 
@@ -61,14 +61,17 @@ Status: **Proposed — 尚待 Haisu 批准公开契约，未实施、未验收**
 - `viva update` 仅用现有 Viva GitHub/npm 稳定通道。关闭 Herdr 自更新、远端检测 manifest 自动刷新与指向 Herdr 发布服务的产品动作。保留本地 bundled 检测；不自动安装上游插件。
 - 删除旧 renderer 可达入口；旧 layout/terminal 代码中仍被领域/数据读取使用的部分须逐项标明保留原因与退役条件，不以藏一个 `--legacy` 永久双底座。
 
-### B. 旧活会话切换：不自动热迁移，不自动停止
+### B. 升级启动自动接续旧 session，并退役旧宿主（Haisu 已明确要求）
 
-- `VIVA_HOME` 与现有 database、config、members/tasks/history 保持原位和含义。新 runtime 状态建议置于 `$VIVA_HOME/runtime/workbench/`，使用自己的 API/client sockets 与身份记录；正式路径须做 Unix socket 长度、私有权限、symlink/异常文件、并发 claim 测试。
-- 检出旧 `server.sock`/旧宿主活会话时，**拒绝新 runtime 启动并给出诊断与 owner 操作步骤**；不删 socket、不发 stop、不误接、不自动重放进程。没有充分身份/健康证据时也不猜 stale。
-- owner 用旧 binary 显式处理旧 server；旧数据留存。只在自建 fixture 上验证旧→新切换，开发 agent 不操作用户会话。
-- 旧布局保留原始数据；可转换的是布局偏好，不是活 PTY。转换前做一致性备份，记录来源/schema/hash，验证 SQLite integrity 与领域计数；不能保证无损的字段留原件、明确不恢复，不悄悄丢弃。没有转换必要就不做迁移。
-- 新→新 server restart / update 才考虑复用 Herdr handoff。**旧 Viva PTY/backend 到新 Herdr 的热交接不在首轮承诺**；现有 updater 的“更新后自动 live restart”不能直接套在跨底座升级上。发现旧 runtime 必须在替换/重启前拒绝自动交接，留 owner 操作路径。
-- `HERDR_*` 外部 socket/session 覆盖不导入 Viva；真实用户 Herdr 的 config/server/session 不读写、不接管。保留无关环境；不要把整个 HOME/XDG 改写为产品隔离方案。
+**2026-10-31 supersession**：原提案“发现旧活 server 就拒绝启动、要求用户先手动关闭、不承诺跨底座热迁移”被 Haisu 明确否决。原话：“我要求viva如果升级了安装了新版，并且启动了新版，应该想尽一切办法继承旧版的session，并且将旧版关掉。”这确认的是产品要求，不是已有实现或无损兼容证明；其余命令/入口契约不因此自动获批。
+
+- 用户正常路径是：安装新版 → 启动新版 `viva` → 自动发现并接续旧版 session → 交接完成后自动关闭旧宿主，不要求用户先逐个结束任务或手动搬现场。跨旧 Viva→新 Herdr 底座的兼容交接属于 #191 必须研究、实现和实测的范围，不能预先排除。
+- 优先复用已有 Viva/Herdr live handoff、PTY/fd 转移及原生会话恢复能力，尽力保持正在运行的进程、交互现场、布局、cwd、scrollback、agent 原生 session、执行归属及授权。具体可保真字段必须通过兼容测试确认，不宣称任意旧版都能无中断接管。
+- 不能活转移时，尝试有证据的原生 session resume/状态恢复；明确标记实际中断、替代的新进程和不可恢复字段。resume 不是重放原始命令：不能自动重复有副作用的命令、重跑完成任务或扩大 grant。恢复后仍保留真实 Execution 历史和新旧关联，不伪造 PID 连续性。
+- 交接按可恢复的阶段推进：识别属于此 VIVA_HOME 的真实旧宿主 → 兼容性与权限校验/一致性备份 → 转移或恢复 → 验证新宿主接管和客户端可用 → 旧宿主释放资源并退出，确认退出且不杀掉已转移的子进程。短暂交接重叠不能形成两个主动执行同一任务的 owner。
+- 失败是**交接失败**，不是正常升级流程中的“请先手动停旧版”。接管尚未验证时，不为关闭旧版而销毁唯一活会话；尽可能回滚/保留旧宿主继续服务，保留备份与可重试记录，明确失败原因及确需用户决定的动作，不假报成功、不偷偷丢 session。
+- `VIVA_HOME` 与 database/config/members/tasks/history 保全；转换前一致性备份并验证 integrity、来源/schema/hash 与归属。新状态/socket namespace 的具体路径仍为待验证实现选择；未知身份、symlink/异常文件、并发升级、Unix socket 长度与私有权限均须测试。
+- `HERDR_*` 外部 socket/session 覆盖不导入 Viva；其他产品的 Herdr server/session 不接管、不停止。该需求约束产品升级行为，不等于授权开发 agent 现在操作用户的真实 session；开发只用任务自建 fixture 验证。
 
 ### C. 未明确接通的入口：安全拒绝，不回退旧底座
 
@@ -78,7 +81,7 @@ Status: **Proposed — 尚待 Haisu 批准公开契约，未实施、未验收**
 
 1. 批准 §4 的命令与切换契约，建立可执行 ingress/action/authority 测试表；选择性的接口 signature 通过编译和实际调用再固定。
 2. 原生库入口与 domain adapter：先在全新私有 HOME/VIVA_HOME、自建 named runtime 中构建并验证 attribution / grant / real spawn+exit；未完成 admission coverage 前不切默认入口、不交安装使用。
-3. 补齐日志、所有权、detach/attach、pause/resume、旧宿主拒绝与备份/恢复测试；新 runtime 是唯一 owner。把 Root CLI / Pi / acceptance-tool 的现有契约用新真实 binary 重跑。
+3. 补齐日志、所有权、detach/attach、pause/resume、旧→新兼容交接、原生 resume 降级、交接失败回滚及备份/恢复测试；成功后新 runtime 是唯一 owner，旧宿主自动退出。把 Root CLI / Pi / acceptance-tool 的现有契约用新真实 binary 重跑。
 4. 最后切默认工作台，退役旧入口；root CI 构建并实际测试新 runtime，另跑 nested Herdr suite/maintenance，而不是只靠旧 root suite。保留原 skipped/manual-profile 与下载/SDK 失败，不删测试制造通过。
 5. 打包/安装/更新：真实源码编译 → 同一产物打包 → 实际安装脚本 → 安装后 PATH/binary/server 指纹 → 新底座交互与授权。独立 QA、owner 合并与 main CI 为分别的 evidence states。
 
@@ -90,7 +93,7 @@ Status: **Proposed — 尚待 Haisu 批准公开契约，未实施、未验收**
 | 身份与授权 | 每个 ingress 的缺 grant、撤销/过期、错 principal/跨 task、扩大 child、worker 伪造 user/省略来源、未知动作；无副作用且有脱敏 audit | 只过新 CLI 正向场景不够；阻止默认切换 |
 | 幂等/不确定启动 | 重试不重复 spawn；spawn 失败和确认前中断为 unresolved | 不以 pane 已显示算启动确认 |
 | 生命周期 | 同/双客户端 attach、分屏、输入/Unicode、键鼠/resize/滚动、detach PID 不变；定向 stop+reap 不伤邻居；pause 不误停 | 原始 A 证据不能冒充本轮新 binary |
-| 旧数据与冲突 | 活旧 server / 用户 Herdr / inherited overrides / stale不明 / 并发启动 / 不可写路径；备份校验与恢复 | 不自动 stop/unlink/migrate；只自建 fixture |
+| 升级接续与冲突 | 活旧 server→新 runtime；活进程/PTY 转移或真实原生 resume、布局/历史/归属与授权；接管确认后旧宿主退出；用户 Herdr / overrides / 身份不明 / 并发升级 / 不可写路径；备份及失败回滚 | 不用单纯拒绝旧宿主代替正常升级；不能活转移则据实标记降级，禁止盲目重放；接管失败保护唯一活会话，不假报成功；只自建 fixture |
 | 脱敏 | 分块 secret、audit、日志、恢复文件、错误路径 | 原字节交互与落盘分别检验；不能只 grep 一个最终日志 |
 | 新产物与工具调用 | 真实 `viva` CLI、Pi extension/host、help/version、release archive 与安装器验收 | stub、同版本号和绿色旧 CI 均不证明新底座 |
 
@@ -110,4 +113,4 @@ Status: **Proposed — 尚待 Haisu 批准公开契约，未实施、未验收**
 
 本轮仅做 GitHub/Wiki/本地源码与安装链只读核对，并发布此提案；没有代码实现、构建、测试、安装、server 操作、数据迁移或 UI PASS。#191 所有实现/验收仍开放。
 
-**请 Haisu 批准或修订 §4 的三项契约**：领域命令优先、底座命令分组；活旧宿主拒绝自动切换、不热迁移；未接通入口 fail closed、不回退旧工作台。通过后按 §5 在原 worktree 实施，先证明域/安全接通，再切入口和打包，不要求再次批准既定源码路线。
+**需求修订**：§4B 已由 Haisu 明确要求改为“启动新版自动尽力接续旧 session，成功接管后关闭旧版”，原拒绝自动切换提案不再有效；实现与实测仍未完成。其余公开命令与未接通入口契约仍为提案，不将本次指令扩大解释为全部批准。按 §5 在原 worktree 继续，先证明兼容交接与域/安全接通，再切入口和打包，不要求再次批准既定源码路线。
