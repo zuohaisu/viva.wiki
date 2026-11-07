@@ -128,3 +128,22 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 - 所有 session 为任务自建 fixture；客户端可能用 SIGKILL 回收，退出状态原样保留，**不构成 detach/UI/人工视觉通过**。现有 receiver 的 ACK 早于完整 adoption，post-ACK 失败仍是完整交接需要补的安全缺口；当前 same-UID owner 路径亦不是完整成员授权集成。
 
 下一步仍须完成旧 Viva→Herdr 真实导入/失败恢复、领域与全部 ingress 授权/脱敏、新底座默认入口及旧入口退役、最终包与实际安装/人工验收；#191 保持开放。无用户会话操作、数据迁移、版本变更或发布。
+
+## 9. #196 独立 QA 后修复：prepared READY（实现 03a7b81，当前 head 659213c）
+
+本节取代 §8 对 `4a7d8fb` 的当前缺口状态，不改写该 head 的原始证据。Haisu 转交的独立 QA 因 Bash/Grep exit 137 仅做静态/API 审核，未复跑命令；结论针对 `4a7d8fb` 为不可给出可合并结论，F1 为阻塞。dev 复核确认 ACK 过早是实际缺陷，不用“以前就有”或 PR 风险披露代替修复，也未请求 owner 接受丢会话风险。
+
+分支修复 commit `03a7b818a414d4b979d682188cd86a971d9722dd`（[PR #196](https://github.com/zuohaisu/viva/pull/196)）：
+
+- **F1**：接收 manifest/fd 不再 ACK。先绑定接收端控制 socket、以不迁移 schema/不 crash-reconcile 的方式连接原 store、验证并安装全部终端/归属，创建停在 gate 上的 reader 和 execution watcher，并通过真实 listener 的 Ping 往返；全部成功后才发 prepared READY。准备失败取消候选资源，不消费发送方回滚所需输出、不停旧进程。发送方 v2 只接受完整且 source-host 匹配的 READY；冻结并排空在途 effects，拒绝新增效果。descriptor 用 RAII/CLOEXEC，清理 socket 按 inode 归属。
+- **提交后端点发布**：历史 v1 sender 会在 ACK 后 unlink `server.sock`，所以不能靠“收到 fd 后先退出旧宿主，再尝试绑定”修好。复用现有 Host/listener，在同一个私有 VIVA_HOME 预绑定两个交替候选名之一；常规名只是该 listener 的 alias。alias 失败不丢掉唯一 owner，当前客户端可连接同一新宿主的已绑定端点。它不是第三个 daemon、第二套长期底座或旧 UI 回退。可恢复的准备/绑定/收养/发布故障有测试；不声称对任意时刻 OS kill/crash 提供分布式 crash-atomic 保证。
+- **执行事实**：live handoff 不再走 crash reconcile 而把仍运行的 Execution 写成 stopped；接收方预备并接续退出 watcher。真实 receiver binary 的连续两次交接测试保留 running/attribution；显式停止后记录进程退出，Task 不自动完成。非本进程子进程的退出码可能不可观测，结果明确 unknown，不伪造成功。
+- **F2**：哈希不表示新旧顺序，尤其 PR 不改 package version。按接管协议/schema 能力判兼容，不虚构同版本构建的顺序；不兼容 v1 接收候选在改动会话前被拒绝，也测试了即使候选错误声明能力、实际旧 receiver 拒收 v2 时 sender 仍回滚保活。不声称禁止所有更低 SemVer/更早但兼容的构建。
+- **F3**：历史 JSON 与 `workspace-default.log.gz` 含 `/Users/zuohaisu/orca/workspaces/viva/herdr/...` 的绝对路径，保留原字节并在 PR 明确披露。已检查 JSON 及解压日志的路径/特定凭据形态，结果在 path-scan；无这些模式命中不是“所有 secret 必不存在”的证明。未来 probe 仅记录 basename/hash，并执行不可变私有拷贝，避免并发 cargo build 改写路径造成错误 hash 对照。
+- **F4**：失败直接报错的行为变化属实；但自动附着旧工作台不是已批准契约。错误增加同 VIVA_HOME 下 `viva status`、server.log、重试安装版的指引，不为强制升级停/重跑任务。真实失败场景检查原 host/PID/终端仍可工作、不进入旧工作台、提示含恢复步骤。另补 restart 的 owner-only 拒绝：member/grant caller 即使省略 member 也不能重启宿主，两次拒绝均有 audit；完整 worker channel/ingress 接入仍属 #191 未完成工作。
+
+证据：`research/herdr-191/qa-196/` 的两个旧 binary 失败复现、10 个 `ready-*` 故障/交接场景、源码 SHA-256、原始日志无损 gzip。原 binary hash 与 `4a7d8fb` 已提交 packet 一致。本地 build/fmt/clippy、25 audit、24 acceptance tools 通过；进程局部 Git 默认分支设置和 2 test threads 的完整 Rust 为 **618 passed / 1 ignored**。默认并发失败保留：初轮缺少 committed event 已修；另一次旧 agent-handoff fixture 的 ENOENT 原因未确定，不称 PASS。开发复跑不是新的独立 QA。
+
+`03a7b81` 的 [CI 42369819728](https://github.com/zuohaisu/viva/actions/runs/42369819728) 整体失败：10 项 actual-binary/fault 场景和 Pi job 通过，两个 S3 单元测试却等待“socket 路径必须消失”，正常 alias 立即重建导致轮询看不到空档。日志明确两 receiver 已 resumed 后旧断言才失败。后续 commit `659213c0861ad1c43f67cbf66f8a4a196991d792` 只改测试身份判据：等待新 host_id，保留旧 host join、同 terminal/history/input、分段 ANSI 色彩断言，不延长超时、不 skip。失败日志与跟进记录保留。
+
+当前 `659213c` 的 [CI 42370589974](https://github.com/zuohaisu/viva/actions/runs/42370589974) 为 success（rust / acceptance-tools / pi-extension）。dev 已读 actual acceptance log，确认 10 项分别执行且 passed，包括拒绝旧 receiver、准备失败旧宿主保活、真正 sender 回滚、常规 alias 不可用仍保留新 owner，不只检查 step 绿色。CI 与独立 QA 分开记录；**需新 head 复审，不能把旧 head 阻塞结论或 CI 绿色改称可合并**。#191 的 Herdr 原生接入、跨 backend 实测、默认入口/安装包、真实设备/人工 UI 仍未完成；无用户会话操作、迁移、版本 bump、merge 或 release。

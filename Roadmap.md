@@ -75,6 +75,8 @@ Haisu 2026-10-06 明确批准 [[Workbench-Navigation]] 的交互与实施方案�
 
 **#191 首段实现已进入 PR**：[PR #196](https://github.com/zuohaisu/viva/pull/196)（`4a7d8fb`）补现有 Viva 的启动时版本识别与自动 live handoff，复用既有交接而不重写 TUI。固定旧 binary 的前后对照、双客户端、同 generation 重连和 executable path 被替换均有隔离实测；本地受控全 suite 为 614 passed / 1 ignored，默认并发失败及全部未验边界保留。**尚未接入 Herdr 源码底座、完成跨底座交接或切默认入口**；现有 handoff 的 ACK/adoption 安全缺口仍待补，Root/Pi CI、独立 QA 与实际安装验收不能相互替代。详见 [[Herdr-Viva-Integration]] §8。M1 不因此退出，#191/#187 不关闭。
 
+**#196 QA 后修复（实现 `03a7b81`，当前 head `659213c`，未合并）**：独立 QA 对 `4a7d8fb` 的早 ACK 风险给出阻塞，dev 已复现并改为完整 prepared READY：先绑定并验证接收端、准备所有 reader/watcher，再允许旧宿主退出；准备失败旧会话保活，alias 发布失败由同一新宿主的预绑定端点继续服务。补旧候选拒收/发送方回滚、运行中执行归属与停止记录、member/grant restart 拒绝审计；历史绝对路径已披露，未来 probe 用 basename/hash。10 个本地交接/故障场景通过，受控 Rust 618 passed / 1 ignored，默认并发失败仍保留；`03a7b81` CI 的两个旧 pathname-gap 断言失败保留，`659213c` 改为真实 host_id 判据并保留全部终端/ANSI/旧宿主退出检查；[当前 head CI](https://github.com/zuohaisu/viva/actions/runs/42370589974) 三 job success，actual log 确认 10 场景执行。独立复审仍 pending，不将旧报告改为 PASS。详见 [[Herdr-Viva-Integration]] §9。Herdr 接入/跨 backend/实装与人工验收仍未完成，M1 不退出。
+
 下列是路线修订前的收口清单，保留已有问题与验收责任，但不自动构成继续修补旧 TUI 的派发指令；每项在新底座上判断是否仍适用，不删除历史证据或直接关闭 issue：
 
 1. #133 / #134 在当前 main 复现、修复并做同场景对照；单活宿主和 socket 权限边界保持。
