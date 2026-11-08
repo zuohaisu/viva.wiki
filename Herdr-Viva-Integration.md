@@ -129,7 +129,7 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 
 下一步仍须完成旧 Viva→Herdr 真实导入/失败恢复、领域与全部 ingress 授权/脱敏、新底座默认入口及旧入口退役、最终包与实际安装/人工验收；#191 保持开放。无用户会话操作、数据迁移、版本变更或发布。
 
-## 9. #196 独立 QA 后修复：prepared READY（实现 03a7b81，当前 head 659213c）
+## 9. #196 独立 QA 后修复：prepared READY（截至 head 659213c 的历史记录）
 
 本节取代 §8 对 `4a7d8fb` 的当前缺口状态，不改写该 head 的原始证据。Haisu 转交的独立 QA 因 Bash/Grep exit 137 仅做静态/API 审核，未复跑命令；结论针对 `4a7d8fb` 为不可给出可合并结论，F1 为阻塞。dev 复核确认 ACK 过早是实际缺陷，不用“以前就有”或 PR 风险披露代替修复，也未请求 owner 接受丢会话风险。
 
@@ -146,4 +146,25 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 
 `03a7b81` 的 [CI 42369819728](https://github.com/zuohaisu/viva/actions/runs/42369819728) 整体失败：10 项 actual-binary/fault 场景和 Pi job 通过，两个 S3 单元测试却等待“socket 路径必须消失”，正常 alias 立即重建导致轮询看不到空档。日志明确两 receiver 已 resumed 后旧断言才失败。后续 commit `659213c0861ad1c43f67cbf66f8a4a196991d792` 只改测试身份判据：等待新 host_id，保留旧 host join、同 terminal/history/input、分段 ANSI 色彩断言，不延长超时、不 skip。失败日志与跟进记录保留。
 
-当前 `659213c` 的 [CI 42370589974](https://github.com/zuohaisu/viva/actions/runs/42370589974) 为 success（rust / acceptance-tools / pi-extension）。dev 已读 actual acceptance log，确认 10 项分别执行且 passed，包括拒绝旧 receiver、准备失败旧宿主保活、真正 sender 回滚、常规 alias 不可用仍保留新 owner，不只检查 step 绿色。CI 与独立 QA 分开记录；**需新 head 复审，不能把旧 head 阻塞结论或 CI 绿色改称可合并**。#191 的 Herdr 原生接入、跨 backend 实测、默认入口/安装包、真实设备/人工 UI 仍未完成；无用户会话操作、迁移、版本 bump、merge 或 release。
+该阶段 `659213c` 的 [CI 42370589974](https://github.com/zuohaisu/viva/actions/runs/42370589974) 为 success（rust / acceptance-tools / pi-extension）。dev 已读 actual acceptance log，确认 10 项分别执行且 passed，包括拒绝旧 receiver、准备失败旧宿主保活、真正 sender 回滚、常规 alias 不可用仍保留新 owner，不只检查 step 绿色。CI 与独立 QA 分开记录；**需新 head 复审，不能把旧 head 阻塞结论或 CI 绿色改称可合并**。#191 的 Herdr 原生接入、跨 backend 实测、默认入口/安装包、真实设备/人工 UI 仍未完成；该阶段无用户会话操作、迁移、版本 bump、merge 或 release。
+
+## 10. 2026-11-08：源码库首次接线与原生客户端实测（PR #197，开发门，非默认切换）
+
+**先修正 #196 的当前状态**：owner 已于 2026-11-08 合并 [#196](https://github.com/zuohaisu/viva/pull/196)，merge `76d81cf9c48a69b11266c3749107b6878bd6c28c`；[main CI 42430689255](https://github.com/zuohaisu/viva/actions/runs/42430689255) success。§9 的失败、静态 QA 范围和当时 pending 状态保留，不根据合并或 CI 编造独立复跑结论。
+
+[PR #197](https://github.com/zuohaisu/viva/pull/197)，当前 head `4ee6ec200d932703fa94c6d74d2caa0a3207890e`，从该 merge 继续同一任务分支/worktree。代码 `ecbb07e`，启动性能跟进 `0363fc6`，原始/派生证据及代码局部构建说明 `4ee6ec2`。这次确实编译了导入的 Herdr，但**不是 #191 完成或可安装的升级候选**：
+
+- 将原 `main.rs` 实现提取为可调用库；独立 Herdr entry 与 Viva 共用同一实现。Root 通过临时 default-off `herdr-runtime` 开发 feature 的 `viva runtime …` 直接链接它；不执行外部 `herdr`，不新写 TUI/PTY，不加代理 daemon。移植主体只新增参数/Context 接点，不改原渲染实现。
+- 在同一原生 server 内注入窄 `DomainServices`，复用 Core Store、MemberRegistry、TaskRegistry 和 append-only events。真实 JSON `viva.snapshot` 返回 canonical member/task、实际 PID 和 host incarnation；`native_domain_attached` 是明确标记为 **domain attached、尚非 listener ready** 的原始事实，不假作 Execution launch。现存库只按当前 migration 集合附着，不迁移、不 crash-reconcile；新私有库正常初始化。成员 dispatch、Execution/LaunchSpec/退出绑定仍未接。
+- Embedded config/state/API/client socket 不继承 `HERDR_SESSION`、两个 socket override、`HERDR_CONFIG_PATH` 或 XDG 指向其他产品；真实 fixture 证明外部 sentinel 未动。禁用 embedded self-update、manifest 自动刷新、插件启动/执行与未接脱敏的磁盘屏幕历史。未知自动化来源标为 unbound，不从 member/grant 参数推断 owner。
+- JSON stop/live_handoff/workspace.create 携伪造 member/grant 的三种请求，实际 binary 拒绝且 Core 留 audit；legacy status 在活预览 home 下不伪报离线或启动旧宿主/旧 UI。App、client-shell early path、plugin 与 CLI 有开发期拒绝 glue，**不能据此宣称 raw client input/attach 的来源绑定、正向 live grant 或全入口 admission 已完成**。本阶段既有 native UI channel 的信任边界仍未成为 Viva worker authority；只准任务自建隔离 HOME/VIVA_HOME。
+- 真实 `viva` 的原生客户端自动拉起同一 executable 的 `runtime server`，输出编码的 printf marker（命令本身不含明文 marker），ctrl+b q 客户端真实 exit 0；宿主 PID/incarnation 不变，再附着保留 live shell variable。清理另按私有 PID/start/argv 验证后完成；**客户端 detach 证据不等于 server stop/reap、成员 Execution、安装或人工视觉通过**。不把普通 shell 猜为 Viva member。
+- 根 CI 新增真正编译 native feature、源库/维护/冻结 codec 与原生 PTY 的 job，不再仅依赖旧 Root CI。Core 默认工作台/安装/发布仍未切换。预览对活 legacy host 的拒绝只是 §5 隔离开发门，不能替代 §4B 正常升级必须自动尽力继承旧会话；后续默认切换必须实现跨 backend 接管，而不是保留此拒绝当产品方案。
+
+**实际本地验证**：原生 feature 全 workspace **619 passed / 1 ignored**；default feature 受控前轮 **618 passed / 1 ignored**；上游隔离 nextest **3,715 passed / 12 skipped**；维护 **156 passed**；原始/派生审计 **26 passed**；acceptance tooling **24 passed / 0 skipped**；default/native/nested clippy、fmt、diff-check 通过。忽略/跳过没有执行证据。Root 默认编译器与原生源码 pinned Rust 1.96.1 分开记录；Zig 0.16.0、nextest 0.9.150、Git 2.51.0、uutils 0.2.2 均复用已验证工具，不改原 pin 掩盖故障。
+
+**失败不擦除**：原生-linked debug binary 约 115MB，现有未优化 SHA-256 使控制 socket 约 7.97s 才出现，超过未改的 5s M1 test；在已记录 commit `ecbb07e` 重现。复用原 RustCrypto 的 dev/test 优化并保留 native source/line debug info，未改测试断言/期限/skip。单独 sha2 优化后的首次失败和随后通过均保留，不编造首载波动原因；最终完整 619 passed，最后 socket-only 测量约 3.65s，不宣称任意负载时限。另保留 API schema/literal/风格编译故障、shared-process SIGPIPE（改用上游 nextest，不删测试）、在 main `76d81cf` archive 同样复现的 Apple Git 默认分支 fixture，以及维护错误 CWD/缺少真实工具的失败。修工具环境后完整重跑，不改测试凑过。
+
+证据在 `research/herdr-191/native/`：`validation.json`、源文件 hash、派生 tree `43ebf968bd8cc09f1f6a1a594408b085c7271efa`、独立 lock inventories、原生实测 packet、58 份无损 gzip。原始 A 仍固定 `48ce171` / `98b3f4e`，新增测试还约束当前 vendor/assets/native sources/locks/frozen protocol 未动。Root 新组合图不是原 155 包基线或最终 linked SBOM；最终随包许可仍待实际产物核验。日志含构建绝对路径，JSON/解压 gzip 的有限凭据形态扫描无命中，不是普遍 secret clearance。
+
+[当前 PR CI 42500294717](https://github.com/zuohaisu/viva/actions/runs/42500294717) 尚在执行；独立 QA、实际 MacBook Air/Tailscale 安装及 `HUMAN_VISUAL_REVIEW_PENDING` 分别未完成。下一步仍是全入口 host-bound authority、真实成员执行归属/退出与脱敏、跨旧 Viva→Herdr 自动继承/失败恢复，之后才切默认并退役旧入口、核对最终包及实装。M1 不退出，#191/#187 保持开放；无用户会话/数据操作、版本变更、merge 或 release。

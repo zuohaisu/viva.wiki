@@ -77,6 +77,8 @@ Haisu 2026-10-06 明确批准 [[Workbench-Navigation]] 的交互与实施方案�
 
 **#196 QA 后修复（实现 `03a7b81`，当前 head `659213c`，未合并）**：独立 QA 对 `4a7d8fb` 的早 ACK 风险给出阻塞，dev 已复现并改为完整 prepared READY：先绑定并验证接收端、准备所有 reader/watcher，再允许旧宿主退出；准备失败旧会话保活，alias 发布失败由同一新宿主的预绑定端点继续服务。补旧候选拒收/发送方回滚、运行中执行归属与停止记录、member/grant restart 拒绝审计；历史绝对路径已披露，未来 probe 用 basename/hash。10 个本地交接/故障场景通过，受控 Rust 618 passed / 1 ignored，默认并发失败仍保留；`03a7b81` CI 的两个旧 pathname-gap 断言失败保留，`659213c` 改为真实 host_id 判据并保留全部终端/ANSI/旧宿主退出检查；[当前 head CI](https://github.com/zuohaisu/viva/actions/runs/42370589974) 三 job success，actual log 确认 10 场景执行。独立复审仍 pending，不将旧报告改为 PASS。详见 [[Herdr-Viva-Integration]] §9。Herdr 接入/跨 backend/实装与人工验收仍未完成，M1 不退出。
 
+**2026-11-08 后续（取代上段当前状态，不抹历史）**：owner 已合并 #196 为 `76d81cf`，[main CI](https://github.com/zuohaisu/viva/actions/runs/42430689255) success。[PR #197](https://github.com/zuohaisu/viva/pull/197)（head `4ee6ec2`）第一次把 Herdr 直接编为可注入的源码库，接通 Viva canonical member/task 只读面与原生 host PID/incarnation/refusal 原始事实；临时 default-off 开发门的真实客户端 autospawn、PTY、detach 与保留 shell state 的 reattach 有实测。原生 feature workspace 619 passed / 1 ignored、上游 nextest 3,715 passed / 12 skipped、维护 156 passed、审计 26 passed；所有未执行项、历史失败和 debug 大 binary 启动指纹性能回归/修复均保留。不是只重复 #196 的同底座测试，也**不是**已完成成员执行/全入口授权/脱敏、跨底座接管、默认入口或安装验收。新 native CI 在执行、当前 head 独立 QA pending；raw client authority 与最终包仍有明确缺口，只限隔离开发 fixture，不交安装使用。正常升级自动接续契约不变，不能把预览拒绝旧 host 当成产品结果。详见 [[Herdr-Viva-Integration]] §10。M1、#191/#187 与人工 UI 状态不变，不发版。
+
 下列是路线修订前的收口清单，保留已有问题与验收责任，但不自动构成继续修补旧 TUI 的派发指令；每项在新底座上判断是否仍适用，不删除历史证据或直接关闭 issue：
 
 1. #133 / #134 在当前 main 复现、修复并做同场景对照；单活宿主和 socket 权限边界保持。
