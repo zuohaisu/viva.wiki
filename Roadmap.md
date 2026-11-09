@@ -83,6 +83,8 @@ Haisu 2026-10-06 明确批准 [[Workbench-Navigation]] 的交互与实施方案�
 
 **同轮 Core 接点继续（#197 当前 `2e10b50`）**：把既有 grant/principal/task/location/attribution/幂等 intent 准备移入 `TaskRegistry::prepare_member_dispatch`，真实旧 dispatch 已复用；Native 可用它而无需构造旧 Host/第二个 PTY owner。准备是 Requested intent，不是 caller authentication、授权 lease 或 native launch 成功；调用方仍须 genuine host binding/pause/effect gate。3 准备 fixtures + 11 真实 dispatch 回归、完整 default 625 passed / 1 ignored、native feature 626 passed / 1 ignored 通过；精确 head [CI 42553595051](https://github.com/zuohaisu/viva/actions/runs/42553595051) 四 job success，actual native log/artifact 已核对，不替代 QA/人验。此前 b6a62ce 的 CI 也已完成绿色，详见 [[Herdr-Viva-Integration]] §11–12。下一步仍为真正 Native channel/process binding 与 member spawn/exit，未切入口/实装，#191 未完成。
 
+**原生 raw frontend 再接一层（#197 当前 `9ac50b3`）**：Core channel registry + 独立随机 capability + 实际 socket PID/UID/OS lifetime；raw hello/frame 前检查、canonical admission 成功后安装 binding。真实 unknown same-UID raw 拒绝、native frontend PTY/detach/保留状态 reattach 同时通过；完整 native-feature 631 passed / 1 ignored、最终完整私有 HOME nextest 3,717 passed / 12 skipped。早先 fake-SSH 超时及原始二进制对照保留，不宣称根因已确定；新 head [CI 42589386737](https://github.com/zuohaisu/viva/actions/runs/42589386737) 运行中，不继承旧 head PASS/QA。**仅 owner-only 原型**：有 pending/live execution 或 active worker credential 就拒绝，没有 Native member/AgentCli 全来源绑定；不是 Haisu 意图/当前 FD writer/同 UID 沙箱证明，启用真实成员前须替换该门。它不修订自动继承批准契约，不切默认，不退出 M1。证据/边界见 [[Herdr-Viva-Integration]] §13。
+
 下列是路线修订前的收口清单，保留已有问题与验收责任，但不自动构成继续修补旧 TUI 的派发指令；每项在新底座上判断是否仍适用，不删除历史证据或直接关闭 issue：
 
 1. #133 / #134 在当前 main 复现、修复并做同场景对照；单活宿主和 socket 权限边界保持。

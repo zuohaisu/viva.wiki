@@ -194,4 +194,36 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 
 证据 `research/herdr-191/preparation/` 含代码 hash、9 份无损日志、原生实际 packet。初次抽取遗漏 local binding 的编译错误保留，后改读同一 canonical snapshot；不删测试/断言凑过。精确新 head `2e10b50` 的 [CI 42553595051](https://github.com/zuohaisu/viva/actions/runs/42553595051) 四 job success。已读 actual native job log并下载artifact：4 M1 + 1 bridge、156 maintenance、3,716 native tests 执行通过（12 skipped 未执行），原生实际 packet passed:true，binary SHA256 `f60c5c5d40a0f48d8c3ac251c176f9b9258581dcf6d56ea8c452d603f2084f03`。不以旧两轮绿色代替本轮，也不以本轮 CI 代替当前 head 独立 QA/人工 UI。
 
-下一步仍是实际 Native channel 签发/进程与连接绑定、真实成员 spawn/LaunchSpec/pane/exit，然后全入口/脱敏/跨底座自动继承及默认退役/实际安装；#191 未完成，M1 不退出。未操作用户会话/数据，未改版本、合并或发布。
+该阶段下一步为实际 Native channel 签发/进程与连接绑定、真实成员 spawn/LaunchSpec/pane/exit；下面 §13 只先接 owner frontend，不完成成员执行。
+
+## 13. 原生 raw client 的 owner-only capability / process admission（当前 head 9ac50b3）
+
+[PR #197](https://github.com/zuohaisu/viva/pull/197) 当前为 `9ac50b3d7672c5c188f6e37c54e7c355ef613999`，代码 `e25cee6348bf9f19bf18ec563fc028c785635af7`，证据 `9ac50b3`；派生 Herdr tree `e5f4bcfd43f278bc434922d2966d58624a09f992`。**这是受限开发入口的 raw frontend admission，不是 Native MemberExecution / AgentCli 全来源鉴别，也不是 #191 验收。**
+
+### 13.1 复用和入口
+
+复用 Core `ChannelRegistry` / `CallerIdentity`、已有 UUID 凭证来源、canonical event/Execution/worker credential，以及 native accepted-socket PID/UID 和 macOS 既有 `proc_bsdinfo`（Linux `/proc` marker 代码尚无本轮 Linux runtime 验证）。缺口是 raw hello/input 没有 host-issued capability/process binding；新增最小 `native_runtime/client_authority` glue，不新建 daemon/PTY/role model/状态表/scheduler/crypto 平台。
+
+- 只有 native API 和 client **两个端点都成功绑定后**，才在私有 runtime 目录发布 0600 owner capability 文件。随机 secret 与 channel ID 分开；channel ID 仅是 correlation ID，不是凭证。检查 account ownership/regular file/私有 mode，拒绝普通及 dangling symlink、未知文件；正常原子替换，不宣称 crash-atomic。
+- 实际 native frontend 在 raw connect/reconnect 前经 `viva.client.authenticate` 用 host capability 验证；server 使用真实 socket PID/UID，JSON role/peer 字段不能覆盖。客户端 self-lifetime claim 只与 OS 当前 process marker 比较，不自行成为身份事实。缺失/不符即拒绝，登记的是 host-issued User-capability channel。
+- raw hello 解码之前、每个转发 frame 之前均重新验证 channel/UID/process lifetime。canonical `native_client_admitted` 记录安全的 channel ID、host incarnation、实际 PID/UID/lifetime；**审计写成功后才安装可用 binding**。失败不会留下可用 raw channel。secret 不写 event，typed request Debug 脱敏。
+- 客户端在 5s 内仅重试显式 readiness gap 或私有文件发生的 credential rotation；不把未变化的坏凭证当成可用权限，不重放执行效果。旋转微时序未作确定性 fault injection；已验证真实启动/重连及 Core stale-key/lifetime/audit failure fixtures。
+
+### 13.2 必须保留的安全/阶段边界
+
+**User-capability possession / process admission 不是 Haisu 本人意图证明、不是当前 FD writer 证明，也不是同 UID OS 沙箱。** 同 UID 程序可以访问同账号文件；不能把此原型写成「所有外部 AgentCli 已不能获得 owner」。Native 的真实受控 worker/process/session/descriptor binding 仍待接。
+
+在此之前，owner-only 预览对 canonical `requested/running` execution 或任意 `active` worker credential 保守拒绝：启动时在创建普通 shell 前检查，admission/raw effect 时再检查；现有记录不迁移、不 reconcile、不伪造停止。这是**明确不可直接默认发布**的开发门，启用 Native member dispatch 前必须由真实成员/AgentCli 生命周期绑定替换。它**不修订**已批准的正常升级自动继承契约，也不要求用户正常升级时先手停旧任务。原默认入口、legacy retirement、cross-backend takeover 都未完成。
+
+### 13.3 原始证据与未验证项
+
+`research/herdr-191/client-authority/`：50 份无损日志、8 份 packet、20 份 source hash、有限凭证形状扫描。日志保留绝对构建/私有 fixture 路径；扫描无命中不是通用 secret clearance。
+
+- 记录的 pre-fix `2e10b50` git archive 构建（不是原 CI artifact），SHA256 `3a11bfcfa4a85fa0abdb3550325a229aebe58e159fbb743f09529e5d13f6e66a`：native PTY/detach/保留状态 reattach 正常，但 unbound same-UID raw socket 没有在 hello 前被关闭；超时明确算非拒绝。旧 auth method 不存在，`invalid_request` **不是**伪造凭证被接受的证据。
+- 最终 native-feature workspace **631 passed / 1 ignored**；Core 4 admission fixtures、真实 bridge 2、继承的实际 PTY 4 均执行通过。4 fixtures 不是 Native member spawn 或强制 OS PID recycling/FD transfer 证据。
+- 真正私有 immutable binary SHA256 `ef061fd50f620aecdc7a9c6157b587e74f426d831e4d7efd04df32cd66a04393`：raw unbound EOF/reset、invalid capability `untrusted_client`，同时 native PTY/ANSI/detach0/same host/保留 shell state reattach、两个不同 frontend PID 的 canonical admission 均通过，fixture 已退出。不是人工 UI / 跨底座继承。
+- 原生全套首次 **3,716 passed / 1 failed / 12 skipped**，fake-SSH-start 2s wait 超时；若干单测复跑也失败。未改测试的相同 scenario 对保留的**原始** e35f393 二进制（SHA1618b899…）也复现。私有 HOME 的原始对照通过，但派生 targeted 私有 HOME run 也曾失败，因此**不认定 HOME、SSH 环境、负载或 cold cache 为已证实根因**。最终不改断言/超时/skip 的完整私有 HOME/VIVA_HOME/XDG nextest run **3,717 passed / 12 skipped**，所有失败日志保留。
+- Root/nested clippy、official JSON schema 生成、fmt/diff、audit26、maintenance156、Python/YAML syntax 均通过。保留初次编译 timeout、test 误用 crate-private attach、needless-return lint 和 YAML `::` plain-scalar 错误；分别真实修正/重跑，未放宽规则。
+- 当前 head [CI 42589386737](https://github.com/zuohaisu/viva/actions/runs/42589386737) 执行中，**不是 PASS**；新增 native CI 专门执行 4 Core admission fixtures。§12 的绿灯只属于旧 head，不替代本轮。当前 head 独立 QA pending。
+
+下一步：真实 Native MemberExecution/AgentCli channel 签发与 process/session/descriptor binding，使用 §12 Core preparation 接真实 spawn-confirm/LaunchSpec/pane/exit 和 live grant/全入口/脱敏，再做自动跨底座继承、默认替换、包/更新、实装及 Haisu 人工 UI。#191 / #187 保持开放，M1 不退出；未改版本/原始 pin、未合并或发布。
