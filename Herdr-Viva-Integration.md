@@ -168,3 +168,17 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 证据在 `research/herdr-191/native/`：`validation.json`、源文件 hash、派生 tree `43ebf968bd8cc09f1f6a1a594408b085c7271efa`、独立 lock inventories、原生实测 packet、58 份无损 gzip。原始 A 仍固定 `48ce171` / `98b3f4e`，新增测试还约束当前 vendor/assets/native sources/locks/frozen protocol 未动。Root 新组合图不是原 155 包基线或最终 linked SBOM；最终随包许可仍待实际产物核验。日志含构建绝对路径，JSON/解压 gzip 的有限凭据形态扫描无命中，不是普遍 secret clearance。
 
 **精确 head CI 已验证**：[42500294717](https://github.com/zuohaisu/viva/actions/runs/42500294717)，head `4ee6ec200d932703fa94c6d74d2caa0a3207890e`，rust / acceptance-tools / native-runtime / pi-extension **四 job success**。dev 已读取 actual native job log 并下载其 JSON artifact：4 项继承 M1 PTY contract + 1 项真实 bridge 均执行通过；156 maintenance、3,715 native tests 执行通过（12 skipped 未执行）；原生 autospawn/真实 PTY/exit-0 detach/同 host incarnation/保留 shell state reattach/exact fixture cleanup 的 packet 为 `passed: true`，执行 binary SHA-256 `b3a01df3f675bce30cecbab647f5ee61b6029f078ebf901136e1cf8ac60075de`，不是只读绿色状态或旧 Root CI。该 artifact 明确 cross-backend `not_tested`、human visual pending。独立 QA、实际 MacBook Air/Tailscale 安装及 `HUMAN_VISUAL_REVIEW_PENDING` 仍分别未完成，CI 不替代这些证据。下一步仍是全入口 host-bound authority、真实成员执行归属/退出与脱敏、跨旧 Viva→Herdr 自动继承/失败恢复，之后才切默认并退役旧入口、核对最终包及实装。M1 不退出，#191/#187 保持开放；无用户会话/数据操作、版本变更、merge 或 release。
+
+## 11. 2026-11-09 后续：真实连接事实与 Core worker-channel 校验基础（仍非原生成员执行）
+
+按用户“继续”指令，#197 更新到 `b6a62ce0a503e6f8a2a5457a0572e00864064fd0`（代码 `f2d4e01`、原始证据 `b6a62ce`）。§10 的四 job success 只属于历史 head `4ee6ec2`，不能冒充本 head 的 CI/QA。日期按本地开发轮记录；GitHub run 使用 UTC。
+
+- 原生 JSON API 现在在真实 accepted socket 上取连接对端 PID/UID，传给 Viva 拒绝 ledger。先检查已有 Interprocess `peer_creds`：其原 pin/Root 组合版本在 Darwin 都不给 PID，故只以 `LOCAL_PEERPID` 补此真实缺口；UID 与其他平台 PID 复用原库，不改版本/pin。实际 binary 测试给请求塞伪造 `transport_peer`、PID=1、UID=0 和 User 声明，记录仍是实际 client 的 OS PID/UID，不是 payload 或 server PID，actor 仍为 **unbound**。
+- 这些只是连接事实，不是 principal、owner 或当前 FD writer 的证明。PID 复用、fork/SCM_RIGHTS 继承描述符须继续做生命周期绑定；获取失败为 unknown，不提升权限。Mac 实际执行已测，其他发行/SDK 不因此宣称支持。
+- Core 复用 ChannelRegistry、worker_credentials、canonical Execution 与 AuthorityEngine，新增 `check_bound_worker_action`：host-issued MemberExecution channel 与 active credential 的 channel/execution/member 精确相符、Execution 为 Running 后，才以其 canonical member 检查 live grant；没有请求 member 参数或“缺字段就 User”路径。未知/伪造/撤销/跨 channel、停止执行、错 member 都拒绝，拒绝固定 marker 不保存传入 bearer；缺失/过期/撤销 grant、错 principal/task、保护动作仍走原 engine。User/AgentCli/TestRun channel 不通过这个 worker 专用解析器。
+- **4 项 Core 正负测试是 canonical DB/channel fixtures，非真实 Native member process**；只有实际 socket peer/refusal/原生 UI 与 PTY 用新 binary 运行。新 helper 还未接到原生有副作用操作；channel 实际签发、进程/连接绑定、真实 intent/spawn/LaunchSpec/pane/exit、全入口与脱敏仍未完成。不得把它写成 #191 全身份/执行集成 PASS。
+- 本地 full native-feature workspace **623 passed / 1 ignored**；native nextest **3,716 passed / 12 skipped**；四项权限 fixture、实际 socket 单测、更新的实际 bridge、default/native/nested clippy、fmt/diff/audit、真实 native PTY/detach/保留状态 reattach 通过。最初少导入 StreamCommon 编译失败保留。一次验证把 default/native Cargo 测试并发用于同一 target，改写了 mutable `target/debug/viva`，bridge 正确报 feature-disabled；停止混 feature 同 target 构建后串行完整通过，不改期限/skip/断言，不当 peer 身份失败或产品 PASS。
+
+证据 `research/herdr-191/ingress/`，含源码 hash、派生 tree `eac7456035b94ab59085a81521bd4e34d4ffe0f9`、15 份无损日志、真实原生 probe 和有限凭据扫描。原 A 和 §10 证据不重写。
+
+[新 head CI 42550898728](https://github.com/zuohaisu/viva/actions/runs/42550898728) 在执行，当前 head 独立 QA pending。下一步先完成真正 host-issued channel 与 live process/descriptor 的绑定，再接 Native 的实际成员执行效果；之前所有跨 backend/默认切换/最终包/实装/人工 UI 门保持未完成。无用户数据/会话操作、版本 bump、合并或发布。

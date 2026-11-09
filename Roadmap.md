@@ -79,6 +79,8 @@ Haisu 2026-10-06 明确批准 [[Workbench-Navigation]] 的交互与实施方案�
 
 **2026-11-08 后续（取代上段当前状态，不抹历史）**：owner 已合并 #196 为 `76d81cf`，[main CI](https://github.com/zuohaisu/viva/actions/runs/42430689255) success。[PR #197](https://github.com/zuohaisu/viva/pull/197)（head `4ee6ec2`）第一次把 Herdr 直接编为可注入的源码库，接通 Viva canonical member/task 只读面与原生 host PID/incarnation/refusal 原始事实；临时 default-off 开发门的真实客户端 autospawn、PTY、detach 与保留 shell state 的 reattach 有实测。原生 feature workspace 619 passed / 1 ignored、上游 nextest 3,715 passed / 12 skipped、维护 156 passed、审计 26 passed；所有未执行项、历史失败和 debug 大 binary 启动指纹性能回归/修复均保留。不是只重复 #196 的同底座测试，也**不是**已完成成员执行/全入口授权/脱敏、跨底座接管、默认入口或安装验收。当前 `4ee6ec2` 的 [CI 42500294717](https://github.com/zuohaisu/viva/actions/runs/42500294717) 四 job success；actual native log/artifact 确认 5 项真实 binary contract、156 maintenance、3,715 native tests 与 PTY/detach/保留状态 reattach 实际执行，12 native skipped 未执行。当前 head 独立 QA 仍 pending；raw client authority 与最终包仍有明确缺口，只限隔离开发 fixture，不交安装使用。正常升级自动接续契约不变，不能把预览拒绝旧 host 当成产品结果。详见 [[Herdr-Viva-Integration]] §10。M1、#191/#187 与人工 UI 状态不变，不发版。
 
+**2026-11-09 继续实施**：#197 新 head `b6a62ce` 增加真实 socket PID/UID 的原生拒绝证据和 Core 的 host-issued channel / credential / Running Execution / live grant 交叉校验。新 native full workspace 623 passed / 1 ignored、上游 3,716 passed / 12 skipped；4 项权限正负检查只是 canonical fixtures，不冒充原生成员 spawn。真实连接事实也不是当前 FD writer/principal/owner；进程与 channel 的实际签发/绑定、effects/退出尚未接。新 [CI 42550898728](https://github.com/zuohaisu/viva/actions/runs/42550898728) 在执行，旧 `4ee6ec2` 绿色只保留为历史；当前 head QA pending。见 [[Herdr-Viva-Integration]] §11。下一步按该缺口接真实 Native 执行，不切默认、不交安装、不关闭 #191。
+
 下列是路线修订前的收口清单，保留已有问题与验收责任，但不自动构成继续修补旧 TUI 的派发指令；每项在新底座上判断是否仍适用，不删除历史证据或直接关闭 issue：
 
 1. #133 / #134 在当前 main 复现、修复并做同场景对照；单活宿主和 socket 权限边界保持。
