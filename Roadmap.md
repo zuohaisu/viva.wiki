@@ -81,6 +81,8 @@ Haisu 2026-10-06 明确批准 [[Workbench-Navigation]] 的交互与实施方案�
 
 **2026-11-09 继续实施**：#197 新 head `b6a62ce` 增加真实 socket PID/UID 的原生拒绝证据和 Core 的 host-issued channel / credential / Running Execution / live grant 交叉校验。新 native full workspace 623 passed / 1 ignored、上游 3,716 passed / 12 skipped；4 项权限正负检查只是 canonical fixtures，不冒充原生成员 spawn。真实连接事实也不是当前 FD writer/principal/owner；进程与 channel 的实际签发/绑定、effects/退出尚未接。新 [CI 42550898728](https://github.com/zuohaisu/viva/actions/runs/42550898728) 在执行，旧 `4ee6ec2` 绿色只保留为历史；当前 head QA pending。见 [[Herdr-Viva-Integration]] §11。下一步按该缺口接真实 Native 执行，不切默认、不交安装、不关闭 #191。
 
+**同轮 Core 接点继续（#197 当前 `2e10b50`）**：把既有 grant/principal/task/location/attribution/幂等 intent 准备移入 `TaskRegistry::prepare_member_dispatch`，真实旧 dispatch 已复用；Native 可用它而无需构造旧 Host/第二个 PTY owner。准备是 Requested intent，不是 caller authentication、授权 lease 或 native launch 成功；调用方仍须 genuine host binding/pause/effect gate。3 准备 fixtures + 11 真实 dispatch 回归、完整 default 625 passed / 1 ignored、native feature 626 passed / 1 ignored 通过；精确 head [CI 42553595051](https://github.com/zuohaisu/viva/actions/runs/42553595051) 四 job success，actual native log/artifact 已核对，不替代 QA/人验。此前 b6a62ce 的 CI 也已完成绿色，详见 [[Herdr-Viva-Integration]] §11–12。下一步仍为真正 Native channel/process binding 与 member spawn/exit，未切入口/实装，#191 未完成。
+
 下列是路线修订前的收口清单，保留已有问题与验收责任，但不自动构成继续修补旧 TUI 的派发指令；每项在新底座上判断是否仍适用，不删除历史证据或直接关闭 issue：
 
 1. #133 / #134 在当前 main 复现、修复并做同场景对照；单活宿主和 socket 权限边界保持。

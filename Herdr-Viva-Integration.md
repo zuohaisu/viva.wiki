@@ -181,4 +181,17 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 
 证据 `research/herdr-191/ingress/`，含源码 hash、派生 tree `eac7456035b94ab59085a81521bd4e34d4ffe0f9`、15 份无损日志、真实原生 probe 和有限凭据扫描。原 A 和 §10 证据不重写。
 
-[新 head CI 42550898728](https://github.com/zuohaisu/viva/actions/runs/42550898728) 在执行，当前 head 独立 QA pending。下一步先完成真正 host-issued channel 与 live process/descriptor 的绑定，再接 Native 的实际成员执行效果；之前所有跨 backend/默认切换/最终包/实装/人工 UI 门保持未完成。无用户数据/会话操作、版本 bump、合并或发布。
+该阶段精确 head `b6a62ce` 的 [CI 42550898728](https://github.com/zuohaisu/viva/actions/runs/42550898728) 后续四 job success。已读 actual native log/artifact：4 M1 + 1 updated bridge、156 maintenance、3,716 native tests 执行通过（12 skipped），原生 PTY/detach/保留状态 reattach packet passed:true，binary SHA256 `b4f9289b42454cc2e8324a06a4a979e693f50a284b618844cfdb4df816683a30`。这是该 head CI，不是后续 head 或独立 QA。下一步先完成真正 host-issued channel 与 live process/descriptor 的绑定，再接 Native 的实际成员执行效果；之前所有跨 backend/默认切换/最终包/实装/人工 UI 门保持未完成。无用户数据/会话操作、版本 bump、合并或发布。
+
+## 12. 同轮继续：Core launch preparation 脱离旧 Host（当前 head 2e10b50）
+
+[PR #197](https://github.com/zuohaisu/viva/pull/197) 再更新为 `2e10b50640ee9e0b25e8a8244f889daf918301f0`（代码 `90c6ad9`，原始证据 `2e10b50`）。这是为 Native 真实执行准备可复用 Core 接点，**没有继续重写旧 UI，也不是 Native 已能执行成员任务**：
+
+- 已检查 `server::dispatch` 的 canonical grant/principal、task/location、attribution 和幂等 intent 准备逻辑；其与旧 PTY Host 耦合，直接实例化旧 Host 会违反单 owner 方向。现将这些原检查移入 `TaskRegistry::prepare_member_dispatch(DispatchRequest)`，既有实际 dispatch 改为复用它；没有新 scheduler/PTY/状态表或第二套 authority。
+- 目标成员 principal、live grant/action/task、finished task、absolute cwd、已登记未释放 worktree、归属快照及 replay 的 task/member 边界顺序/语义保留。既有 ingress、pause/effect fence 和真实 spawn/confirm/exit 仍由调用方负责。新方法不认证 caller、不是长期授权 lease；Native 必须在真实效果前建立 host-bound identity 再调用。
+- LaunchSpec 仍用同一份已捕获 model/tool config，重构后的 caller 从 canonical Execution 取它；旧代码原本的 local binding 也已捕获，因此这是保持语义，不编造旧配置重读缺陷。准备只创建 Requested intent/Execution，不是 PID/launch 成功，不自动完成 Task。
+- 3 项不构建 Host 的 Core 准备测试证明：immutable attribution、同键不重复、不同 task/member 不串 replay、revoke 后不能把 replay 当授权、坏 cwd/未知 worktree/finished task 不创建 intent。11 项既有真实 dispatch 测试通过；完整 default workspace **625 passed / 1 ignored**、native feature **626 passed / 1 ignored**，clippy/fmt/diff/audit 和真实 native PTY/detach/reattach 再通过。native 源码本轮未变，§11 的 3,716/12 只按其实际 head 记录，不冒充新 head CI。
+
+证据 `research/herdr-191/preparation/` 含代码 hash、9 份无损日志、原生实际 packet。初次抽取遗漏 local binding 的编译错误保留，后改读同一 canonical snapshot；不删测试/断言凑过。精确新 head `2e10b50` 的 [CI 42553595051](https://github.com/zuohaisu/viva/actions/runs/42553595051) 四 job success。已读 actual native job log并下载artifact：4 M1 + 1 bridge、156 maintenance、3,716 native tests 执行通过（12 skipped 未执行），原生实际 packet passed:true，binary SHA256 `f60c5c5d40a0f48d8c3ac251c176f9b9258581dcf6d56ea8c452d603f2084f03`。不以旧两轮绿色代替本轮，也不以本轮 CI 代替当前 head 独立 QA/人工 UI。
+
+下一步仍是实际 Native channel 签发/进程与连接绑定、真实成员 spawn/LaunchSpec/pane/exit，然后全入口/脱敏/跨底座自动继承及默认退役/实际安装；#191 未完成，M1 不退出。未操作用户会话/数据，未改版本、合并或发布。
