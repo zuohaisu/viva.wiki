@@ -275,4 +275,13 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 
 当前 head `cfaed7e` 的 [CI 42797344309](https://github.com/zuohaisu/viva/actions/runs/42797344309) 四 job success；native job 实际执行 `native_runtime::tests`、6 项 `native_execution`，herdr nextest 全绿，probe `passed:true`。未切默认/实装/人工 UI；#191 仍不完成。
 
+### 14.5 第三轮回归：通过（head cfaed7e）
+
+独立 QA 第三轮对 `cfaed7e` **未发现可确认的阻塞问题（通过）**。R1 修复的确认顺序、删除前 target 解析、成功后才上报以及拒绝路径不 notify 均经静态与本地实跑核对；O1/R2 仍为已声明限制。
+
+- 本地 21 项去重测试通过；CI [42797344309](https://github.com/zuohaisu/viva/actions/runs/42797344309) 四 job success；native job 的 herdr nextest **3719/3719 passed（12 skipped）**、`native_execution` 6 项、probe `passed:true`。
+- **O2（非阻塞）**：`closes_workspace` 分支 tab 级上报后，`close_workspaces` 会对同 workspace 的 pane 再上报一次；Viva 端幂等 no-op，仅冗余调用。
+- **C1（覆盖缺口，非阻塞）**：tab.close 成功路径的 notify 只有静态接线；后续补 positive-path seam 测试。
+- QA 结论不是 GitHub approval；合并权仍在 owner。
+
 下一步：真实 MemberExecution/AgentCli channel 与进程/描述符绑定，再把 member-initiated effects 接到同一 canonical ingress；之后才跨底座继承/默认切换/打包实装/人工 UI。
