@@ -288,7 +288,7 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 
 ## 15. 2026-11-10 原生成员 ingress：host 签发 channel/credential 与进程绑定（PR #199，开发门）
 
-[PR #199](https://github.com/zuohaisu/viva/pull/199) 当前 head `c19e8b8`（实现 `1877f4a`、证据 `c19e8b8`；base `70e1686`，即已合并的 #198）。**这是第一条成员发起的 native canonical write；不是完整成员执行、不是 AgentCli prompt/wait/report、不是 stop/pause/resume、跨底座、默认入口、包或实装验收。**
+[PR #199](https://github.com/zuohaisu/viva/pull/199) 当前 head `a01dc06`（实现 `1877f4a`、证据 `c19e8b8`、fast-exit 修复 `dc645de`、新证据 `a01dc06`；base `70e1686`，即已合并的 #198）。**这是第一条成员发起的 native canonical write；不是完整成员执行、不是 AgentCli prompt/wait/report、不是 stop/pause/resume、跨底座、默认入口、包或实装验收。**
 
 ### 15.1 已接
 
@@ -305,6 +305,7 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 - 既有 `native_execution` 6 + bridge 2 + m1_terminal 4 通过；native unit 1 通过。
 - full native workspace **41 targets ok、390 lib passed / 1 ignored**；3 个 target 仍仅因本机 `/bin/ps` 受阻失败（与 base `70e1686` 相同）。
 - native/nested/default clippy、fmt、diff check 通过；schema 52 行 additive；证据目录 `research/herdr-191/member-ingress/`。
+- 当前 head 的 [CI 42842189070](https://github.com/zuohaisu/viva/actions/runs/42842189070) 四 job success；native job 实际执行 `native_execution` 6、`native_member_ingress` 5、上游 herdr nextest **3719/3719 passed（12 skipped）**；probe `passed:true`，binary SHA-256 `eb5ec4d411a4fa83a185358565ed6e6758934c54625d865009f7a6ecd9d34832`，cross-backend `not_tested`、human visual pending。该 CI 不替代独立 QA 或人工 UI。
 
 ### 15.3 边界
 
