@@ -309,6 +309,8 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 ### 15.3 边界
 
 - credential 是环境中的 bearer secret；同 UID 进程可读，process lineage **不是 OS sandbox**。
+- 报告需要 dispatch grant 的 actions 显式包含自由动作 `member_report`；只带 `dispatch_delegated` 的既有 grant 不能报告，本 PR 不放宽 grant。
+- 快速退出：若进程在 OS start marker 可读前已消失，确认会如实失败并保持 unresolved；本轮将 marker 读取提前到 LaunchSpec 记账前，测试 fixture 改用 0.2s 命令而不再用零生命周期命令。
 - 只有报告一个 effect；`done` 只是成员声明，不完成 task。
 - detail redaction 仅覆盖 worker credential 本身；原生输出/落盘脱敏与 pane history 仍未接。
 - lineage 在 macOS 用 libproc、Linux 用 `/proc`；Linux 未执行。
