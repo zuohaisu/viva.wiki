@@ -230,7 +230,7 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 
 ## 14. 2026-11-10 原生 owner dispatch 接到真实 pane 进程与退出（PR #198，开发门）
 
-[PR #198](https://github.com/zuohaisu/viva/pull/198) 当前 head `5bc16b8`（代码 `a437d59`、signal 测试 `744bceb`、证据 `4edaf57`、CI wiring `5bc16b8`；base `2e11596`）。**这是 owner 发起的 native dispatch 首次接到 canonical Execution、真实 pane 子进程和真实退出；不是成员发起 ingress、跨底座继承、默认入口、打包/实装或 #191 验收。**
+[PR #198](https://github.com/zuohaisu/viva/pull/198) 当前 head `851afd4`（QA 修复 `c41fe71`、证据 `851afd4`；原实现 `a437d59`、signal 测试 `744bceb`、CI wiring `5bc16b8`；base `2e11596`）。**这是 owner 发起的 native dispatch 首次接到 canonical Execution、真实 pane 子进程和真实退出；不是成员发起 ingress、跨底座继承、默认入口、打包/实装或 #191 验收。**
 
 ### 14.1 已接
 
@@ -243,13 +243,25 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 
 ### 14.2 证据与边界
 
-- 本地 `native_execution` **5 项真实 binary 测试**通过：unbound 拒绝、单执行（PID/LaunchSpec/exit 7）、错 member + replay、两成员/两任务（不同 PID，exit 0/3，任务不 done）、signal 退出记 unknown。
+- 本地 `native_execution` **6 项真实 binary 测试**通过：unbound 拒绝、单执行（PID/LaunchSpec/exit 7）、错 member + replay、两成员/两任务（不同 PID，exit 0/3，任务不 done）、signal 退出记 unknown、spawn 失败不污染 owner gate；另有 `native_runtime::tests` 与 herdr `close_workspace_reports_execution_panes_before_removal` 覆盖关闭结算/replay 状态。
 - 既有 `native_runtime_bridge` 2 + `m1_terminal` 4 通过；preview snapshot 改为 `owner_gated_launch_spec` / `pane_bound_owner_dispatch`。
 - 本地 native-feature workspace **389 lib passed / 1 ignored**；40 个 test target 通过。3 个 target 仅因当前主机阻断 `/bin/ps`（Operation not permitted）失败（plugin_runtime / server_restore / v05_terminal）；同一 computer/server_restore 失败在 base `2e11596` 复现。未改测试/超时/skip 凑过。
-- 当前 head [CI 42773166527](https://github.com/zuohaisu/viva/actions/runs/42773166527) 四 job success。native job 的 step 10 实际执行 `running 5 tests` 并全部通过；原生 probe `passed:true`，binary SHA-256 `3a9a6831ad8b7bcc56c75aa962e59165338bb25a33a5e6acd652541fe1b132da`，cross-backend `not_tested`、human visual pending。该 CI 不替代独立 QA 或人工 UI。
+- 当前 head [CI 42788752022](https://github.com/zuohaisu/viva/actions/runs/42788752022) 四 job success；native job 实际执行 `native_runtime::tests` 与 `running 6 tests`，原生 probe `passed:true`，binary SHA-256 `3a9a6831ad8b7bcc56c75aa962e59165338bb25a33a5e6acd652541fe1b132da`，cross-backend `not_tested`、human visual pending。该 CI 不替代独立 QA 或人工 UI。
 - native/nested/default clippy、fmt、diff check 通过；schema 97 行 additive 更新。
 - 证据：`research/herdr-191/execution/`（原始测试/工作区日志、base 环境失败对照、source hashes、validation）。
 - 未接：member/AgentCli channel 签发与 process/descriptor ingress、全入口 live grant、原生落盘脱敏、stop/pause/resume、跨旧 Viva→Herdr 自动继承、默认入口/旧 renderer 退役、最终包/SBOM/实际安装/更新、独立 QA/人工 UI。Native host crash/restart 不 reconcile；预览 fail closed，执行命令不会被重放。
 - #191 目前在 GitHub 显示 CLOSED，但其关闭门槛未达到；本 PR 不关闭它，需 owner 重开或明确余项归属。
+
+### 14.3 独立 QA 修复（head 851afd4）
+
+独立 QA 对 `5bc16b8` 报告 F1–F5；dev 判断全部成立并修复，未拒绝任何一条：
+
+- **F1（重要）**：正常关闭 pane/tab/workspace 时，原路径先删状态再关 runtime，`PaneDied` 无法再解析 pane，execution 停在 running。现在关闭路径在删状态前用 public workspace/pane ID 调 `execution_pane_exited(..., None)`；未知退出记 `-1`/`stopped`/`exit_code_known=false`，释放 binding/owned，重复关闭为 no-op。测试：herdr `close_workspace_reports_execution_panes_before_removal`、Viva `execution_exit_settles_and_releases_the_owned_binding`。
+- **F2**：`viva.execution.start` 响应新增 `intent_state`；fresh 为 `confirmed`，replay 返回记录的 `confirmed`/`exited`/`unresolved`，旧 pid 不再被呈现为 live。测试覆盖 running 与 post-exit replay。
+- **F3**：manifest 以最终证据重新生成并排除自身（自哈希不可能稳定）；33 项、0 mismatch。
+- **F4**：spawn/confirm 失败保留本 host owned 的 unresolved execution，owner gate 不再被永久污染；新增 deterministic `spawn_failure_does_not_poison_the_owner_gate`。
+- **F5**：`PaneDied(Handoff)` 不再结算 execution；活 PTY 迁移不是进程退出。当前 preview 不可达，但 guard 已在。
+
+本地 full native workspace **390 lib passed / 1 ignored**、40 targets；3 个 target 仍仅因本机 `/bin/ps` 受限失败（base `2e11596` 已复现）。未切默认/实装/QA/UI；#191 仍不完成。
 
 下一步：真实 MemberExecution/AgentCli channel 与进程/描述符绑定，再把 member-initiated effects 接到同一 canonical ingress；之后才跨底座继承/默认切换/打包实装/人工 UI。
