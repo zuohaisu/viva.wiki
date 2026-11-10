@@ -227,3 +227,29 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 - 当前 head [CI 42589386737](https://github.com/zuohaisu/viva/actions/runs/42589386737) 执行中，**不是 PASS**；新增 native CI 专门执行 4 Core admission fixtures。§12 的绿灯只属于旧 head，不替代本轮。当前 head 独立 QA pending。
 
 下一步：真实 Native MemberExecution/AgentCli channel 签发与 process/session/descriptor binding，使用 §12 Core preparation 接真实 spawn-confirm/LaunchSpec/pane/exit 和 live grant/全入口/脱敏，再做自动跨底座继承、默认替换、包/更新、实装及 Haisu 人工 UI。#191 / #187 保持开放，M1 不退出；未改版本/原始 pin、未合并或发布。
+
+## 14. 2026-11-10 原生 owner dispatch 接到真实 pane 进程与退出（PR #198，开发门）
+
+[PR #198](https://github.com/zuohaisu/viva/pull/198) 当前 head `5bc16b8`（代码 `a437d59`、signal 测试 `744bceb`、证据 `4edaf57`、CI wiring `5bc16b8`；base `2e11596`）。**这是 owner 发起的 native dispatch 首次接到 canonical Execution、真实 pane 子进程和真实退出；不是成员发起 ingress、跨底座继承、默认入口、打包/实装或 #191 验收。**
+
+### 14.1 已接
+
+- 新增唯一 native effect API `viva.execution.start`；只有实际 socket peer 通过 host-issued owner capability 校验后才允许。请求中的 role/member/grant/peer 声明不能成为身份。
+- 复用 `TaskRegistry::prepare_member_dispatch`（grant principal、live action/mode、task、absolute cwd、known worktree、idempotency）、`confirm_launch`、`LaunchSpec`、`record_exit`/`record_result`；持久化 pause gate 在任何进程创建前检查。
+- argv 作为 pane root process 直接启动，无 shell 拼接；拿到真实 child PID 与 OS start marker 后才 confirm；spawn/confirm 失败关闭 pane child，并把 intent 记为 unresolved。
+- pane death 回传真实 child exit code；signal/unknown 记旧 `-1` sentinel 且 `exit_code_known=false`；进程退出不完成 Task。
+- owner-only 开发门现在只放行本 host 自己 prepared 的 execution；预存/unowned requested/running 与 active worker credential 仍拒绝。
+- 幂等/拒绝：同一 request_key 返回原 execution/PID，不再 spawn；错 member/grant 被拒并审计，audit 不含 argv/request key。
+
+### 14.2 证据与边界
+
+- 本地 `native_execution` **5 项真实 binary 测试**通过：unbound 拒绝、单执行（PID/LaunchSpec/exit 7）、错 member + replay、两成员/两任务（不同 PID，exit 0/3，任务不 done）、signal 退出记 unknown。
+- 既有 `native_runtime_bridge` 2 + `m1_terminal` 4 通过；preview snapshot 改为 `owner_gated_launch_spec` / `pane_bound_owner_dispatch`。
+- 本地 native-feature workspace **389 lib passed / 1 ignored**；40 个 test target 通过。3 个 target 仅因当前主机阻断 `/bin/ps`（Operation not permitted）失败（plugin_runtime / server_restore / v05_terminal）；同一 computer/server_restore 失败在 base `2e11596` 复现。未改测试/超时/skip 凑过。
+- 当前 head [CI 42773166527](https://github.com/zuohaisu/viva/actions/runs/42773166527) 四 job success。native job 的 step 10 实际执行 `running 5 tests` 并全部通过；原生 probe `passed:true`，binary SHA-256 `3a9a6831ad8b7bcc56c75aa962e59165338bb25a33a5e6acd652541fe1b132da`，cross-backend `not_tested`、human visual pending。该 CI 不替代独立 QA 或人工 UI。
+- native/nested/default clippy、fmt、diff check 通过；schema 97 行 additive 更新。
+- 证据：`research/herdr-191/execution/`（原始测试/工作区日志、base 环境失败对照、source hashes、validation）。
+- 未接：member/AgentCli channel 签发与 process/descriptor ingress、全入口 live grant、原生落盘脱敏、stop/pause/resume、跨旧 Viva→Herdr 自动继承、默认入口/旧 renderer 退役、最终包/SBOM/实际安装/更新、独立 QA/人工 UI。Native host crash/restart 不 reconcile；预览 fail closed，执行命令不会被重放。
+- #191 目前在 GitHub 显示 CLOSED，但其关闭门槛未达到；本 PR 不关闭它，需 owner 重开或明确余项归属。
+
+下一步：真实 MemberExecution/AgentCli channel 与进程/描述符绑定，再把 member-initiated effects 接到同一 canonical ingress；之后才跨底座继承/默认切换/打包实装/人工 UI。
