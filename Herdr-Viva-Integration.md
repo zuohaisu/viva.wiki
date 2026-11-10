@@ -230,7 +230,7 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 
 ## 14. 2026-11-10 原生 owner dispatch 接到真实 pane 进程与退出（PR #198，开发门）
 
-[PR #198](https://github.com/zuohaisu/viva/pull/198) 当前 head `851afd4`（QA 修复 `c41fe71`、证据 `851afd4`；原实现 `a437d59`、signal 测试 `744bceb`、CI wiring `5bc16b8`；base `2e11596`）。**这是 owner 发起的 native dispatch 首次接到 canonical Execution、真实 pane 子进程和真实退出；不是成员发起 ingress、跨底座继承、默认入口、打包/实装或 #191 验收。**
+[PR #198](https://github.com/zuohaisu/viva/pull/198) 当前 head `cfaed7e`（第二轮 R1 修复 `688a98d`、证据 `cfaed7e`；第一轮 QA 修复 `c41fe71`、证据 `851afd4`；原实现 `a437d59`、signal 测试 `744bceb`、CI wiring `5bc16b8`；base `2e11596`）。**这是 owner 发起的 native dispatch 首次接到 canonical Execution、真实 pane 子进程和真实退出；不是成员发起 ingress、跨底座继承、默认入口、打包/实装或 #191 验收。**
 
 ### 14.1 已接
 
@@ -263,5 +263,16 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 - **F5**：`PaneDied(Handoff)` 不再结算 execution；活 PTY 迁移不是进程退出。当前 preview 不可达，但 guard 已在。
 
 本地 full native workspace **390 lib passed / 1 ignored**、40 targets；3 个 target 仍仅因本机 `/bin/ps` 受限失败（base `2e11596` 已复现）。未切默认/实装/QA/UI；#191 仍不完成。
+
+### 14.4 第二轮回归：tab.close 顺序修复（head cfaed7e）
+
+第二轮 QA 对 `851afd4` 发现 R1：tab.close 在 `confirmation_required`/`tab_close_failed` 之前上报执行退出；若用户取消关闭，pane/进程仍存活但 canonical 已记 unknown 退出并释放绑定。**R1 成立**，已修复：
+
+- 先做 worktree-group 确认；用删除前的 public workspace/pane ID 预计算 targets；只有 `close_tab` 成功后才通过 notify seam 上报；确认失败/关闭失败不上报。
+- 新增 `confirmation_required_tab_close_does_not_report_execution_exit`；既有 last-tab close、pane close confirmation、workspace close report 测试保留。
+- **O1**（非本 PR 引入）：直接 socket API `pane.move` 改变 public pane identity，旧 `(workspace_id, public_pane_id)` 绑定在后续关闭时失配；owner 前端 allowlist 无 `pane.move`，作为已知限制记录。
+- **R2**：重启后 DB `requested/running` 无 host-owned 协调，owner gate 继续 fail-closed；PR 已声明，非本轮新缺陷。
+
+当前 head `cfaed7e` 的 [CI 42797344309](https://github.com/zuohaisu/viva/actions/runs/42797344309) 四 job success；native job 实际执行 `native_runtime::tests`、6 项 `native_execution`，herdr nextest 全绿，probe `passed:true`。未切默认/实装/人工 UI；#191 仍不完成。
 
 下一步：真实 MemberExecution/AgentCli channel 与进程/描述符绑定，再把 member-initiated effects 接到同一 canonical ingress；之后才跨底座继承/默认切换/打包实装/人工 UI。
