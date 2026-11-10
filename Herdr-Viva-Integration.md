@@ -285,3 +285,34 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 - QA 结论不是 GitHub approval；合并权仍在 owner。
 
 下一步：真实 MemberExecution/AgentCli channel 与进程/描述符绑定，再把 member-initiated effects 接到同一 canonical ingress；之后才跨底座继承/默认切换/打包实装/人工 UI。
+
+## 15. 2026-11-10 原生成员 ingress：host 签发 channel/credential 与进程绑定（PR #199，开发门）
+
+[PR #199](https://github.com/zuohaisu/viva/pull/199) 当前 head `c19e8b8`（实现 `1877f4a`、证据 `c19e8b8`；base `70e1686`，即已合并的 #198）。**这是第一条成员发起的 native canonical write；不是完整成员执行、不是 AgentCli prompt/wait/report、不是 stop/pause/resume、跨底座、默认入口、包或实装验收。**
+
+### 15.1 已接
+
+- 准备 dispatch 时 host 签发 MemberExecution channel + worker credential（绑定 execution/member），仅通过子进程环境交付；不写 event/log/argv。
+- 新增 `viva.member.report` 与 CLI `viva runtime member report --status <progress|blocked|failed|done> [--detail <text>]`；凭据只从环境读取，客户端只连已存在的 native host，不自动启动 legacy server。
+- 服务端取真实 accepted-socket PID/UID：要求 UID 匹配、peer 是本 host 确认的 execution PID 或其 descendant、确认的 OS start marker 仍匹配；随后调用既有 `check_bound_worker_action(action=member_report)` 做 canonical grant 检查。
+- 成功写一条 `native_member_reported`（execution/task/member/grant/channel/status/detail）；detail 先按 worker credential 做 redaction 再截断；不完成 task、不写 task_results。
+- 拒绝写 `native_member_report_refused` 固定 marker，不含 credential/detail/argv/request body；退出或启动失败时撤销 credential 与 channel。
+- owner gate 只接受“本 host 拥有 execution”的 active credential；foreign active credential 仍 fail closed。
+
+### 15.2 证据
+
+- `native_member_ingress` **5 项真实 binary 测试**：bound 报告 canonical/attributed + credential redacted + 退出撤销；外部进程持有效 credential 被拒（lineage）；grant 缺 `member_report` 被拒；退出后 credential 不能报告；foreign active credential 拒绝 host 启动。
+- 既有 `native_execution` 6 + bridge 2 + m1_terminal 4 通过；native unit 1 通过。
+- full native workspace **41 targets ok、390 lib passed / 1 ignored**；3 个 target 仍仅因本机 `/bin/ps` 受阻失败（与 base `70e1686` 相同）。
+- native/nested/default clippy、fmt、diff check 通过；schema 52 行 additive；证据目录 `research/herdr-191/member-ingress/`。
+
+### 15.3 边界
+
+- credential 是环境中的 bearer secret；同 UID 进程可读，process lineage **不是 OS sandbox**。
+- 只有报告一个 effect；`done` 只是成员声明，不完成 task。
+- detail redaction 仅覆盖 worker credential 本身；原生输出/落盘脱敏与 pane history 仍未接。
+- lineage 在 macOS 用 libproc、Linux 用 `/proc`；Linux 未执行。
+- 重启后 DB `requested/running` 与 active credential 无 reconcile，仍 fail closed。
+- 未接：成员发起 dispatch、AgentCli prompt/wait/report、terminal control、stop/pause/resume、跨底座继承、默认入口、包/安装/更新、独立 QA、人工 UI。
+
+下一步：把成员发起 dispatch 与其他成员 effect 接到同一 canonical ingress，再补脱敏与 stop/pause/resume；之后才跨底座继承、默认切换、打包实装和人工验收。
