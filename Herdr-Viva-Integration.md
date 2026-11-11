@@ -355,3 +355,32 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 - release workflow 本身未执行（无 tag/release）；x86_64/Intel 产物、Linux、native host 原地更新、独立 QA 与 Haisu 的 MacBook Air 安装/人工 UI 验收仍未验证。
 
 下一步：把继承后的 native 会话接入剩余成员 effect 与脱敏，补 Linux/Intel 验证，再由 Haisu 完成安装与人工 UI 验收；在这些完成前不关闭 #191。
+
+## 17. 2026-11-11 owner capability 改为进程绑定 anchor + 登录 Keychain（PR #199，open，head af06697）
+
+QA 第二轮在 `28f8552` 复现：一个不属于 host/execution descendant 的独立同 UID 进程，以及一个 setsid/double-fork 后脱离执行 ancestry 的 worker，都能读取 0600 `owner-channel.json` 并成功 `viva runtime host pause`。owner 裁定 **B：要求更强能力，不接受该限制**。本节取代 §13 中“双端点 bind 后发布 0600 owner capability 文件”的路径，也取代仓库 README/validation 里“同 UID 文件限制待 owner 决定”的表述；§13 与 §16 保留为历史记录。
+
+### 17.1 实现（`62ba19f`）
+
+- **anchor 不落盘**：每个 host incarnation 生成 `native-anchor:<host_id>:<random>`，作为 owner capability 的唯一形式。
+- **生成者 TUI → 子 host**：TUI 创建管道并把 anchor 写入读端，通过 `VIVA_OWNER_ANCHOR_FD` 交给即将 spawn 的 `viva runtime server`；server 读取后移除该环境变量，只接受与 live host id 匹配的值。该传递复用 herdr 既有 daemon spawn 路径，不新增 daemon/secret 文件。
+- **新 TUI reattach**：没有继承描述符的 TUI 先向运行中 host 的 `viva.snapshot` 取 `runtime_host_id`，再从 macOS 登录 Keychain（service `viva-native-owner`，account `<home>|<host_id>`）读取同一 anchor。Keychain item 的 trusted-application 列表为空，因此每次读取都由 OS 要求用户在场确认；`VIVA_OWNER_KEYCHAIN=0` 仅用于测试/CI 关闭该路径。
+- **固定拒绝原因**：`owner_anchor_missing`、`owner_anchor_unavailable`、`stale_owner_anchor`、`owner_anchor_mismatch`、`owner_client_limit`；原 lineage 拒绝 `peer_is_host_descendant` / `peer_is_execution_descendant` 保留为 defense in depth，但不再是边界本身。全部拒绝写 `native_owner_auth_refused`，且**不产生 `native_host_paused`**。
+- **轮换与陈旧**：host id 与 anchor 每次 host 启动重新生成；旧 incarnation 的 anchor 为 `stale_owner_anchor`，畸形/伪造为 `owner_anchor_mismatch`。Keychain 每个 incarnation 一项；旧项因 host id 检查而不可用于新 host，自动删除未实现（删除本身可能触发访问确认），需在 Keychain Access 手工清理。无静默文件 fallback。
+- **平台**：Linux 本轮没有 user-presence provider，新 TUI 进程 reattach 明确拒绝（原 TUI 的继承描述符路径仍可用），不提供文件退化路径。Windows 不支持该入口。
+
+### 17.2 证据（`62ba19f` 实现，`af06697` 证据 head）
+
+- `native_member_ingress` **9 项真实 binary 测试**，新增：QA sibling 精确复现（独立同 UID 进程无 anchor → 非零退出、零 `native_host_paused`、audit `owner_anchor_missing`）；self-reparented worker（nohup + 忽略 HUP + 脱离执行 ancestry → 同样拒绝并审计）；reattach 进程持 anchor 重新获得 owner 能力并成功 pause 一次。
+- 既有直接成员/继承 legacy 成员拒绝、live execution adoption/stop 与 scrollback 继承测试保持通过；必跑 7 个 native binaries **33 passed**（CI 六 binaries 29），native lib **400 passed / 1 ignored**。
+- `cargo test --workspace -- --test-threads=1`：46 targets、**625 passed / 1 ignored / 0 failed**。默认并行 `cargo test --workspace` 本地两次撞到既有 PATH 变更竞态（`server::v15_tests::handoff_...` 与 `qa_round5_tests` 同时改 process PATH）；该测试单独及 lib-only 并行运行通过，失败日志保留，不写成全绿。
+- native/upstream/default clippy（1.96.1，`-D warnings`）、fmt、`git diff --check` 全部 exit 0。
+- 两个 probe 均 `passed:true`：`owner_anchor_transport=inherited_fd`、`owner_keychain_disabled=true`、`invalid_capability_response_code=owner_anchor_mismatch`、`reattach_retains_shell_state=true`、`owner_frontend_admitted_processes=2`；legacy-live probe 旧 host graceful exit 0、接管 1 pane。debug binary SHA-256 `a7497ae4327b3e4eabdd7cebe3320cc165f04daca4c9a089d40233d34d63e2bf`。
+- 证据：`research/herdr-191/inheritance/owner-anchor-*.log.gz|json.gz`、`validation.json`、`source-hashes.json`。
+
+### 17.3 未验证与边界
+
+- **macOS Keychain 用户在场交互未执行**：CI 与本地 probe 都用 inherited fd 注入 anchor 且 `VIVA_OWNER_KEYCHAIN=0`；真实“detach 后由新 TUI 经 Keychain 提示重新获得 capability”仍需独立 QA/Haisu 实测。代码已编译并接线，但不能据此宣称该路径已验证。
+- Linux 新进程 reattach 明确拒绝且未在 Linux 执行；x86_64/Intel、release workflow、native 原地更新、人工 UI 仍未验证。
+- 成员进程若主动运行 owner CLI，在 macOS 上可能触发 Keychain 提示；拒绝提示即得到 `owner_anchor_missing` 拒绝。用户批准提示属于用户在场授权，不是成员自行获得 capability。
+- 未 merge、未 approve、未改版本、未打 tag、未发布；#191 仍开放，等待独立 QA 对新 head 的结论与 Haisu 的安装/UI 验收。
