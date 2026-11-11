@@ -319,3 +319,39 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 - 未接：成员发起 dispatch、AgentCli prompt/wait/report、terminal control、stop/pause/resume、跨底座继承、默认入口、包/安装/更新、独立 QA、人工 UI。
 
 下一步：把成员发起 dispatch 与其他成员 effect 接到同一 canonical ingress，再补脱敏与 stop/pause/resume；之后才跨底座继承、默认切换、打包实装和人工验收。
+
+## 16. 2026-11-11 原生默认入口、跨底座 live 继承与 owner 控制（PR #199，open）
+
+[PR #199](https://github.com/zuohaisu/viva/pull/199) 当前 head `b5dafc9`（owner 控制 `ce536f0`、导入计划 `9879998`、实现 `b5cc9f8`、继承测试 `2591c34`、CI 接线 `b5dafc9`；base `70e1686`，即已合并的 #198）。这是**第一次真实的旧 Viva → 原生 Herdr 活会话继承**，也是第一次 feature 构建下裸 `viva` 进入原生默认入口。它是**降级导入，不是无损接管**，且尚未合并、未发布、未做人工安装/UI 验收。
+
+### 16.1 已接
+
+- **owner 控制**（`ce536f0`）：`viva runtime host pause|resume` 持久化 dispatch gate，暂停时拒绝新 native dispatch，恢复后重新放行；`viva runtime execution stop --execution <id>` 经 host 关闭真实 pane 并记录 deliberate exit、`native_execution_stop_requested` 与 `stop_requested=true`。两者都要求 owner capability；未知 execution 在状态变化前拒绝。
+- **接收旧会话**：native host 在启动时检查 `server.sock`/`resume.sock`/`resume-next.sock`。旧 host 应答时，先读取持久化 SceneBook，再 `Ping` 取旧 PID、`ServerRestart` 取 handoff socket、`receive_entries` 取 protocol-2 manifest 与每个 terminal 的 PTY master fd；**收到 fd 后不做任何 ACK**，旧 host 仅是暂时 detach readers。
+- **导入计划**：每 scene → 一个 workspace（稳定 id `ws-legacy-N`），每 tab → 一个 tab；孤儿 pane 保留在末尾 restored tab；同一 terminal 出现两次时首个放置生效。pane 使用连续 u32 id；行/列、child PID、SceneBook 中的 ANSI screen/scrollback 被带入；scene/tab 自定义名、tab 顺序与 active tab 保留。
+- **Herdr 接管**：`embedding::Context.legacy_import` 把 `SessionSnapshot + HashMap<u32, ImportedHandoffRuntime>` 交给 `App::new_from_handoff`；每个 pane 的 master fd 进入 `HandoffRuntimeState`，reader 保持暂停。
+- **ACK 铁律**：只有在新 host 接管完全部 pane、两个 socket 都已绑定且 `embedding::server_ready()` 成功之后，`LegacyConfirm::confirm` 才向旧 host 发 ACK；随后才 assume handoff ownership、unpause readers、请求 repaint。ACK 是消耗型句柄，提前 ACK 会成为类型错误；任何更早的错误路径只 drop fd，旧 host 收回 reader 并继续服务。
+- **失败路径**：ACK 写失败时探测旧 host；若它仍在服务则中止（旧 host 保留会话），若已消失则保留已接管的 fd 并记录 `native_legacy_handoff_ack_unconfirmed`。成功时记录 `native_legacy_handoff_adopted`。
+- **默认入口**：feature 构建下裸 `viva` 启动原生 runtime，`viva workbench` 显式保留旧工作台；`viva runtime server` 是 detached host 子进程。旧的 `viva status/shutdown/dispatch` 仍是 legacy 入口，native host 存在时明确拒绝，不静默回退。
+- **stale socket**：只有“所有存在的 legacy control socket 都拒绝连接”（crashed host 的残留文件）才允许启动新的 native session；活 host 或卡死 host 仍阻止。stale 文件不删除，留给旧入口后续认领。
+- **打包/更新**：release workflow 改为 `cargo build --release -p viva --features herdr-runtime`，hash-pinned Zig 0.16.0，包内补 herdr LICENSE/NOTICE/SBOM 并 smoke `runtime --version`；`viva update` 检测到运行中的 native host 时明确提示需终止后重启，不伪称已热替换。
+
+### 16.2 证据
+
+- `native_legacy_inheritance` **3 项真实进程测试**：旧 `viva server` + `ALIVE-42` shell → native 接管后 `pane.process_info` 的 shell PID 不变、`pane.read` 仍有 ALIVE-42、旧 host 退出 0、`server.sock` 消失；把 `workbench_layout` 在 fd 转移后改成 `not-json` → native 非零退出、不绑定 herdr.sock、旧 host 仍可执行 `STILL-42`、shell 仍活、记录 `live_handoff_failed`；crashed host 的 stale socket 不阻止 fresh native session 且文件保留。
+- 必跑套件 **24 passed**（execution 6、member ingress 5、control 4、bridge 2、m1 terminal 4、inheritance 3）；viva lib 397 passed / 1 ignored。
+- full native workspace **46 targets、656 passed / 1 ignored / 0 failed**（运行早于一处仅文案的 fidelity 字段修改；最终 head 已重跑受影响套件与 lib）。
+- 上游 `live_handoff` **23 passed（串行）**；上游 lib 的本地单进程 runner 仍会在两个故意写关闭管道的测试处被 SIGPIPE 终止（两者单独运行均 passed），这是既有 runner 限制，CI 使用 nextest 隔离，不冒充完整本地通过。
+- native/upstream/default clippy、fmt、`git diff --check` 均 exit 0；schema 生成测试通过且无 schema 变化；本地 release 构建（aarch64 macOS）1m11s，`viva 0.3.9` / `herdr 0.9.3` smoke 通过。
+- 证据目录 `research/herdr-191/inheritance/`（日志、失败注入、source hashes、validation.json）。当前 head 的 [CI 42962076446](https://github.com/zuohaisu/viva/actions/runs/42962076446) 四 job success；native job 实际执行继承 3 项（加 execution 6、member ingress 5、control 4、bridge 2、m1 terminal 4），上游 nextest **3719/3719 passed（12 skipped）**；probe `passed:true`，binary SHA-256 `438866640c592e957a5f9832d4caca8b6cb8600b3a2fb1ffb9302dafb2bed39d`。CI 不替代独立 QA 或人工 UI。
+
+### 16.3 保真与边界
+
+- **保留**：活 child 进程与 PID、rows/cols、legacy entry 携带的 ANSI screen/scrollback、scene/tab 名称、tab 顺序与 active tab。
+- **丢失**：legacy terminal id（重新分配 pane 号）、pane cwd（变为 native host 当前目录）、pane purpose/label、split ratio/focus/zoom（压平为等宽横向 split，首 pane 聚焦）、cell pixel size（假设 8×16）、agent state 与 worktree space。
+- 继承只发生在 Unix；实现为 `#[cfg(unix)]`，实际测试只在 macOS aarch64 执行，Linux 未运行，Windows 不支持。
+- 旧 host 在 ACK 后退出；新 host 持有复制后的 PTY master。child shell PID 不变，但前景作业/终端模式取决于 ANSI 与 recent screen 的恢复，不能宣称“工作台布局无损”。
+- 所有真实接管测试只用任务自建 `/tmp` HOME/VIVA_HOME fixture；未操作用户真实 `~/.viva`。未 merge、未 approve、未改版本、未打 tag、未发布。
+- release workflow 本身未执行（无 tag/release）；x86_64/Intel 产物、Linux、native host 原地更新、独立 QA 与 Haisu 的 MacBook Air 安装/人工 UI 验收仍未验证。
+
+下一步：把继承后的 native 会话接入剩余成员 effect 与脱敏，补 Linux/Intel 验证，再由 Haisu 完成安装与人工 UI 验收；在这些完成前不关闭 #191。
