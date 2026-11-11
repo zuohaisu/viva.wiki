@@ -322,7 +322,7 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 
 ## 16. 2026-11-11 原生默认入口、跨底座 live 继承与 owner 控制（PR #199，open）
 
-[PR #199](https://github.com/zuohaisu/viva/pull/199) 当前 head `b5dafc9`（owner 控制 `ce536f0`、导入计划 `9879998`、实现 `b5cc9f8`、继承测试 `2591c34`、CI 接线 `b5dafc9`；base `70e1686`，即已合并的 #198）。这是**第一次真实的旧 Viva → 原生 Herdr 活会话继承**，也是第一次 feature 构建下裸 `viva` 进入原生默认入口。它是**降级导入，不是无损接管**，且尚未合并、未发布、未做人工安装/UI 验收。
+[PR #199](https://github.com/zuohaisu/viva/pull/199) 当前 head `33ecf96`（owner 控制 `ce536f0`、导入计划 `9879998`、实现 `b5cc9f8`、继承测试 `2591c34`、CI 接线 `b5dafc9`、fixture 修复与证据 `58b6a84`/`33ecf96`；base `70e1686`，即已合并的 #198）。这是**第一次真实的旧 Viva → 原生 Herdr 活会话继承**，也是第一次 feature 构建下裸 `viva` 进入原生默认入口。它是**降级导入，不是无损接管**，且尚未合并、未发布、未做人工安装/UI 验收。
 
 ### 16.1 已接
 
@@ -343,7 +343,7 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 - full native workspace **46 targets、656 passed / 1 ignored / 0 failed**（运行早于一处仅文案的 fidelity 字段修改；最终 head 已重跑受影响套件与 lib）。
 - 上游 `live_handoff` **23 passed（串行）**；上游 lib 的本地单进程 runner 仍会在两个故意写关闭管道的测试处被 SIGPIPE 终止（两者单独运行均 passed），这是既有 runner 限制，CI 使用 nextest 隔离，不冒充完整本地通过。
 - native/upstream/default clippy、fmt、`git diff --check` 均 exit 0；schema 生成测试通过且无 schema 变化；本地 release 构建（aarch64 macOS）1m11s，`viva 0.3.9` / `herdr 0.9.3` smoke 通过。
-- 证据目录 `research/herdr-191/inheritance/`（日志、失败注入、source hashes、validation.json）。当前 head 的 [CI 42962076446](https://github.com/zuohaisu/viva/actions/runs/42962076446) 四 job success；native job 实际执行继承 3 项（加 execution 6、member ingress 5、control 4、bridge 2、m1 terminal 4），上游 nextest **3719/3719 passed（12 skipped）**；probe `passed:true`，binary SHA-256 `438866640c592e957a5f9832d4caca8b6cb8600b3a2fb1ffb9302dafb2bed39d`。CI 不替代独立 QA 或人工 UI。
+- 证据目录 `research/herdr-191/inheritance/`（日志、失败注入、source hashes、validation.json）。CI 曾在仅含证据的 head `b840e33` 暴露一次既有 fixture 竞态：`a_revoked_credential_cannot_report_after_exit` 用零生命周期 `exit 0` 启动，进程在 start marker 可读前消失而 confirm 如实失败；fixture 改为 `sleep 0.2; exit 0` 后连续 5 次通过，未放宽产品检查或超时。最终 head 的 [CI 42966871921](https://github.com/zuohaisu/viva/actions/runs/42966871921) 四 job success；native job 实际执行继承 3 项（加 execution 6、member ingress 5、control 4、bridge 2、m1 terminal 4），上游 nextest **3719/3719 passed（12 skipped）**；probe `passed:true`，binary SHA-256 `438866640c592e957a5f9832d4caca8b6cb8600b3a2fb1ffb9302dafb2bed39d`。CI 不替代独立 QA 或人工 UI。
 
 ### 16.3 保真与边界
 
