@@ -409,3 +409,9 @@ Haisu 的最终指令是：“把 keychain 有关的流程通通都去掉，我�
 - 冻结 native binary SHA-256 `7596ffd005acaa0c23383e93381c87573c088c14c70b4f38a0f22c8200074f5c`，与两个 probe 一致；`nm -u` 无凭据存储 API 导入，`otool -L` 无 Security framework。父助手解析原始日志核对所有 suite 总数，并验证 35 份记录文件哈希；本地证据汇总 SHA-256 `0c94ac161b2c4bb48564ebbb17ed9cbc6b0934b47834f5bd6d55bf9086633eaf`。证据位于执行机器的 session scratch，不假称远端 CI artifact；命令与未验项见 PR。
 - [PR CI 43486471757](https://github.com/zuohaisu/viva/actions/runs/43486471757) 已启动，当前尚未完成；预提交静态审查待回传，不代替独立项目 QA。完整 imported Herdr suite/clippy、Intel/Linux、安装及人工视觉尚未本地复跑；错误属主为 constructed stat fixture，非真实 chown。迭代失败和两个早期重用日志标签导致的原日志覆盖已在 PR 披露，不声称保存了不存在的原日志。
 - Haisu 要求**先提交 PR，等其本人合并后**才发布 macair-server 的内部 `0.3.10`；不发 npm、不建 GitHub tag/Release。修复 PR 不改版本；之后独立发布源码副本的 owner 指定版本覆盖需留来源、真实 `--version` 和双架构验证。此刻没有 merge/release/部署，旧通道保持 `0.3.9`，用户钥匙串、数据、安装和活会话未操作。
+
+### 18.2 ba587a7 静态审查新增 P2（待确定性复现／修复）
+
+冻结 diff 的预提交审查确认：fresh frontend 取得 host A snapshot 后，若 host 已重启为 B 并原子发布 B capability，`load_runtime` 会以 PermissionDenied/stale_owner_anchor 拒绝 expected A；`embedding::owner_credential` 在读取阶段只重试 NotFound，因此直接退出而非走认证响应中的 stale-owner 恢复。endpoint supervisor 还可能据 PermissionDenied 进入 Attention。此时仅有静态因果确认，不冒充已运行的真实事故或测试复现；此前的同 host reattach / 顺序文件轮换测试没有覆盖该交错。
+
+[PR 评论](https://github.com/zuohaisu/viva/pull/200#issuecomment-6862124780) 与 [#191 记录](https://github.com/zuohaisu/viva/issues/191#issuecomment-6862125384) 已明确暂勿合并，修复在同一分支推进：先确定性 RED，再仅在确认 live incarnation 改变时有界恢复，并继续拒绝不安全存储、畸形数据和未变化的错误凭据；CLI 同类入口一并核查。存储 write/sync/rename 故障的启动级覆盖是额外未验建议，不当作已复现缺陷。没有撤回无 Keychain 要求、没有部署或自行合并；旧 head 的通过证据仍只证明原覆盖范围。
