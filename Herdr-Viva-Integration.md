@@ -387,7 +387,7 @@ QA 第二轮在 `28f8552` 复现：一个不属于 host/execution descendant 的
 - 成员进程若主动运行 owner CLI，在 macOS 上可能触发 Keychain 提示；拒绝提示即得到 `owner_anchor_missing` 拒绝。用户批准提示属于用户在场授权，不是成员自行获得 capability。
 - 未 merge、未 approve、未改版本、未打 tag、未发布；#191 仍开放，等待独立 QA 对新 head 的结论与 Haisu 的安装/UI 验收。
 
-## 18. 2026-11-14 移除全部 Keychain 流程（Accepted requirement，实施中）
+## 18. 2026-11-14 移除全部 Keychain 流程（已实现于 PR #200，未合并／未部署）
 
 Haisu 的最终指令是：“把 keychain 有关的流程通通都去掉，我不需要这个流程。即便我要达到某个目的，我也不会通过keychain这个流程来达到我的目的。”此前同时明确允许 AI 控制 Viva，并否决把个人电脑的日常启动变成登录流程。本要求取代 §17 对 Keychain / 用户在场确认的产品选择，不删除或改写 §17 的历史复现与测试来源。原始需求和实施记录见 [#191 最新指令](https://github.com/zuohaisu/viva/issues/191#issuecomment-6861351266)。
 
@@ -399,4 +399,13 @@ Haisu 的最终指令是：“把 keychain 有关的流程通通都去掉，我�
 - 明确本地同用户信任范围；保持既有显式成员 channel / execution / live grant 的有效性检查，以及仓库合并、发布等独立授权规则。不将本次产品要求解释为 agent 可自主合并或扩大父 grant。
 - 不访问或清理用户已有钥匙串项目、不操作真实用户数据或活会话；历史研究证据保持原样。
 
-当前实施分支 `agent/fix-remove-keychain-flow`，基线 `b6d50a14ede2b91ccef18ec6b06c5a49506da442`。本条为已确认要求与实施范围，不是代码完成、当前用户安装已替换或新验收 PASS。M1 / #191 仍未退出；后续真实验证、PR 与未验证项在本节追加。
+当前实施分支 `agent/fix-remove-keychain-flow`，基线 `b6d50a14ede2b91ccef18ec6b06c5a49506da442`。M1 / #191 仍未退出。
+
+### 18.1 PR #200 的实现与本地证据（head ba587a7，未合并）
+
+- [PR #200](https://github.com/zuohaisu/viva/pull/200)，完整 head `ba587a7ea343eb7bff70b9213fc207c28665ef2a`；13 个任务文件，版本仍 `0.3.9`。删除 Keychain provider/FFI/开关和运行时分支；复用 host incarnation anchor，新增无交互的私有 runtime 文件、严格权限/属主/链接/内容检查及原子替换。controller channel 归属 `AgentCli`，事件来源 `local_runtime_controller`，明确 `human_presence_verified=false`。
+- 两个 recorded-base RED：无继承 fd 的手动 host / 新 control 在 `b6d50a14` 因 `owner_anchor_unavailable` 失败（仅旧基线禁用 provider，避免访问用户钥匙串）；归属检查因原绑定为 `User` 而非 `AgentCli` 失败。最终 native lib **21 passed**、七个 native integration target **36 passed / 0 ignored**、完整 default workspace **625 passed / 1 ignored**；ignored 是已有真实 release 下载，不算通过。native/root clippy、root/imported fmt 和 diff check 通过；imported dependency 的两处 `Cell::skip` 既有弃用警告保留。
+- 默认 PTY 与 `--legacy-live` 两个 probe 均通过，前端凭据注入为 false：真实普通启动、独立进程 pause/resume、输入输出、detach、新进程 reattach、同一 host / 保留 shell 状态；legacy 仍为已披露的降级导入，不声称无损。父助手独立复跑 21 个 lib 测试和两个真实 PTY 场景通过（仅将 fixture 根目录改到 session scratch，未改变认证、应用环境或断言）。
+- 冻结 native binary SHA-256 `7596ffd005acaa0c23383e93381c87573c088c14c70b4f38a0f22c8200074f5c`，与两个 probe 一致；`nm -u` 无凭据存储 API 导入，`otool -L` 无 Security framework。父助手解析原始日志核对所有 suite 总数，并验证 35 份记录文件哈希；本地证据汇总 SHA-256 `0c94ac161b2c4bb48564ebbb17ed9cbc6b0934b47834f5bd6d55bf9086633eaf`。证据位于执行机器的 session scratch，不假称远端 CI artifact；命令与未验项见 PR。
+- [PR CI 43486471757](https://github.com/zuohaisu/viva/actions/runs/43486471757) 已启动，当前尚未完成；预提交静态审查待回传，不代替独立项目 QA。完整 imported Herdr suite/clippy、Intel/Linux、安装及人工视觉尚未本地复跑；错误属主为 constructed stat fixture，非真实 chown。迭代失败和两个早期重用日志标签导致的原日志覆盖已在 PR 披露，不声称保存了不存在的原日志。
+- Haisu 要求**先提交 PR，等其本人合并后**才发布 macair-server 的内部 `0.3.10`；不发 npm、不建 GitHub tag/Release。修复 PR 不改版本；之后独立发布源码副本的 owner 指定版本覆盖需留来源、真实 `--version` 和双架构验证。此刻没有 merge/release/部署，旧通道保持 `0.3.9`，用户钥匙串、数据、安装和活会话未操作。
