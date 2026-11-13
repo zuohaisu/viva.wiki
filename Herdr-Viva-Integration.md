@@ -358,6 +358,8 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 
 ## 17. 2026-11-11 owner capability 改为进程绑定 anchor + 登录 Keychain（PR #199，open，head af06697）
 
+> **2026-11-14 supersession**：本节保留历史实现和测试来源；其中以登录 Keychain / 用户在场为本地启动与重新连接前提的产品选择，已由 Haisu 明确否决，当前要求见 §18。历史测试结果不因需求修订被改写，也不代表移除工作已经完成。
+
 QA 第二轮在 `28f8552` 复现：一个不属于 host/execution descendant 的独立同 UID 进程，以及一个 setsid/double-fork 后脱离执行 ancestry 的 worker，都能读取 0600 `owner-channel.json` 并成功 `viva runtime host pause`。owner 裁定 **B：要求更强能力，不接受该限制**。本节取代 §13 中“双端点 bind 后发布 0600 owner capability 文件”的路径，也取代仓库 README/validation 里“同 UID 文件限制待 owner 决定”的表述；§13 与 §16 保留为历史记录。
 
 ### 17.1 实现（`62ba19f`）
@@ -384,3 +386,17 @@ QA 第二轮在 `28f8552` 复现：一个不属于 host/execution descendant 的
 - Linux 新进程 reattach 明确拒绝且未在 Linux 执行；x86_64/Intel、release workflow、native 原地更新、人工 UI 仍未验证。
 - 成员进程若主动运行 owner CLI，在 macOS 上可能触发 Keychain 提示；拒绝提示即得到 `owner_anchor_missing` 拒绝。用户批准提示属于用户在场授权，不是成员自行获得 capability。
 - 未 merge、未 approve、未改版本、未打 tag、未发布；#191 仍开放，等待独立 QA 对新 head 的结论与 Haisu 的安装/UI 验收。
+
+## 18. 2026-11-14 移除全部 Keychain 流程（Accepted requirement，实施中）
+
+Haisu 的最终指令是：“把 keychain 有关的流程通通都去掉，我不需要这个流程。即便我要达到某个目的，我也不会通过keychain这个流程来达到我的目的。”此前同时明确允许 AI 控制 Viva，并否决把个人电脑的日常启动变成登录流程。本要求取代 §17 对 Keychain / 用户在场确认的产品选择，不删除或改写 §17 的历史复现与测试来源。原始需求和实施记录见 [#191 最新指令](https://github.com/zuohaisu/viva/issues/191#issuecomment-6861351266)。
+
+本轮验收要求：
+
+- 移除 Viva 的 Keychain 读写、FFI 和运行时依赖，不仅设置禁用开关；默认启动和独立新进程重新连接无 Keychain 密码框。
+- CLI 控制和真实 TUI detach/reattach 均测试默认路径；不能继续只向两个测试前端注入同一继承凭据，再宣称用户默认路径可用。
+- 不引入替代登录或人工凭据输入；本地控制能力不等于证明操作者是 Haisu，记录真实连接及已知成员来源。
+- 明确本地同用户信任范围；保持既有显式成员 channel / execution / live grant 的有效性检查，以及仓库合并、发布等独立授权规则。不将本次产品要求解释为 agent 可自主合并或扩大父 grant。
+- 不访问或清理用户已有钥匙串项目、不操作真实用户数据或活会话；历史研究证据保持原样。
+
+当前实施分支 `agent/fix-remove-keychain-flow`，基线 `b6d50a14ede2b91ccef18ec6b06c5a49506da442`。本条为已确认要求与实施范围，不是代码完成、当前用户安装已替换或新验收 PASS。M1 / #191 仍未退出；后续真实验证、PR 与未验证项在本节追加。
