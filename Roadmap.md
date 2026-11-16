@@ -3,6 +3,16 @@
 Status: **Accepted**（Haisu 2026-10-14 在 [viva#100](https://github.com/zuohaisu/viva/issues/100) 裁决接受，按 milestone 推进）· 基线：2026-10-06，`origin/main` @ 871a00a
 > **Provenance** — 由 [PR #64](https://github.com/zuohaisu/viva/pull/64) 的 evidence-driven roadmap 提案与主仓库发布/issue 记录综合而成；Wiki Roadmap 为 canonical 位置。PR #64 已于 2026-10-06 关闭、未合并（提案内容迁入本页），全文仅作背景。阶段编号不对应 npm minor 版本；现行宪章与 accepted ADR 继续约束实施。
 
+## 当前核对入口（2026-11-16 UTC，#203）
+
+以下是当前实现／渠道／验收状态，取代下文历史段落中的“open／未合并／未部署”现状用语；原 head、失败和当时 pending 证据保留，不反推 QA 或人工 PASS。**M1 和 M1 → M3 → M2 → M4 顺序不变。**
+
+- **main `dc7b974`** 已包含 PR #199（`b6d50a14`）、#200（`e6754e0`，无 Keychain）及 #202（`dc7b974`，统一 native 入口／领域命令）。native bare/workbench/open 共用 Herdr；legacy Host 只留 non-native 开发／历史检查与数据读取，不是 native fallback。默认 Cargo features 尚不启用 native，源码构建必须显式 `--features herdr-runtime`。
+- **公开稳定渠道**：GitHub Release/tag 与 npm 三包 latest 仍 `0.3.9`（tag `ab7feac`），不包含嵌入 Herdr 或 #200/#202。**内网 `0.3.10`** 是 `e6754e0` 加 owner 指定版本元数据覆盖，双架构真实安装与默认 PTY 证据见 [[Herdr-Viva-Integration]] §18.3，不包含 #202；不把这次安装证据转给新候选。
+- **行政状态与验收分开**：#191 已由 owner 于 2026-11-15 关闭，#187 仍 open。本页历史“#191 保持开放”不是当前 GitHub 状态；关闭不自动证明原单全部验收通过。P0/P1 已有实现，P2（成员 effects／脱敏）、P4（最终 tar/npm 许可组合）、P5（同一最终候选实装／人工 UI）未由本次文档工作完成；保留原门槛与来源，余项归属由 owner 收口，不擅自重开旧单。
+- **升级仍是缺口**：[#201](https://github.com/zuohaisu/viva/issues/201) 跟踪完整安装→运行态切换→客户端恢复及失败回退。旧→native 有降级 live PTY 导入；native→native 自动激活／重启恢复尚未完成，不能用文件替换、`--version` 或重连当作升级成功，也不能通过文档删掉已批准要求。
+- **文档收口**：[#203](https://github.com/zuohaisu/viva/issues/203) 修构建／安装／命令／更新矩阵、原生安全覆盖与历史架构说明，不改变产品行为、不发版、不操作用户会话。当前代码映射见 [[Transition-Record]] §5.1，集成快照见 [[Herdr-Viva-Integration]] §20，渠道见 [[Releases]]，升级见 [[CLI-Update-Validation]]。
+
 ## 路线目标
 
 North Star 以 [[Core-Thesis]] 为准（本页不另写一版）。路线层面的目标是：
