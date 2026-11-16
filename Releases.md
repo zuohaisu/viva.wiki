@@ -6,6 +6,10 @@
 
 **当前发布状态（2026-10-18 重新核对官方 registry 与 GitHub）**：npm latest 与最新 tag 为 `v0.3.9`；`@zuohaisu/viva` 与两个 darwin 平台包均为 0.3.9，latest 指向 0.3.9；GitHub Release `v0.3.9` 含 arm64 / Intel 两个 tarball 及各自 sha256，release workflow run `38936463533` 成功。`v0.3.9` tag 打在版本 PR [#170](https://github.com/zuohaisu/viva/pull/170) 的合并提交 `ab7feac` 上，因此不含其后才合入 main 的 PR #171。
 
+**渠道核对补充（2026-11-16 UTC，#203）**：重新读取官方 npm registry，wrapper/arm64/x64 三包 `latest` 均仍为 `0.3.9`；GitHub 最新 Release 仍为 `v0.3.9`，tag 指向 `ab7feaceacd6b94d39a287984469b233b7599379`。这是 legacy 运行时产物，不因 main 的 workflow 已切 native feature 就自动变成 Herdr 安装包。main `dc7b974` 已包含 #200 的无 Keychain 和 #202 的统一 native 入口／领域路由，但本轮没有发布该代码或更新任何用户安装。
+
+**内网 dev `0.3.10` 不是公开 stable release**：2026-11-16 owner 授权部署到 macair-server Tailnet `/viva/`，来源为 `e6754e0` + 仅 Viva 版本元数据覆盖，不是新 tag/npm/GitHub Release，**不含 #202**。真实双架构安装、文件 hash、默认 PTY/detach/reattach 证据见 [[Herdr-Viva-Integration]] §18.3 和 [#191 部署记录](https://github.com/zuohaisu/viva/issues/191#issuecomment-6923268402)。安装器没有切换用户正在运行的旧 native host；该完整升级缺口由 #201 跟踪。以上是既有证据的来源索引，不是 #203 新执行的部署、人工 UI 或真实用户数据迁移验收。
+
 **验收状态另列**：0.3.8、0.3.9 均未通过 Haisu 人工验收（[#156 最新结论](https://github.com/zuohaisu/viva/issues/156#issuecomment-6228120765)）。发布成功不是封板通过；main 后续修复不自动进入 0.3.9。当前收口见 #156 / [[Roadmap]]，不据此授权下一次发布。
 
 **现行发布路径**：PR #181 已合并。`v*` 标签只构建并创建 GitHub Release；npm 由人工运行 `npm-publish.yml`，指定已有 Release 的标签。该手动路径还没有真实发布运行证据（#180）；本次未执行发布。
