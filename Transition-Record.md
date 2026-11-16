@@ -4,7 +4,7 @@
 
 Status: **authoritative**（2026-09-27，取代本文 2026-09-27 早先的 Ticket Autopilot 过渡版本）。
 
-本文的 Python 与 Rust 未迁移说法是 2026-09-27/28 历史基线；Python 运行时现已退役，当前 Rust 状态见 [[V13-Python-Retirement]] / [[Roadmap]]。§12 保留当时的裁决来源。
+本文的 Python 与 Rust 未迁移说法是 2026-09-27/28 历史基线；Python 运行时现已退役。当前实现映射见 §5.1，交付与验收见 [[Roadmap]] / [[Herdr-Viva-Integration]]；§12 保留当时的裁决来源。§6 是逐次追加的复用记录，各行的“未接／open”只描述该实现轮，不能替代当前状态。
 
 本文记录两件事：**（A）** 仓库从 "Ticket Autopilot 作为保留子系统" 迁移到 "个人 AI 协作系统" 的边界变更；**（B）** 旧子系统的能力清点、复用点与退役清单。代码变更以本文为索引，[[ADR-0006]]–[[ADR-0010]] 是边界决策本身。
 
@@ -72,7 +72,9 @@ Viva 当时的真实依赖只有三处（外加一处文字引用）：
 - 旧决策以 Superseded + 原因保留（ADR 0001–0005）；
 - 被删除的文件在 git 历史与本文的记录中可追溯。
 
-## 5. 当前架构：`src/viva/`
+## 5. 历史架构：2026-09-27 Python `src/viva/`
+
+以下模块树、依赖方向及 §7 JSON 文件布局保留为历史快照，不是现行产品目录。Python 运行时已随 V13 退役；不要据此重建 `context.py` 或三份 JSON 配置文件（配置形态待决定仍见 #112）。
 
 ```text
 src/viva/
@@ -102,6 +104,25 @@ core       →  stdlib only
 ```
 
 **没有任何模块再依赖 `ticket_autopilot`。**
+
+### 5.1 当前 Rust/native 实现映射（#203，main `dc7b974`）
+
+这是代码映射，不取代 #149 的软件架构图评估交付，也不新增架构裁决。
+
+| 边界／事实 | 当前代码与位置 |
+| --- | --- |
+| 人的终端内的客户端 | `crates/viva/src/main.rs` 解析 Viva 命令；启用 `herdr-runtime` 后 bare/workbench/open 进入 `native_runtime.rs`，直接调用 `upstream/herdr/src/embedding.rs` 的 Herdr renderer，不执行外部 herdr binary |
+| 常驻宿主进程 | 同一 binary 的 `viva runtime server`；导入的 headless server 持有 native VT/PTY和两类 socket，客户端 detach 不结束宿主；自动启动复用原 detached-daemon |
+| 领域桥 | `native_runtime.rs` 实现 `DomainServices`；`native_runtime/cli.rs` 映射顶层控制、canonical workspace 与 durable events，复用 `tasks/`、`authority/`、`members/`、`workspaces/` 和 Store；不创建旧 Host 来复用领域逻辑 |
+| 权威状态 | `$VIVA_HOME/viva.db`：成员、绑定、Task/Execution、grant、知识及事件（实际路径由 `foundation/paths.rs` 定义）；harness 原始 transcript 保留自身来源，不拿 pane 屏幕猜任务完成 |
+| native runtime 文件 | `$VIVA_HOME/runtime/workbench/` 下的 config/session 与 `herdr.sock`、`herdr-client.sock`；`$VIVA_HOME/runtime-capability/owner-anchor` 为私有本地 capability。运行日志包括 `native-server.log`；capability 不证明 Haisu 本人在场，也不是同 UID OS 沙箱 |
+| 真实执行 | canonical prepare/confirm/LaunchSpec → 原生 pane root process/PID/start marker → canonical exit；member report 仍查真实进程绑定和 live grant；退出／done 报告不自动完成 Task |
+| 保留的旧实现 | `server/` 的 legacy Host/protocol、`terminal/` 的旧 PTY/handoff primitives、`tui/` 的旧 renderer/scene readers，服务 non-native 开发、固定旧 binary fixture、历史数据读取；不是 native 安装版的 UI fallback |
+| 独立会话宿主 | `harness/pi/` 和 `extensions/pi/` 为 Pi 上下文与工具集成；native 全成员 effects 尚未接通，不能把 SDK 注册或裸启动等同于真实 Pi 派发通过 |
+
+默认 Cargo features 仍编译 non-native 开发版本；`--release` 本身不启用 Herdr。native 源码构建需 `--features herdr-runtime`、嵌套 Rust pin `1.96.1` 和 Zig `0.16.0`；发布 workflow 已选该 feature，不代表公开稳定版 `0.3.9` 包含它。内网 `0.3.10` 只含 `e6754e0` 加 owner 版本覆盖，不含 #202。当前构建／命令和升级矩阵见主仓库 README 与 [[CLI-Update-Validation]]。
+
+原生 session metadata writer 直接序列化，不具备“所有持久文件一律脱敏且 0600”的通用保证；未接脱敏的 pane history 强制关闭。全入口成员 effects／落盘脱敏、native restart/reconcile、最终包和人工验收仍有差距。#191 在 GitHub 已 closed，不由行政状态推出这些全部 PASS；升级继续 #201，整体状态见 [[Roadmap]] 的 #203 当前核对。此次记录不重开旧单、不改变 M1 退出门。
 
 ## 6. 每个新组件：先查已有能力，再补真实缺口
 
@@ -145,7 +166,7 @@ core       →  stdlib only
 
 候选复用的固定源码与耦合证据见 [Orca reuse audit](Research-Orca-Reuse-Audit)，实现与运行均待验收。
 
-## 7. 持久状态：`~/.viva/`
+## 7. 历史持久状态：2026-09-27 Python `~/.viva/`
 
 ```text
 ~/.viva/
