@@ -2,7 +2,34 @@
 
 # CLI update — plan and validation
 
-## Scope and reuse
+## Current applicability (#203, 2026-11-16 UTC)
+
+This page's original plan, v0.2.1 preflight and failures below are **historical
+validation records**, not current command or package guarantees. The initial
+“no automatic restart” statement was superseded for compatible legacy hosts by
+v0.3.3 / PR #71; it is not proof of native runtime activation today.
+
+At main `dc7b974`, installation still uses GitHub Releases or npm latest, not
+the internal Tailnet channel. The executable-only standalone replacement does
+not itself migrate the domain database. Activation has these distinct cases:
+
+| Running host / target | Actual capability |
+| --- | --- |
+| No running host | Install only; do not start a host. |
+| Compatible legacy → legacy | Existing updater/S3 live handoff can carry terminals; `--no-restart` skips it. |
+| Compatible legacy → native | Native workbench startup can receive the protocol-2 PTYs and retire the legacy host after adoption; import loses the fields listed in [[Herdr-Viva-Integration]] §16. This is not a promise that every old updater/installer performs that transition. |
+| Native → newer native | `update/mod.rs::restart_running_server` reports installed files but does not activate a new host. Native `server-restart` refuses. A reconnect or installed `--version` is not runtime-upgrade evidence. |
+
+[#201](https://github.com/zuohaisu/viva/issues/201) requires a complete upgrade:
+automatic runtime switch, readiness/target-build verification, client recovery,
+concurrency/failure handling and rollback evidence. This is an outstanding
+requirement, not canceled by documenting today's limitation. Do not stop user
+live work as part of a documentation check. Current source build/routing is in
+the repository README, channel provenance in [[Releases]], overall scope in
+[[Roadmap]]. #203 changes documentation only and does not rerun the old release
+or upgrade acceptance below.
+
+## Original scope and reuse (2026-10-01)
 
 Add explicit `viva update` and read-only `viva update --check`. Reuse the
 existing GitHub release artifacts/checksums and npm wrapper/platform packages;
