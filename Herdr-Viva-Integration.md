@@ -430,3 +430,33 @@ Linux `macair-server` 的 `/var/lib/viva-install/channel.json` 已原子切换�
 两台真机用线上原样安装器经真实 Tailnet HTTPS 先安装旧版、通过 staging 地址升级新版、切换后再从正式 `/viva/` 地址安装 `0.3.10`；逐项验证全部文件 hash／权限、wrapper、旧二进制备份、安装器不写指定 VIVA_HOME。安装后二进制的 canonical default PTY probe 两架构均 passed：真实裸启动、独立 pause/resume、detach／fresh-process reattach、同一 host、保留 shell 状态、没有认证注入，`credential_store_imports=[]`。仅操作私有 fixture，测试 host 按 PID／出生标识／argv 清理，不停止或升级用户活 runtime。Serve 的 `/viva/` 和既有 `:8443` 路径均保持 tailnet only，Funnel 未启用，发布锁已核实释放。
 
 回退通道可用已核验的 `/var/lib/viva-install/channel.json.pre-0.3.10-e6754e04-20261116T165021Z`（SHA-256 `9cb3367e7e982f218a1609c95abc879067c775f4605211114dab25cb6a031bb0`）；安装器也有同后缀备份。恢复 manifest 不会回退已安装客户端或数据库。主证据位于执行机器 `/Users/hzuo/.hermes/profiles/oliver/cache/scratch/viva-publish-0310-20261116T165021Z/`（server receipt、两架构安装／PTY JSON）；前述空行解析、0755 fixture、Python 3.9 哈希 API 误用均为失败经历，不计为通过；最终使用兼容脚本与 0700 fixture 验收。README 仍有旧 Keychain 描述，未在分发包里私改文档；人工视觉、真实用户数据迁移、完整许可证审查未完成，不能据此次通道发布宣布 M1 或 #191 已退出。
+
+## 19. 2026-11-16 UTC：P1 原生入口与领域命令收口（PR #202，待 QA／合并）
+
+Haisu 同意将 P0–P5 记录到 [#191 固定进度评论](https://github.com/zuohaisu/viva/issues/191#issuecomment-6923508186)，并授权当前 dev 先完成 P1；P2/P3/P4 的工程部分可在接口约定后并行，P5 最终验收依赖稳定候选。Haisu 已安装内网 0.3.10 并确认打开无 Keychain；沿用 §18.3 的实际双架构安装证据，不重复部署，也不将它升级为本次新代码的安装验收。
+
+[PR #202](https://github.com/zuohaisu/viva/pull/202) 从已合并 #200 的 `e6754e0` 开始；代码提交 `9937a1584a72c2c096f7c042b1c5c7098c8a54c2`，证据 head `a0ea3217825c7dbb0df1666c51b47b46fccc4cd3`。这是 **native 安装产物的 P1 开发交付**，不是 #191 全单完成或已安装的新版本。
+
+### 19.1 已接与保留
+
+- native 构建下 `viva` / `viva workbench` / `viva open <path>` 使用同一 Herdr renderer。`open/workspace` 复用 canonical Navigation 注册与选择，`.code-workspace` 的 tasks 等字段只作数据；新宿主用 Herdr 已有 detached-daemon 设置，不留在客户端的控制终端/session。
+- 顶层 `server/start/status/dispatch/terminals/stop-terminal/pause/resume/shutdown` 接现有 native API。dispatch 仍经 live grant、intent、实际 pane/PID 确认；replay 只从当前 binding 补 live terminal locator。普通无 execution binding 的 shell 不由 `stop-terminal` 猜测停止。
+- `brief/create-task/create-project/grant/result/events` 复用原领域/store 能力，不再被 blanket legacy-host gate 拦住。live native 写入检查 controller capability 并拒绝已知成员上下文；events 复用同一 durable feed query，不启动旧 Host 或应用迁移。
+- raw `server.stop` 也经过 controller gate，并在 App 的既有串行队列中先结算 owned execution pane 再退出；不能走 standalone 的提前停止 fast path。退出与 report done 均不完成 Task。
+- 未接通的 member/agent/terminal/scene/plugin/sync/recovery、remote bridge 和 `server-restart` 明确拒绝；有 store 时留固定拒绝事件，不启动旧 Host。成员自主操作为 P2，native 升级／恢复为 P3。
+- P1 不宣称删除全部旧源码：non-native 开发构建、历史检查链与 legacy 数据/协议读取仍保留。native 安装产物没有旧 UI 入口；跨底座 fixture 使用固定 `e6754e0` 的真实 non-native binary，不加产品 legacy bypass。默认 Cargo feature 切换和完整 native root workspace 尚未宣称完成。
+- README 修正过期 Keychain 描述与路由限制；不改版本、依赖 pin、素材或 frozen endpoint codec。新增 JSON workspace method/schema 是 additive。
+
+### 19.2 实际证据，不替代独立 QA
+
+本地是 **Intel MacBookPro14,3 / macOS 13.7.8 / x86_64**，不是 MacBook Air 或 ARM 新候选验收。固定原 Zig 0.16.0，native/imported Rust 1.96.1、root stable 1.95.0。
+
+- 固定原提交 native binary SHA-256 `f1b0931433b18683679fc72f8782f303efa2c4030c690926536a8601f8fd2a37`：真实 native host 活着时，顶层 status 因 legacy 路由拒绝、exit 1。修复后相同场景及 CLI 实测通过。
+- native 八 targets **42 passed / 0 ignored**（5 项新 public CLI 场景）；native module **25 passed**；完整 default workspace **47 targets / 625 passed / 1 ignored**，使用进程局部 Git master 配置、串行测试；完整 imported nextest **3726 passed / 12 skipped**。
+- native/imported/default clippy、两套 fmt、diff check 通过；schema 官方生成／freshness 通过；audit **26 passed**；真实 native binary 的 Pi typecheck 与 **40 tests** 通过。
+- 同一不可变候选 SHA-256 `515c5e2a98a42e36379716b271a6b25668077cc8229335528131fc0d6d52cb53` 的 bare/workbench/open/legacy-live 四份真实 PTY packet 均 passed，未注入 frontend credential；detach exit0、同 host、新进程 reattach 保留 shell 状态。open 额外验证物理 shell cwd、host 独立 session、原 workspace 文件未改且已选中；legacy host 实际交接后退出，仍标记 degraded import。
+- 原始证据：`research/herdr-191/p1/validation.json`、lossless gzip 日志、packets、20 个 source hashes 和 evidence hashes。旧 Git main fixture 失败在固定 baseline 复现；screen blocked 观测超时根因未确定；自定义 target 路径触发旧 update fixture 假设、若干新 fixture 路径/权限/brief/邻居假设错误及 clippy 失败均保留，没有弱化断言或 skip。宽松 sk-pattern 命中实际为 fixture task UUID，已显式检查并记录；有限扫描不是全面 secret clearance。
+
+当前 [CI 43924475865](https://github.com/zuohaisu/viva/actions/runs/43924475865) 正在执行，**不是 PASS**；独立 QA 尚未完成。ignored/skipped 项不是通过。未执行新候选 ARM/Linux/Windows SDK、完整 just check、最终包/安装、用户数据迁移或人工 UI；npm ci 报现有 3 项依赖漏洞，未改 lockfile 或自动修复。P0 的同 UID 本地信任范围继续有效，不声称人类在场或 OS 沙箱。
+
+下一步：独立 QA 审 PR #202 当前 head，owner 决定合并；dev 核对 CI 并修本任务失败。P2–P5 保留在固定进度评论，#191/#187/M1 不关闭；无用户安装／活会话、Keychain、版本、发布或 worktree 生命周期操作。
