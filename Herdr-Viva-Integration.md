@@ -460,3 +460,19 @@ Haisu 同意将 P0–P5 记录到 [#191 固定进度评论](https://github.com/z
 当前 [CI 43924475865](https://github.com/zuohaisu/viva/actions/runs/43924475865) 正在执行，**不是 PASS**；独立 QA 尚未完成。ignored/skipped 项不是通过。未执行新候选 ARM/Linux/Windows SDK、完整 just check、最终包/安装、用户数据迁移或人工 UI；npm ci 报现有 3 项依赖漏洞，未改 lockfile 或自动修复。P0 的同 UID 本地信任范围继续有效，不声称人类在场或 OS 沙箱。
 
 下一步：独立 QA 审 PR #202 当前 head，owner 决定合并；dev 核对 CI 并修本任务失败。P2–P5 保留在固定进度评论，#191/#187/M1 不关闭；无用户安装／活会话、Keychain、版本、发布或 worktree 生命周期操作。
+
+
+## 20. 日常 CI 精简与手动完整检查（2026-11-17，#204）
+
+**Owner 已批准，实施分支待 CI／QA／合并**。Haisu 在本次会话明确要求 alpha 前阶段优先反馈速度，批准“日常必要检查 + 手动完整检查”，并要求独立 worktree 实现。来源：[issue #204](https://github.com/zuohaisu/viva/issues/204)。本节修正的是后续检查频率，不删除 §7–§19 或历史失败／PASS／pending 的证据，也不改变 M1 阶段或退出要求。
+
+调查基线为 [CI 43924475865](https://github.com/zuohaisu/viva/actions/runs/43924475865)：native-runtime 25m22s；两轮 native/imported Clippy 合计 9m21s；imported 全量测试步骤 8m02s，其中测试执行 255.808s、其余主要为编译。3726 passed、12 skipped；skipped 不算通过。缓存约 365MB 完全命中仍重编 workspace 源码。抽查 10 次成功 native job，中位数约 22m32s、范围 17m36s–36m25s；不是所有历史 CI 的总体统计。
+
+批准的实施策略：
+
+- PR／main push：保留 Linux Rust fmt/clippy/tests、acceptance tooling、Pi 类型检查和真实 CLI 契约、native admission/execution/control/CLI/worker binding 核心集成测试，以及一次真实启动／PTY／detach／新进程 reattach 冒烟。Pi 的真实 host 加载已包含在 npm test，不再单独重复运行。
+- CI 手动 **Run workflow**（`gh workflow run ci.yml --ref <branch>`）：在日常检查基础上运行 native/imported Clippy、imported 完整 nextest／维护脚本、历史旧版二进制升级／兼容／故障矩阵及 legacy 继承。修改 imported 源码／依赖或升级／迁移逻辑时专项运行；没有定时任务，不删除测试或削弱断言。
+- 纯 `.md` diff：workflow 仍触发并检查 diff，产品 jobs 不运行；手动完整入口不受文档分流影响。PR 按 merge-base 计算自身改动，push 按 before/head；代码删除或改名为 Markdown 仍运行产品检查。
+- 执行配置以仓库 `.github/workflows/ci.yml` 为准；本地提交前检查和独立 QA／owner merge 权限保持原规则。遗漏或移出日常的项目标为未运行，不能据日常 CI 绿色宣称完整验证通过。
+
+预期目标 5–8 分钟只是优化目标，尚无本实现的真实 CI 时间证据。[PR #205](https://github.com/zuohaisu/viva/pull/205)，head `3c65ba9`，已同步 main `dc7b974` 的 #202 新 native 契约；相对 main 只修改 workflow 和 AGENTS.md。静态 actionlint、9 个临时 Git 分流场景，以及完整入口保留原命令的比对已通过。[PR CI 43931602584](https://github.com/zuohaisu/viva/actions/runs/43931602584) 已通过 changes 6s、acceptance-tools 63s、Pi 73s、Rust 140s；native 尚未分配 runner，不能声明完整 CI 通过或给出 native 优化后的耗时。手动完整运行、独立 QA、owner 合并仍待记录。相关迁移／复用记录见 [[Transition-Record]]；交付和后续证据集中于 [#204](https://github.com/zuohaisu/viva/issues/204)。

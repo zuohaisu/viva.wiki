@@ -202,3 +202,8 @@ core       →  stdlib only
 这是对 §6 复用表与当前工作台组合路径的**补充**，不改写早期迁移证据。#11/#14/#44/#46 已提供注册、PTY、pane 树与状态来源；[#74](https://github.com/zuohaisu/viva/issues/74)–[#77](https://github.com/zuohaisu/viva/issues/77) 补文件组合入口、每 worktree tabs/layout、agent-only 状态定位，以及终端样式/输入/几何投影。先复用 vt100/成熟 adapter，只有阻断性缺口被证据确认才替换；不重建常驻 server。这是 2026-10-06 的复用与缺口记录；#74–#77 现已由 PR #106 / #111 / #125 / #126 交付关闭。当前实现状态见 [[Workbench-Navigation]] §5；旧人工验收失败与后续 #156 收口见 [[Roadmap]]，不再把本段作为尚待实施的排程。
 
 > 状态维护（2026-10-18，[#186](https://github.com/zuohaisu/viva/issues/186)）：依据实时 issue / PR / 合并与既有验收记录修正过期状态；本轮未运行产品测试或真实验收，历史证据不升级为当前 PASS。
+
+
+## 2026-11-17 CI 检查频率修订（#204）
+
+Haisu 已批准 alpha 前阶段精简日常 CI，以更短反馈时间支持当前 M1 开发。复用现有 GitHub Actions workflow／Git diff／测试和真实 PTY probe，仅用事件条件区分 PR/main 日常检查与手动完整检查；没有新增调度平台或删除测试。完整 imported／native lint 与历史迁移矩阵转为手动，核心执行归属／授权／生命周期仍日常运行，文档 diff 不启动产品测试。实施尚待 PR CI／QA／owner merge，5–8 分钟为目标、非已验证结果。策略、调查样本与未验边界见 [[Herdr-Viva-Integration]] §20 / [#204](https://github.com/zuohaisu/viva/issues/204)。本修订不改变 M1 里程碑，不重写既有验收记录。
