@@ -476,3 +476,16 @@ Haisu 同意将 P0–P5 记录到 [#191 固定进度评论](https://github.com/z
 - 执行配置以仓库 `.github/workflows/ci.yml` 为准；本地提交前检查和独立 QA／owner merge 权限保持原规则。遗漏或移出日常的项目标为未运行，不能据日常 CI 绿色宣称完整验证通过。
 
 预期目标 5–8 分钟只是优化目标，尚无本实现的真实 CI 时间证据。[PR #205](https://github.com/zuohaisu/viva/pull/205)，head `3c65ba9`，已同步 main `dc7b974` 的 #202 新 native 契约；相对 main 只修改 workflow 和 AGENTS.md。静态 actionlint、9 个临时 Git 分流场景，以及完整入口保留原命令的比对已通过。[PR CI 43931602584](https://github.com/zuohaisu/viva/actions/runs/43931602584) 已通过 changes 6s、acceptance-tools 63s、Pi 73s、Rust 140s；native 尚未分配 runner，不能声明完整 CI 通过或给出 native 优化后的耗时。手动完整运行、独立 QA、owner 合并仍待记录。相关迁移／复用记录见 [[Transition-Record]]；交付和后续证据集中于 [#204](https://github.com/zuohaisu/viva/issues/204)。
+
+## 21. Native 协作升级与安装事务首段（#201，PR #206，未完成整单）
+
+[PR #206](https://github.com/zuohaisu/viva/pull/206)，head `f825b6e7c8f73470b0611895c496ef214acaeb44`，在指定 `native-runtime` worktree 开发，已整合 #202 与 #205 的 main `52f23cc`。这是对既有升级记录的**扩展**，不是把历史冷恢复或 fd handoff 的通过转成当前全部升级通过；M1、#191 与 [#201](https://github.com/zuohaisu/viva/issues/201) 均未退出。
+
+- 复用 Herdr 原 fd/prepared/commit/rollback、App 串行队列、endpoint supervisor、Viva 本地 capability/OS peer 与出生身份、exact-schema Store。新增 glue 只负责 owner admission、启动时构建 hash、安装归属、接管后核验及失败分类；不造进程管理平台。没有 SSH 时的旧前端原本在 handoff 通知后退出，本轮复用已有 supervisor 支持本地 workbench 重连。现有前端代码不 reload，仅兼容协议重新协商。
+- 线上 installer 原文经只读取得，SHA-256 与 #201 一致；其派生实现纳入 `packaging/install.sh`，保留 HTTPS/channel 来源，补 Mach-O CPU/checksum、备份、预检、激活、并发锁和可确认的文件回退。没有 runtime 就不启动 daemon；回退前必须确认原 generation 仍实际服务，提交后结果不明则保留目标文件/备份并报错。目录备份不是数据库备份；没有 DB migration/restore。`viva update` 激活失败改为非零，未偷接 dev 源。
+- **兼容限制仍是未完成项**：线上 0.3.10 及更早 native host 没有协作协议，在替换文件前拒绝；本 PR 没有把这些活实例自动升级。活 canonical member execution/credential 转移未接，提前拒绝且不打断旧任务；shell background job 不冒充 AI agent transfer。native npm 拒绝；稳定 GitHub 入口虽共享 activation helper，但尚无 dev installer 的完整自动文件回退事务。
+- 实测：固定 `e6754e0` 的真实 native 旧进程，经原线上 installer 在隔离 HTTPS fixture 重现文件更新而 host 不变；该本地 source build 为 0.3.9，未套用 owner 内网 0.3.10 版本覆盖。ARM64 安装入口验证新/重复安装不启 daemon、兼容 protocol-1 开发构建的实际 host/hash/旧 host 退出、原前端 I/O、shell variable/background job、detach/fresh reattach。下载/校验/平台失败、并发、跨 home/安装拒绝、receiver readiness 失败后旧二进制与旧 runtime 服务恢复均通过。旧开发前端可能暂留已退出 host 的 zombie 等待父进程 reap，packet 如实区分，不称活 host。
+- default workspace **625 passed / 1 ignored**（串行重跑）；native module **25 passed**，九个 native targets **47 passed**；imported **3726 passed / 12 skipped**；三套 clippy、两套 fmt、脚本语法与 diff 检查通过。ignored/skipped 没有执行证据。早先 default 两线程 idle reconnect 的 InvalidInput 原因未定，失败保留。完整 native-feature 根 suite 在既有 legacy_migration 调旧 `terminal create` 测试失败，同一测试在未修改 `dc7b974` archive 原样复现；未删断言或 skip，不写 full-native 根套件通过。
+- 原始 packet、命令与成功/失败日志：[research/herdr-201/upgrade](https://github.com/zuohaisu/viva/tree/f825b6e7c8f73470b0611895c496ef214acaeb44/research/herdr-201/upgrade)。这些是 source-built validation archives，不是最终发布包。Intel 真机最终安装、用户数据迁移、人工视觉和独立 QA pending；线上 installer/用户 runtime 未操作，无 Keychain、应用认证预注入、版本修改、发版或自合并。
+
+当前 [daily CI](https://github.com/zuohaisu/viva/actions/runs/43940982301) 与 [手动 full CI](https://github.com/zuohaisu/viva/actions/runs/43940978118) 均已触发，尚未取得结果，不称 PASS。后续由独立 QA 审当前 head、owner 决定合并；#201 保留未完成验收。
