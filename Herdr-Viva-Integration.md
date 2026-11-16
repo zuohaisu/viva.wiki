@@ -415,3 +415,18 @@ Haisu 的最终指令是：“把 keychain 有关的流程通通都去掉，我�
 冻结 diff 的预提交审查确认：fresh frontend 取得 host A snapshot 后，若 host 已重启为 B 并原子发布 B capability，`load_runtime` 会以 PermissionDenied/stale_owner_anchor 拒绝 expected A；`embedding::owner_credential` 在读取阶段只重试 NotFound，因此直接退出而非走认证响应中的 stale-owner 恢复。endpoint supervisor 还可能据 PermissionDenied 进入 Attention。此时仅有静态因果确认，不冒充已运行的真实事故或测试复现；此前的同 host reattach / 顺序文件轮换测试没有覆盖该交错。
 
 [PR 评论](https://github.com/zuohaisu/viva/pull/200#issuecomment-6862124780) 与 [#191 记录](https://github.com/zuohaisu/viva/issues/191#issuecomment-6862125384) 已明确暂勿合并，修复在同一分支推进：先确定性 RED，再仅在确认 live incarnation 改变时有界恢复，并继续拒绝不安全存储、畸形数据和未变化的错误凭据；CLI 同类入口一并核查。存储 write/sync/rename 故障的启动级覆盖是额外未验建议，不当作已复现缺陷。没有撤回无 Keychain 要求、没有部署或自行合并；旧 head 的通过证据仍只证明原覆盖范围。
+
+### 18.3 内网 0.3.10 已发布（2026-11-16 UTC；部署验收，不是 npm release）
+
+本节补充／取代上文的“未合并／未部署”当前状态，历史失败和旧 head 证据保留。Haisu 已合并 PR #200；main commit 为 `e6754e045798e0389f270fcf3934ab84b9d119f8`，[main CI 43686575364](https://github.com/zuohaisu/viva/actions/runs/43686575364) 的四项 job 均成功。按本次明确授权，在两个架构各自的 detached worktree 中仅覆盖 `crates/viva/Cargo.toml` 与 Cargo.lock 的 Viva 版本 `0.3.9 → 0.3.10`；相同版本补丁 SHA-256 为 `afc3f79acf920215343d2e8154b74503c351b1d4c98e3b72adf3a0cd5f7776f6`。不是源码原样构建，没有 npm、tag、GitHub Release 或仓库版本提交；NOTICE 如实记录来源和覆盖。
+
+Linux `macair-server` 的 `/var/lib/viva-install/channel.json` 已原子切换到 dev `0.3.10`，两架构均是该源码提交。manifest SHA-256 `b8fdd85723a9db4dadc8fbb7b66aba414b9c057ed23f716cbf8beb1ad37f1a5f`；线上 install.sh 保持原样，SHA-256 `d35de885721ee4e237d3a670b116aaee2397ab68cd974ba191d68c1de3b68dca`。旧包保留，新包独占创建、不覆盖：
+
+| 架构 | tar.gz SHA-256 | 安装后二进制 SHA-256 |
+| --- | --- | --- |
+| macos-arm64 | `862c289bcabe8ff9640d7d8a5993fa7f879ab1876bed930abee6b34b3d329b56` | `eaf804e9b46a5f582354c52d73d088bc9efacafcebf98650e7fb8f6fa07db699` |
+| macos-intel | `e7915ac103af987ee6a78556234ed1ad9abc5c1027f7dedc482d7391d39364df` | `cffcb212be3c6cba481899ae0fee29c6104f692843d7f87a99fa361efbf3e36e` |
+
+两台真机用线上原样安装器经真实 Tailnet HTTPS 先安装旧版、通过 staging 地址升级新版、切换后再从正式 `/viva/` 地址安装 `0.3.10`；逐项验证全部文件 hash／权限、wrapper、旧二进制备份、安装器不写指定 VIVA_HOME。安装后二进制的 canonical default PTY probe 两架构均 passed：真实裸启动、独立 pause/resume、detach／fresh-process reattach、同一 host、保留 shell 状态、没有认证注入，`credential_store_imports=[]`。仅操作私有 fixture，测试 host 按 PID／出生标识／argv 清理，不停止或升级用户活 runtime。Serve 的 `/viva/` 和既有 `:8443` 路径均保持 tailnet only，Funnel 未启用，发布锁已核实释放。
+
+回退通道可用已核验的 `/var/lib/viva-install/channel.json.pre-0.3.10-e6754e04-20261116T165021Z`（SHA-256 `9cb3367e7e982f218a1609c95abc879067c775f4605211114dab25cb6a031bb0`）；安装器也有同后缀备份。恢复 manifest 不会回退已安装客户端或数据库。主证据位于执行机器 `/Users/hzuo/.hermes/profiles/oliver/cache/scratch/viva-publish-0310-20261116T165021Z/`（server receipt、两架构安装／PTY JSON）；前述空行解析、0755 fixture、Python 3.9 哈希 API 误用均为失败经历，不计为通过；最终使用兼容脚本与 0700 fixture 验收。README 仍有旧 Keychain 描述，未在分发包里私改文档；人工视觉、真实用户数据迁移、完整许可证审查未完成，不能据此次通道发布宣布 M1 或 #191 已退出。
