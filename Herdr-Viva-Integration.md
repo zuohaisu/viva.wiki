@@ -1,6 +1,6 @@
 # Herdr → Viva：#191 接口与切换规格
 
-Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Haisu 在本会话明确确认“那么3个裁决都确定了”：§4A 命令分组、§4B 按其修订自动接续旧 session 后关闭旧版、§4C 未安全接通的操作拒绝且不绕旧工作台。此批准解除这三项契约的规格待批准状态，不等于具体 Rust 接口已验证或本单完成。2026-10-31；实施 issue [#191](https://github.com/zuohaisu/viva/issues/191)，父任务 [#187](https://github.com/zuohaisu/viva/issues/187)。路线本身已批准；本页不重新申请“是否使用 Herdr 源码”，本页记录已确认契约及其实施/验收边界。架构边界仍见 [[ADR-0011]]、[[ADR-0012]]、[[ADR-0007]]；当前阶段见 [[Roadmap]]。
+Status: **三项公开契约 Accepted；实现／渠道／验收的当前核对见 §22（#203）**。#191 已 closed，不等于全部验收 PASS；§1–19 保留各轮规格与证据快照，其中 open／待合并用语不作当前状态。Haisu 在本会话明确确认“那么3个裁决都确定了”：§4A 命令分组、§4B 按其修订自动接续旧 session 后关闭旧版、§4C 未安全接通的操作拒绝且不绕旧工作台。此批准解除这三项契约的规格待批准状态，不等于具体 Rust 接口已验证或本单完成。2026-10-31；实施 issue [#191](https://github.com/zuohaisu/viva/issues/191)，父任务 [#187](https://github.com/zuohaisu/viva/issues/187)。路线本身已批准；本页不重新申请“是否使用 Herdr 源码”，本页记录已确认契约及其实施/验收边界。架构边界仍见 [[ADR-0011]]、[[ADR-0012]]、[[ADR-0007]]；当前阶段见 [[Roadmap]]。
 
 ## 1. 已确认的起点，不回写历史
 
@@ -10,7 +10,9 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 - 原始 Herdr 来源 `e35f3937b0efe40ec0dab675709c68e1d8e8c9e6`，导入 subtree `98b3f4ed3ae4c238f3267fb22c5920256571e308`；原始 binary / PTY / notices 证据仍在 `research/herdr-190/`。B 的修改不得把该历史证据改写成新集成产物的证据。
 - 原始 UI 人工视觉仍 `HUMAN_VISUAL_REVIEW_PENDING`；owner 关闭 A 不等于人工视觉 PASS。#191 的实际安装和人工 UI 是本单独立验收门。
 
-## 2. 只读核对到的实际接口
+## 2. 初始规格轮只读核对到的接口（历史基线）
+
+本表是开始 B 之前的代码形状，不是当前 main；后续实现见 §8–19，当前映射见 [[Transition-Record]] §5.1。
 
 | 当前代码 | 实际职责 | B 的最小接点 |
 | --- | --- | --- |
@@ -99,7 +101,9 @@ Status: **三项公开契约 Accepted；#191 实施中，整单未验收**。Hai
 | 脱敏 | 分块 secret、audit、日志、恢复文件、错误路径 | 原字节交互与落盘分别检验；不能只 grep 一个最终日志 |
 | 新产物与工具调用 | 真实 `viva` CLI、Pi extension/host、help/version、release archive 与安装器验收 | stub、同版本号和绿色旧 CI 均不证明新底座 |
 
-## 6. 构建、通告与实际安装的缺口
+## 6. 初始规格轮的构建、通告与实际安装缺口（历史基线）
+
+以下是当时的差距清单，不代表当前 workflow 仍只构建旧根 workspace；现行实现与剩余包义务见 §22。
 
 读到的 `.github/workflows/release.yml` 只执行 root `cargo build`，包内只复制 Viva LICENSE/README/Pi；当前 `.github/workflows/ci.yml` root suites 加 source inventory，不构建 nested Herdr。这两条都必须改，不能以现有绿色 CI 放行 B。
 
@@ -387,7 +391,7 @@ QA 第二轮在 `28f8552` 复现：一个不属于 host/execution descendant 的
 - 成员进程若主动运行 owner CLI，在 macOS 上可能触发 Keychain 提示；拒绝提示即得到 `owner_anchor_missing` 拒绝。用户批准提示属于用户在场授权，不是成员自行获得 capability。
 - 未 merge、未 approve、未改版本、未打 tag、未发布；#191 仍开放，等待独立 QA 对新 head 的结论与 Haisu 的安装/UI 验收。
 
-## 18. 2026-11-14 移除全部 Keychain 流程（已实现于 PR #200，未合并／未部署）
+## 18. 2026-11-14 移除全部 Keychain 流程（初轮状态；合并／部署见 §18.3）
 
 Haisu 的最终指令是：“把 keychain 有关的流程通通都去掉，我不需要这个流程。即便我要达到某个目的，我也不会通过keychain这个流程来达到我的目的。”此前同时明确允许 AI 控制 Viva，并否决把个人电脑的日常启动变成登录流程。本要求取代 §17 对 Keychain / 用户在场确认的产品选择，不删除或改写 §17 的历史复现与测试来源。原始需求和实施记录见 [#191 最新指令](https://github.com/zuohaisu/viva/issues/191#issuecomment-6861351266)。
 
@@ -431,7 +435,7 @@ Linux `macair-server` 的 `/var/lib/viva-install/channel.json` 已原子切换�
 
 回退通道可用已核验的 `/var/lib/viva-install/channel.json.pre-0.3.10-e6754e04-20261116T165021Z`（SHA-256 `9cb3367e7e982f218a1609c95abc879067c775f4605211114dab25cb6a031bb0`）；安装器也有同后缀备份。恢复 manifest 不会回退已安装客户端或数据库。主证据位于执行机器 `/Users/hzuo/.hermes/profiles/oliver/cache/scratch/viva-publish-0310-20261116T165021Z/`（server receipt、两架构安装／PTY JSON）；前述空行解析、0755 fixture、Python 3.9 哈希 API 误用均为失败经历，不计为通过；最终使用兼容脚本与 0700 fixture 验收。README 仍有旧 Keychain 描述，未在分发包里私改文档；人工视觉、真实用户数据迁移、完整许可证审查未完成，不能据此次通道发布宣布 M1 或 #191 已退出。
 
-## 19. 2026-11-16 UTC：P1 原生入口与领域命令收口（PR #202，待 QA／合并）
+## 19. 2026-11-16 UTC：P1 原生入口与领域命令收口（PR #202 开发交付快照；合并现状见 §22）
 
 Haisu 同意将 P0–P5 记录到 [#191 固定进度评论](https://github.com/zuohaisu/viva/issues/191#issuecomment-6923508186)，并授权当前 dev 先完成 P1；P2/P3/P4 的工程部分可在接口约定后并行，P5 最终验收依赖稳定候选。Haisu 已安装内网 0.3.10 并确认打开无 Keychain；沿用 §18.3 的实际双架构安装证据，不重复部署，也不将它升级为本次新代码的安装验收。
 
@@ -489,3 +493,22 @@ Haisu 同意将 P0–P5 记录到 [#191 固定进度评论](https://github.com/z
 - 原始 packet、命令与成功/失败日志：[research/herdr-201/upgrade](https://github.com/zuohaisu/viva/tree/f825b6e7c8f73470b0611895c496ef214acaeb44/research/herdr-201/upgrade)。这些是 source-built validation archives，不是最终发布包。Intel 真机最终安装、用户数据迁移、人工视觉和独立 QA pending；线上 installer/用户 runtime 未操作，无 Keychain、应用认证预注入、版本修改、发版或自合并。
 
 当前 [daily CI](https://github.com/zuohaisu/viva/actions/runs/43940982301) 与 [手动 full CI](https://github.com/zuohaisu/viva/actions/runs/43940978118) 均已触发，尚未取得结果，不称 PASS。后续由独立 QA 审当前 head、owner 决定合并；#201 保留未完成验收。
+
+## 22. #203 当前代码／文档／验收核对（2026-11-16 UTC）
+
+这是对以上历史段落的**状态修正与当前索引**，不重新批准架构、不改写旧测试或 QA。代码固定为 main `dc7b974ec79a3f87f19bf26f5f17f0c23659cb03`：PR #199 已合并 `b6d50a14`，#200 已合并 `e6754e0`，#202 已于 2026-11-16T18:38:32Z 合并 `dc7b974`。#191 在 GitHub 已由 owner 于 2026-11-15 关闭；本页更早的“open／待合并／未部署”仅保留为当时状态，不用 issue 关闭或合并反推独立 QA／最终安装／人类视觉 PASS。#187 仍 open，M1 未退出。
+
+| 当前声明 | 源码／实际证据 | 边界或后续 |
+| --- | --- | --- |
+| native entry 与领域路由已接 | `main.rs` feature 分支、`native_runtime/cli.rs`、§19 的真实 binary/PTY 证据；#202 已合并 | 裸 Cargo default 仍编译 legacy；native 不回退旧 UI。不继承旧绿色结论到任意新包 |
+| 无 Keychain 本地控制 | `native_runtime/owner_anchor.rs` 私有 runtime 文件和 process-bound admission；#200/§18.3 | 不证明人类在场、不防同 UID 任意程序读取同账号文件；显式成员请求仍须 live grant。历史 Keychain 方案已 superseded |
+| 顶层 native 控制可用 | `server/start/status/dispatch/terminals/stop-terminal/pause/resume/shutdown`，store-only 领域操作与 canonical workspace | `stop-terminal` 只操作本 host 绑定 Execution 的 pane；普通 shell 不猜测停止。未接通 agent/terminal/scene/plugin/sync/recovery/handoff/server-restart 仍拒绝 |
+| 可从兼容旧 Host 继承 | `legacy_import.rs` + 原 handoff protocol 2，§16 和 §19 固定旧 binary 测试 | 活 PTY/PID 及部分屏幕保留，但 cwd/layout/terminal id/agent/worktree 等为降级；不是 native→native 自动升级 |
+| native→native 运行态升级未完成 | `update/mod.rs::restart_running_server` 对 native 只提示磁盘安装完成、旧宿主仍运行；server-restart 拒绝 | #201 负责完整安装、自动切换、新 host 就绪、客户端恢复、并发与失败回退；需求不降级为用户手停 |
+| 脱敏并非全出口覆盖 | `embedding::constrain_config` 强制关闭 pane history；`persist/io.rs` 直接序列化 native session metadata；member report 只明确覆盖其 credential 脱敏 | 不宣称所有落盘文件一律脱敏／0600；全成员 effects、审计／恢复／日志等 coverage 仍为 P2/P4；本次未复现秘密泄露 |
+| native 构建已进入 CI/release wiring | `.github/workflows/ci.yml` native job，`release.yml` 显式 `--features herdr-runtime`，Rust/Zig pins | 当前 wiring 不是历史稳定版包内容，也不是最终发布验收 |
+| 包义务仍未闭环 | release tar 增加 Herdr LICENSE/NOTICE/简短 SBOM；`prepare-packages.py` 只复制 binary/template | SBOM 的 Ghostty Apache 标签与 imported MIT LICENSE 不一致；npm 没有继承 tar notices；完整依赖及实际 payload 仍 P4，不把源树 notices 当成法律 clearance |
+
+公开 GitHub/npm 最新仍 `0.3.9`（tag `ab7feac`）；内网 `0.3.10` 来自 `e6754e0` + owner 版本覆盖，并未包含 #202 的新命令。§18.3 的真实安装证据不自动证明 main `dc7b974` 的安装／UI。新包发布仍需 owner 指定版本的授权。渠道出处见 [[Releases]]。
+
+#203 只调整 README、npm/upstream/notice 文案及 Wiki 事实索引；验证与交付链接集中回该 issue。当前架构映射见 [[Transition-Record]] §5.1（不是替 #149 交架构评估图）。仍需补 P2、P4/P5 等证据的部分不因本次文档修正而 PASS；#191 的行政关闭不由本任务擅自撤回，后续归属由 owner 处理。
