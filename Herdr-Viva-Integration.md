@@ -528,9 +528,27 @@ Native 日常真实执行 25 项 admission/lifetime（执行 0.27s）、六个 i
 
 #203 只调整 README、npm/upstream/notice 文案及 Wiki 事实索引；验证与交付链接集中回该 issue。当前架构映射见 [[Transition-Record]] §5.1（不是替 #149 交架构评估图）。仍需补 P2、P4/P5 等证据的部分不因本次文档修正而 PASS；#191 的行政关闭不由本任务擅自撤回，后续归属由 owner 处理。
 
-
 ### 20.2 合并后与文档分流证据补充（2026-11-17）
 
 Owner 合并 PR #205 后，[main CI 43937044115](https://github.com/zuohaisu/viva/actions/runs/43937044115) 五项 success；native 16m32s，进一步说明 14m51s 是单次结果而非稳定时长承诺。随后 main `f4c0c0b08569a4a13c02b8825d406a8b137b7ba0` 只修改 CONTRIBUTING.md、README.md、THIRD_PARTY_NOTICES.md、packaging/npm/README.md 与 upstream/README.md，[CI 43999784411](https://github.com/zuohaisu/viva/actions/runs/43999784411) 的 changes **10s success**、四个产品 jobs **skipped**，workflow success。这是预期文档分流的真实执行证据；skipped 不冒充产品测试 PASS，也不影响之前 code CI 的真实通过。
 
 本段补充并取代 §20.1 的“文档-only GitHub 未验”现状。手动完整入口仍没有本任务的实际运行证据；PR 无 GitHub review 记录，不宣称独立 QA 已完成。开发 task worktree 原路径 `/Users/zuohaisu/Documents/code/viva/worktrees/streamline-ci` 在收尾核对时已不存在，本 agent 没有删除／清理该 worktree，也未执行 PR 合并。
+
+## 23. PR #206 独立 QA 后修复（#201，dev 完成，当前 head 待复审）
+
+独立 QA 对 `f825b6e` 给出“需要修改”，不把既有 installer PASS 或绿色 CI 当作可合并。修复提交 `ec961c710074564593da13a4477c1937ef209e0e`；随后仅整合 owner 已合并 #207 的文档基线并解决 README 冲突，当前 [PR #206](https://github.com/zuohaisu/viva/pull/206) head `37172cda977fd80b933140463a9558dcb1593593`，非 Markdown 产品源码与已验证的 `ec961c7` 逐字节相同。以下为对 §21 的**修正／扩展**，不覆盖旧失败或 QA 结论；独立新 head 复审仍 `QA_PENDING`，未 merge/approve/发版。
+
+| QA 项 | dev 判断、修复与实际证据 |
+| --- | --- |
+| F1 stale socket 阻断安装 | 成立，在原 head 真二进制复现。只有明确 connection-refused/not-found/not-connected/non-socket 才算无监听，检查两个 native 端点，保留原端点且不启动 daemon；symlink/不安全属主/权限错误/超时/部分端点仍监听继续拒绝。补真实 CLI、Rust 和 HTTPS installer 回归；权限 errno 分支另有 constructed unit，不冒充真实跨 UID 测试 |
+| F2 files current 漏激活 | 成立，用相同 package version、不同真实 build/hash 的 host/installed binary 与真实 `viva update` 复现 exit0 而旧 host 不变。现在无下载也检查／激活已安装构建；`--no-restart` 后正常更新切换目标 hash，成功后的重复调用保持同 host；故障注入后的 no-op 重试仍尝试激活、明确非零且旧 host 可服务 |
+| F3 无操作也要求可交接 | 成立。预检移到确定实际换文件之后、写文件之前；已证明运行同一 image 的无操作不要求停止活 work。真正 installer `--check` 仍严格 gate。单位测试验证 callback 顺序，真实 active canonical execution 不被 no-op 中断 |
+| F4 没前端仍称恢复 | 成立。输出 `previous_frontend_count=0` / `no_previous_clients`，控制端实际验证单列；headless 真 host 升级回归通过 |
+| F5 首次按路径 hash 窗口 | 从待验证变为**已复现**：任务私有 dylib 在 Rust main 前 SIGSTOP，原子替换同路径文件再继续，旧 head 的实际旧进程上报了新文件 hash。最终复用 File/libproc/dyld：Darwin 用内核 mapped-vnode device/inode 校验待 hash 的同一打开 descriptor；Linux 用 `/proc/self/exe`，再检查 hash 期间元数据稳定。不是仅提前缓存，也不依赖可被复制的 Mach-O UUID。byte-identical 同 UUID 的另一 inode 仍拒绝；C fixture 编译官方 SDK sizeof/offsetof 断言。新启动不匹配在服务前拒绝，不假造 already_active；不是同 UID 恶意程序沙箱或内存内容证明 |
+| F6 native update 缺测试 | 缺口成立，新增 `native_update.py`：系统 curl 和固定官方 release URL 保留，仅在私有 TLS CONNECT fixture 替换 metadata transport，不改产品更新源，不注入应用凭据。另须修正时点：旧 head 的 [full run 43940978118](https://github.com/zuohaisu/viva/actions/runs/43940978118) 已实际完成、installer step success，artifact 中 macos-intel 安装进程 packet passed；daily 的 skipped 不等于 full 未跑。旧 full 不能替代新 head 的验证 |
+
+本地 default **628 passed / 1 ignored**；native module **26**、mapped-image **2**、九 native integration targets **49**、update units **15 passed / 1 ignored**；default/native clippy、两套 fmt、脚本语法／YAML／diff 检查通过。真实 CLI updater 和 HTTPS installer（新增 stale socket/普通文件端点）全部回归通过。ignored 真实 release 下载未执行；未重跑无相关源码改动的 imported standalone 全套，仍由手动 full CI 执行。中途 deprecated bindings、路径 alias 与一次 replacement-surface 前过早输入的失败保留；没有 suppression、删断言、命令重发或扩展输出 deadline，不承诺交接窗口输入会被缓冲。
+
+证据：[research/herdr-201/qa-206](https://github.com/zuohaisu/viva/tree/37172cda977fd80b933140463a9558dcb1593593/research/herdr-201/qa-206)，包含原 head 失败／新实现通过的真实 binary SHA、命令、日志和源码 hash。源码和用户数据／版本／发布源边界未扩大；native npm 活 host 的包替换仍拒绝，重试已安装 binary 的 activation 与包替换分开。#201、真实 0.3.10 活实例兼容、完整 package rollback、成员 transfer 与最终包／用户数据／人工 UI 的原未完成项保留，#191 行政关闭状态不改。
+
+当前 head 的 [full CI 44000839724](https://github.com/zuohaisu/viva/actions/runs/44000839724) 已重新触发，尚未完成；先前 `ec961c7` full run 因整合 #207 文档后被新 head 取代而取消，不计 PASS。下一步由独立 QA 仅针对 `37172cd` 重跑 F1/F2/F3/F4/F5 与 installer，核对 current-head daily/full 实际日志后给结论；dev 不自行宣称 QA 通过。
