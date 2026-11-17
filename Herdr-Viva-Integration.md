@@ -552,3 +552,23 @@ Owner 合并 PR #205 后，[main CI 43937044115](https://github.com/zuohaisu/viv
 证据：[research/herdr-201/qa-206](https://github.com/zuohaisu/viva/tree/37172cda977fd80b933140463a9558dcb1593593/research/herdr-201/qa-206)，包含原 head 失败／新实现通过的真实 binary SHA、命令、日志和源码 hash。源码和用户数据／版本／发布源边界未扩大；native npm 活 host 的包替换仍拒绝，重试已安装 binary 的 activation 与包替换分开。#201、真实 0.3.10 活实例兼容、完整 package rollback、成员 transfer 与最终包／用户数据／人工 UI 的原未完成项保留，#191 行政关闭状态不改。
 
 当前 head 的 [full CI 44000839724](https://github.com/zuohaisu/viva/actions/runs/44000839724) 已重新触发，尚未完成；先前 `ec961c7` full run 因整合 #207 文档后被新 head 取代而取消，不计 PASS。下一步由独立 QA 仅针对 `37172cd` 重跑 F1/F2/F3/F4/F5 与 installer，核对 current-head daily/full 实际日志后给结论；dev 不自行宣称 QA 通过。
+
+## 24. P2 第一段：进程绑定 dispatch/handoff 与指定持久化出口（2026-11-17 UTC，PR #208）
+
+这是对 §19 / §22 的**开发候选扩展**，不是将未合并代码写成 main 能力。[PR #208](https://github.com/zuohaisu/viva/pull/208) head `c3fc95d74c4cd73088c585b1f6b6e7cd86b395ba`，实现 `c13ca6a`，整合已合并 #205/#207 为 `b4d5463`；没有混入 #206。Haisu 在 P1 合并后授权继续 P2；#191 仍行政 closed，不擅自重开，也不将 P2 全部勾完。固定总进度仍在 [原评论](https://github.com/zuohaisu/viva/issues/191#issuecomment-6923508186)。
+
+### 接点与实际语义
+
+- `viva.member.effect` 只开放 dispatch/handoff。Unix socket PID/UID、排队时 OS lifetime 是 server-installed、serde-skipped 数据；执行时复核进程未变、确为 host-issued execution 的进程或后代，再用 channel/worker credential、canonical attribution 和当前 grant 授权。未绑定及未知操作拒绝并审计，不通过 controller bootstrap，不信任 JSON role/member/task 声明。
+- 派发复用 `TaskRegistry::prepare_member_dispatch`、原生 App queue/spawn、PID/start-marker confirmation/LaunchSpec/replay。目标 grant 必须在源 grant 的授权链内，整链到 root 均 live，Core 仍负责出生时不扩权；最多 64 节点，超限拒绝。`native_member_dispatch_prepared` 明确仅证明 preparation，不是 spawn 成功。
+- handoff 使用绑定 execution/member/task；最大 64KiB，原样重放返回同一事件。幂等 key 来自**脱敏后** claim，不留 raw summary 的离线字典指纹。事件保留实际 peer/channel 与 grant 来源，brief 展示为 `member_handoffs`，不是 User/QA result、Task done、memory 或连续 Self 的证明。
+- `native_runtime/persistence.rs` 只是已有 Redactor/ByteRedactor 的薄适配：secret 文件启动时加载、不热更新；登记当前 runtime capability 与保留的 worker credentials，撤销后仍脱敏。session 在 tmp/final 写前、trace 在 rotation/write 前、LaunchSpec argv、report/handoff/brief 自由文本先脱敏。修复短配置 secret 是长 credential 前缀时的尾部泄露，逐个 streaming split 回归。
+- **不是全盘清洗**：只保护指定 sink 新写入，不回写旧日志、原始配置/任务事实、credential ledger 或 harness 文件；raw interactive PTY 字节不变，pane history 仍强制关闭；其共用 JSON writer 接点已保护，但启用 history 的路径未验。没有新 scheduler、PTY owner、store、登录或 Keychain 方案。
+
+### 实测、失败与尚未完成
+
+固定 pre-fix `dc7b974` binary SHA `515c5e2a98a42e36379716b271a6b25668077cc8229335528131fc0d6d52cb53`：当前同一 snapshot 测试确实泄露、同一成员场景明确拒绝旧入口，两项 RED；同 commit 的原 redactor 源码与同一新增回归也 RED，未修改 main 制造失败。最终私有 native binary SHA `8702657e9f745452a48eca4ecbdedc69e24f236c77f2b826db9e802bc79da50b`，Intel macOS 13.7.8 / Rust 1.96.1 / Zig 0.16.0：default workspace **626 passed / 1 ignored**，native 专项 **46**、module **27**、最终合并后 member/redaction **4**，Pi type/真实 host-load/CLI **40**；imported nextest **3727 passed / 12 skipped**；default/native/imported Clippy、fmt/diff、26 import audit 与 YAML/daily-full 分流检查通过。18 次真实成员子进程负向请求拒绝，未增加 controller admission 或负向 launch intent。真实 autospawn/PTY/detach/fresh reattach/pause/resume 通过，不是人工 UI。
+
+首次 default 全套在 legacy restore 等待 resume-output 超时；原样单项与完整串行重跑通过，**根因未定**，不称已证明 pre-existing。中途 SQLite JSON path / Clippy 失败均保留，未削断言/延长时限。完整命令、binary/source hash、全部成功/失败原日志：[research/herdr-191/p2](https://github.com/zuohaisu/viva/tree/c3fc95d74c4cd73088c585b1f6b6e7cd86b395ba/research/herdr-191/p2)。imported 全套后另补 missing-launch refusal audit，旧运行不冒充当前 head full CI。
+
+当前 head [daily CI](https://github.com/zuohaisu/viva/actions/runs/44007163422) 与依 imported-source 规则触发的 [full CI](https://github.com/zuohaisu/viva/actions/runs/44007187797) 尚在执行；独立 QA / owner merge / main CI 均 pending。**P2 prompt/wait/terminal-control、真实 Pi/model 闭环和全出口收口仍未完成**；P3/#201/#206 生命周期与成员转移另行交付，P4/P5、ARM 当前候选、最终包/实装/用户数据/人工 UI、ignored/skipped 都不能因本 PR 标 PASS。M1 不退出，不发版、不改版本、不操作用户 runtime 或删除 worktree。复用／缺口与当前阶段交叉索引：[[Transition-Record]] §6、[[Roadmap]]。
