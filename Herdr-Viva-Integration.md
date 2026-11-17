@@ -528,3 +528,9 @@ Native 日常真实执行 25 项 admission/lifetime（执行 0.27s）、六个 i
 
 #203 只调整 README、npm/upstream/notice 文案及 Wiki 事实索引；验证与交付链接集中回该 issue。当前架构映射见 [[Transition-Record]] §5.1（不是替 #149 交架构评估图）。仍需补 P2、P4/P5 等证据的部分不因本次文档修正而 PASS；#191 的行政关闭不由本任务擅自撤回，后续归属由 owner 处理。
 
+
+### 20.2 合并后与文档分流证据补充（2026-11-17）
+
+Owner 合并 PR #205 后，[main CI 43937044115](https://github.com/zuohaisu/viva/actions/runs/43937044115) 五项 success；native 16m32s，进一步说明 14m51s 是单次结果而非稳定时长承诺。随后 main `f4c0c0b08569a4a13c02b8825d406a8b137b7ba0` 只修改 CONTRIBUTING.md、README.md、THIRD_PARTY_NOTICES.md、packaging/npm/README.md 与 upstream/README.md，[CI 43999784411](https://github.com/zuohaisu/viva/actions/runs/43999784411) 的 changes **10s success**、四个产品 jobs **skipped**，workflow success。这是预期文档分流的真实执行证据；skipped 不冒充产品测试 PASS，也不影响之前 code CI 的真实通过。
+
+本段补充并取代 §20.1 的“文档-only GitHub 未验”现状。手动完整入口仍没有本任务的实际运行证据；PR 无 GitHub review 记录，不宣称独立 QA 已完成。开发 task worktree 原路径 `/Users/zuohaisu/Documents/code/viva/worktrees/streamline-ci` 在收尾核对时已不存在，本 agent 没有删除／清理该 worktree，也未执行 PR 合并。
