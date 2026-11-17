@@ -481,6 +481,17 @@ Haisu 同意将 P0–P5 记录到 [#191 固定进度评论](https://github.com/z
 
 预期目标 5–8 分钟只是优化目标，尚无本实现的真实 CI 时间证据。[PR #205](https://github.com/zuohaisu/viva/pull/205)，head `3c65ba9`，已同步 main `dc7b974` 的 #202 新 native 契约；相对 main 只修改 workflow 和 AGENTS.md。静态 actionlint、9 个临时 Git 分流场景，以及完整入口保留原命令的比对已通过。[PR CI 43931602584](https://github.com/zuohaisu/viva/actions/runs/43931602584) 已通过 changes 6s、acceptance-tools 63s、Pi 73s、Rust 140s；native 尚未分配 runner，不能声明完整 CI 通过或给出 native 优化后的耗时。手动完整运行、独立 QA、owner 合并仍待记录。相关迁移／复用记录见 [[Transition-Record]]；交付和后续证据集中于 [#204](https://github.com/zuohaisu/viva/issues/204)。
 
+
+### 20.1 固定 head 的实际结果（2026-11-17，PR #205）
+
+[CI 43931602584](https://github.com/zuohaisu/viva/actions/runs/43931602584)，head `3c65ba9a5c8aed9035290834a66b1e5fb55b7d97`，**五项 job 全部 success**：changes 6s、acceptance-tools 63s、Pi 73s、Rust 140s、native-runtime **14m51s**（GitHub job 时间戳）。workflow 创建至完成 **19m33s**，包含 runner 等待。相对调查样本 native 25m22s，本轮缩短约 **41%**；只是一次不同 runner 的测量，不是稳定性能保证，**没有达到 5–8 分钟目标**。
+
+Native 日常真实执行 25 项 admission/lifetime（执行 0.27s）、六个 integration targets 共 34 passed、native binary 的 Pi 契约与一次真实 PTY 启动/detach/新进程 reattach。日志确认完整专属步骤均按策略未执行：native/imported Clippy、历史 source 构建/继承、imported nextest/维护和额外入口 probe。首轮 test 编译 **10m01s**、integration 编译 **1m20s**；精简后主要剩余瓶颈是编译，不再归因为运行整个上游套件。手动完整入口本轮没有实跑，只验证 actionlint／事件条件和旧命令保留；未执行项不能算 PASS。
+
+最终 head 的本地 `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=init.defaultBranch GIT_CONFIG_VALUE_0=master cargo test --workspace -- --test-threads=1` exit 0：47 suites、625 passed、0 failed、1 ignored，doc-tests 0；ignored 的真实 release 下载未运行。原始本机默认 main 的测试失败，以及主分支同步期间产物/源码不匹配的 rustdoc 失败均保留在任务 scratch，不升级为通过；只有合并后固定 head 重跑用于本次成功证据。actionlint 1.7.12、9 个真实临时 Git 分流场景、完整命令保留比对、最终 diff 检查均通过。
+
+本节补充并取代 §20 的“真实 CI 尚待执行”现状，不改写当时记录。Haisu（GitHub actor `zuohaisu`）已于 2026-11-16 19:13:15 UTC 合并 PR #205，merge commit `52f23cc0c1fc0f84164ebf0c70423b158f138a66`；对应 [main CI 43937044115](https://github.com/zuohaisu/viva/actions/runs/43937044115) success。GitHub PR 无 review 记录，不能据此声明独立 QA 已完成。文档-only GitHub 实跑、手动完整运行、人工／安装验收未据此宣称完成。变动文件仅 workflow 和 AGENTS.md，版本、产品权限与用户数据未改。后续编译优化不在本 PR；当前 M1 阶段不变。
+
 ## 21. Native 协作升级与安装事务首段（#201，PR #206，未完成整单）
 
 [PR #206](https://github.com/zuohaisu/viva/pull/206)，head `f825b6e7c8f73470b0611895c496ef214acaeb44`，在指定 `native-runtime` worktree 开发，已整合 #202 与 #205 的 main `52f23cc`。这是对既有升级记录的**扩展**，不是把历史冷恢复或 fd handoff 的通过转成当前全部升级通过；M1、#191 与 [#201](https://github.com/zuohaisu/viva/issues/201) 均未退出。
@@ -516,3 +527,4 @@ Haisu 同意将 P0–P5 记录到 [#191 固定进度评论](https://github.com/z
 **#203 本轮隔离验证**：在 Intel macOS 13.7.8，以 Rust 1.96.1/Zig 0.16.0 实际构建 release feature binary，SHA-256 `b9e18bcd00bf5abf11a8465eba1553aec3ba9df598490fb9978f8290c9c21111`；产品源码与 `dc7b974` 相同（已同步的 `52f23cc` 仅改 CI/AGENTS）。README 的 native 构建及临时 `cargo install --root` 通过；test-package recipe 运行后，用临时 loopback HTTP 和独立 HOME/VIVA_HOME 执行文中的 install.sh，缺 base／坏 checksum 正确拒绝，正常及重复安装通过，72 个文件逐项一致；安装后的 init/doctor/export、server/status/pause/resume/shutdown 与未接通命令拒绝已实际检查。安装后二进制的 bare/workbench/open 三组真实 PTY probe 均 passed，detach exit0、同 host／新进程重连保留 shell 状态，未注入 frontend credential，credential-store imports 为空。15 个 shell fenced blocks 语法及本地链接检查通过。初次构建用了已不存在的旧 scratch Zig 路径而失败；后从官方源下载同一 pin 并验证原 hash 后成功，未修改依赖／测试。既有两项 imported deprecated 警告保留。以上不是 Tailnet 部署、公开发布、native 升级、ARM/Linux、真实模型会话、完整 suite 或人工 UI 验收；完整 suite 本地未运行，docs-only PR 的 diff check 也不算产品 PASS。原始日志、fixture 包与 JSON 存于执行机器 `/tmp/viva-203-validation/`，命令和证据摘要回 #203，不假称已上传远端 artifact。
 
 #203 只调整 README、npm/upstream/notice 文案及 Wiki 事实索引；验证与交付链接集中回该 issue。当前架构映射见 [[Transition-Record]] §5.1（不是替 #149 交架构评估图）。仍需补 P2、P4/P5 等证据的部分不因本次文档修正而 PASS；#191 的行政关闭不由本任务擅自撤回，后续归属由 owner 处理。
+
