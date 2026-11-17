@@ -511,4 +511,6 @@ Haisu 同意将 P0–P5 记录到 [#191 固定进度评论](https://github.com/z
 
 公开 GitHub/npm 最新仍 `0.3.9`（tag `ab7feac`）；内网 `0.3.10` 来自 `e6754e0` + owner 版本覆盖，并未包含 #202 的新命令。§18.3 的真实安装证据不自动证明 main `dc7b974` 的安装／UI。新包发布仍需 owner 指定版本的授权。渠道出处见 [[Releases]]。
 
+**并行 CI 更新已核对**：随后 #205 合并为 `52f23cc`，只改 workflow/AGENTS，不改本节实现代码。本次 worktree 已同步；完整旧配置 main run [43930970392](https://github.com/zuohaisu/viva/actions/runs/43930970392) 与新日常 main run [43937044115](https://github.com/zuohaisu/viva/actions/runs/43937044115) 均 success，后者不代表手动完整矩阵已运行。§20 的批准与早期 PR pending 证据保留；当前执行范围以仓库 workflow 为准。#201 的 PR #206 仍 open，不把其中未合并代码当作当前能力。
+
 #203 只调整 README、npm/upstream/notice 文案及 Wiki 事实索引；验证与交付链接集中回该 issue。当前架构映射见 [[Transition-Record]] §5.1（不是替 #149 交架构评估图）。仍需补 P2、P4/P5 等证据的部分不因本次文档修正而 PASS；#191 的行政关闭不由本任务擅自撤回，后续归属由 owner 处理。
