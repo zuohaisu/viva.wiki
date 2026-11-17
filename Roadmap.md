@@ -12,7 +12,7 @@ Status: **Accepted**（Haisu 2026-10-14 在 [viva#100](https://github.com/zuohai
 - **行政状态与验收分开**：#191 已由 owner 于 2026-11-15 关闭，#187 仍 open。本页历史“#191 保持开放”不是当前 GitHub 状态；关闭不自动证明原单全部验收通过。P0/P1 已有实现，P2（成员 effects／脱敏）、P4（最终 tar/npm 许可组合）、P5（同一最终候选实装／人工 UI）未由本次文档工作完成；保留原门槛与来源，余项归属由 owner 收口，不擅自重开旧单。
 - **升级仍是缺口**：[#201](https://github.com/zuohaisu/viva/issues/201) 跟踪完整安装→运行态切换→客户端恢复及失败回退。旧→native 有降级 live PTY 导入；native→native 自动激活／重启恢复尚未完成，不能用文件替换、`--version` 或重连当作升级成功，也不能通过文档删掉已批准要求。
 - **CI 后续**：#205 已合并为 `52f23cc`，未改产品执行代码；本次 worktree 已快进该 main。`dc7b974` 的完整旧配置 [main CI](https://github.com/zuohaisu/viva/actions/runs/43930970392) 与 `52f23cc` 的日常 [main CI](https://github.com/zuohaisu/viva/actions/runs/43937044115) 均 success，但检查范围不同：当前 Markdown-only PR 仅 diff check，imported 全量／历史迁移等留手动完整入口，不把 omitted 当 PASS。#201 的实现 PR #206 仍 open，不提前将其能力写进 main。
-- **文档收口**：[#203](https://github.com/zuohaisu/viva/issues/203) 修构建／安装／命令／更新矩阵、原生安全覆盖与历史架构说明，不改变产品行为、不发版、不操作用户会话。当前代码映射见 [[Transition-Record]] §5.1，集成快照见 [[Herdr-Viva-Integration]] §21，渠道见 [[Releases]]，升级见 [[CLI-Update-Validation]]。
+- **文档收口**：[#203](https://github.com/zuohaisu/viva/issues/203) 修构建／安装／命令／更新矩阵、原生安全覆盖与历史架构说明，不改变产品行为、不发版、不操作用户会话。当前代码映射见 [[Transition-Record]] §5.1，集成快照见 [[Herdr-Viva-Integration]] §22，渠道见 [[Releases]]，升级见 [[CLI-Update-Validation]]。
 
 ## 路线目标
 
